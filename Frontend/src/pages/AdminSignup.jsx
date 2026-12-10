@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { saveSession } from '@/lib/session';
+import { validateEmail, validatePassword, validatePhone } from '@/lib/validators';
 import { HeartPulse, UserPlus, AlertCircle, ShieldCheck, Key } from 'lucide-react';
 
 const C = {
@@ -37,13 +38,26 @@ export default function AdminSignup() {
     e.preventDefault();
     setError('');
 
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+        const emailError = validateEmail(formData.email);
+    if (emailError) {
+      setError(emailError);
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
+    const phoneError = validatePhone(formData.phone);
+    if (phoneError) {
+      setError(phoneError);
+      return;
+    }
+
+    const passwordError = validatePassword(formData.password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match');
       return;
     }
 
@@ -202,7 +216,8 @@ export default function AdminSignup() {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="+1 234 567 8900"
+                placeholder="03001234567"
+                maxLength={11}
                 style={{
                   width: '100%',
                   padding: '11px 14px',
