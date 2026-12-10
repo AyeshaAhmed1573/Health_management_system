@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { validatePmdc } from '@/lib/validators';
+import { validatePmdc, validateAnyPhone } from '@/lib/validators';
 
 import { Button } from './ui/button';
 
@@ -57,6 +57,13 @@ export function ProfessionalDetailsForm({
 
     const pmdcError = validatePmdc(formData.pmdcNumber);
     if (pmdcError) newErrors.pmdcNumber = pmdcError;
+
+        ['hospitalPhone', 'clinicPhone'].forEach((field) => {
+      if (formData[field]) {
+        const phoneError = validateAnyPhone(formData[field]);
+        if (phoneError) newErrors[field] = phoneError;
+      }
+    });
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length === 0) onNext();
@@ -294,6 +301,11 @@ export function ProfessionalDetailsForm({
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
+
+          {errors.hospitalPhone && (
+            <p className="text-sm" style={{ color: '#C97B63' }}>{errors.hospitalPhone}</p>
+          )}
+
           </div>
           <div className="space-y-2">
             <Label htmlFor="hospitalWorkingHours" className="flex items-center gap-2 text-sm font-medium" style={{ color: '#2F3A40' }}>
@@ -389,6 +401,11 @@ export function ProfessionalDetailsForm({
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
+
+          {errors.clinicPhone && (
+            <p className="text-sm" style={{ color: '#C97B63' }}>{errors.clinicPhone}</p>
+          )}
+
           </div>
           <div className="space-y-2">
             <Label htmlFor="clinicWorkingHours" className="flex items-center gap-2 text-sm font-medium" style={{ color: '#2F3A40' }}>
