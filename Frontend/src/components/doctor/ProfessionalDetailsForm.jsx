@@ -1,3 +1,7 @@
+import { useState } from 'react';
+
+import { validatePmdc } from '@/lib/validators';
+
 import { Button } from './ui/button';
 
 import { Input } from './ui/input';
@@ -22,8 +26,6 @@ import {
 
   Stethoscope,
 
-  FileText,
-
   Award,
 
   Clock,
@@ -47,6 +49,18 @@ export function ProfessionalDetailsForm({
   onPrevious,
 
 }) {
+
+    const [errors, setErrors] = useState({});
+
+  const handleNext = () => {
+    const newErrors = {};
+
+    const pmdcError = validatePmdc(formData.pmdcNumber);
+    if (pmdcError) newErrors.pmdcNumber = pmdcError;
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length === 0) onNext();
+  };
 
   return (
 
@@ -128,42 +142,6 @@ export function ProfessionalDetailsForm({
 
         </div>
 
-
-
-        {/* Medical License Number */}
-
-        <div className="space-y-2">
-
-          <Label htmlFor="licenseNumber" className="flex items-center gap-2 text-sm font-medium" style={{ color: '#2F3A40' }}>
-
-            <FileText className="w-4 h-4" style={{ color: '#6FB3B5' }} />
-
-            Medical License Number
-
-          </Label>
-
-          <Input
-
-            id="licenseNumber"
-
-            type="text"
-
-            placeholder="Enter your license number"
-
-            value={formData.licenseNumber}
-
-            onChange={(e) => updateFormData({ licenseNumber: e.target.value })}
-
-            className="h-12 text-base"
-
-            style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
-
-          />
-
-        </div>
-
-
-
         {/* PMDC / PMC Registration Number */}
 
         <div className="space-y-2">
@@ -193,6 +171,10 @@ export function ProfessionalDetailsForm({
             style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
 
           />
+
+                    {errors.pmdcNumber && (
+            <p className="text-sm" style={{ color: '#C97B63' }}>{errors.pmdcNumber}</p>
+          )}
 
         </div>
 
@@ -468,7 +450,7 @@ export function ProfessionalDetailsForm({
 
         <Button
 
-          onClick={onNext}
+                    onClick={handleNext}
 
           className="text-white px-10 h-12 text-base font-medium rounded-lg shadow-md hover:opacity-90 transition-opacity"
 
