@@ -139,6 +139,8 @@ export default function VendorSignup() {
                   <Label htmlFor="ownerPhone">Phone</Label>
                   <Input
                     id="ownerPhone"
+                    placeholder="0300xxxxxxx"
+                    maxLength={11}
                     value={ownerData.phone}
                     onChange={(e) => setOwnerData({ ...ownerData, phone: e.target.value })}
                   />
@@ -265,6 +267,8 @@ export default function VendorSignup() {
                   <Label htmlFor="contactPhone">Phone</Label>
                   <Input
                     id="contactPhone"
+                    placeholder="0300xxxxxxx"
+                    maxLength={11}
                     value={vendorData.contactInfo.phone}
                     onChange={(e) => setVendorData({
                       ...vendorData,
