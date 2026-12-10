@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { validateEmail, validatePassword, validatePhone, validateLicense } from '@/lib/validators';
+import { validateEmail, validatePassword, validatePhone, validateAnyPhone, validateLicense } from '@/lib/validators';
 
 export default function VendorSignup() {
   const [, setLocation] = useLocation();
@@ -59,7 +59,22 @@ export default function VendorSignup() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    
+    const firstError = [
+      validateEmail(ownerData.email),
+      validatePhone(ownerData.phone),
+      validatePassword(ownerData.password),
+      validateLicense(vendorData.licenseNumber),
+      validateAnyPhone(vendorData.contactInfo.phone),
+    ].find(Boolean);
+
+    if (firstError) {
+      toast({
+        title: 'Please check the form',
+        description: firstError,
+        variant: 'destructive',
+      });
+      return;
+    }
 
     setLoading(true);
 
@@ -271,7 +286,7 @@ export default function VendorSignup() {
                   <Label htmlFor="contactPhone">Phone</Label>
                   <Input
                     id="contactPhone"
-                    placeholder="0300xxxxxxx"
+                    placeholder="02134940737"
                     maxLength={11}
                     value={vendorData.contactInfo.phone}
                     onChange={(e) => setVendorData({
@@ -368,4 +383,5 @@ export default function VendorSignup() {
         </CardContent>
       </Card>
     </div>
-  )}
+  );
+}
