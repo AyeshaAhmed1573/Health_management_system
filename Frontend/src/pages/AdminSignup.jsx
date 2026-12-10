@@ -216,7 +216,7 @@ export default function AdminSignup() {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
-                placeholder="03001234567"
+                placeholder="0300xxxxxxx"
                 maxLength={11}
                 style={{
                   width: '100%',
