@@ -37,6 +37,22 @@ export function normalizePhone(phone) {
   return cleaned.startsWith("0") ? "+92" + cleaned.slice(1) : cleaned;
 }
 
+// Pakistani landline with area code: 0 + area code + number, digits only.
+// Karachi example: 02134940737 (021 + 8 digits).
+export function validateLandline(phone) {
+  if (!phone) return "Phone number is required";
+  if (!/^0[1-9]\d{8,9}$/.test(phone.trim()))
+    return "Enter a landline with area code (e.g. 02134940737)";
+  return "";
+}
+
+// Accepts either a mobile (03001234567) or a landline with area code (02134940737)
+export function validateAnyPhone(phone) {
+  if (!phone) return "Phone number is required";
+  if (validatePhone(phone) === "" || validateLandline(phone) === "") return "";
+  return "Enter a mobile (03001234567) or landline with area code (02134940737)";
+}
+
 // PMDC registration number: 1-6 digits, a hyphen, then a letter suffix (e.g. 14624-P).
 // Based on real examples, not an official spec. Confirm against a real number.
 export function validatePmdc(value) {
@@ -50,7 +66,7 @@ export function validatePmdc(value) {
 // Tighten it once a real licence number is available.
 export function validateLicense(value) {
   if (!value) return "License number is required";
-  if (!/^[A-Za-z0-9][A-Za-z0-9\/-]{3,24}$/.test(value.trim()))
+    if (!/^[A-Za-z0-9][A-Za-z0-9\/-]{4,24}$/.test(value.trim()))
     return "Enter a valid license number (letters, digits, - or /)";
   return "";
 }
