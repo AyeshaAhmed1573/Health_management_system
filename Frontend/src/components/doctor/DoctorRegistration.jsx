@@ -16,6 +16,7 @@ import { Stethoscope, AlertCircle } from 'lucide-react';
 
 import { useAuth } from '@/lib/authContext';
 
+import { validateEmail, validatePassword, validatePhone } from '@/lib/validators';
 
 
 export function DoctorRegistration() {
@@ -124,24 +125,28 @@ export function DoctorRegistration() {
 
 
 
+        const emailError = validateEmail(formData.email);
+    if (emailError) {
+      setError(`Personal Info: ${emailError}`);
+      return;
+    }
+
+    const phoneError = validatePhone(formData.phone);
+    if (phoneError) {
+      setError(`Personal Info: ${phoneError}`);
+      return;
+    }
+
+    const passwordError = validatePassword(formData.password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+
     if (formData.password !== formData.confirmPassword) {
-
       setError('Passwords do not match');
-
       return;
-
     }
-
-
-
-    if (formData.password.length < 6) {
-
-      setError('Password must be at least 6 characters');
-
-      return;
-
-    }
-
 
 
     setLoading(true);
@@ -165,7 +170,7 @@ export function DoctorRegistration() {
         password: formData.password,
         phone: formData.phone,
         specialization: formData.specialization,
-        licenseNumber: formData.licenseNumber,
+        licenseNumber: formData.pmdcNumber,
         qualification: formData.pmdcNumber || 'Not specified',
         experienceYears: formData.yearsExperience ? parseInt(formData.yearsExperience) : 0,
         hospital: (formData.hospitalName || formData.hospitalAddress) ? {
