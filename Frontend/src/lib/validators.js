@@ -21,19 +21,27 @@ export function validateEmail(email) {
   return "";
 }
 
-// Pakistani mobile number: exactly 11 digits, starting with 03
+// Pakistani mobile number: 03XXXXXXXXX (11 digits) or +92 3XX XXXXXXX.
+// Spaces and dashes are allowed.
 export function validatePhone(phone) {
   if (!phone) return "Phone number is required";
-  if (!/^03\d{9}$/.test(phone.trim()))
-    return "Enter an 11-digit Pakistani number (e.g. 03001234567)";
+  const cleaned = phone.replace(/[\s-]/g, "");
+  if (!/^(\+92|0)3\d{9}$/.test(cleaned))
+    return "Enter a valid Pakistani mobile number (e.g. +92 300 1234567)";
   return "";
+}
+
+// Converts 03001234567 to +923001234567 (use only if one stored format is wanted)
+export function normalizePhone(phone) {
+  const cleaned = phone.replace(/[\s-]/g, "");
+  return cleaned.startsWith("0") ? "+92" + cleaned.slice(1) : cleaned;
 }
 
 // PMDC registration number: 1-6 digits, a hyphen, then a letter suffix (e.g. 14624-P).
 // Based on real examples, not an official spec. Confirm against a real number.
 export function validatePmdc(value) {
   if (!value) return "PMDC number is required";
-  if (!/^\d{1,6}-[A-Za-z]{1,3}$/.test(value.trim()))
+    if (!/^\d{3,6}-[A-Za-z]{1,3}$/.test(value.trim()))
     return "Enter a valid PMDC number (e.g. 14624-P)";
   return "";
 }
