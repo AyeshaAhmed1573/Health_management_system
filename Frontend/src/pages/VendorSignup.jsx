@@ -8,6 +8,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { validateEmail, validatePassword, validatePhone, validateLicense } from '@/lib/validators';
 
 export default function VendorSignup() {
   const [, setLocation] = useLocation();
@@ -57,6 +58,9 @@ export default function VendorSignup() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    
+
     setLoading(true);
 
     try {
@@ -364,5 +368,4 @@ export default function VendorSignup() {
         </CardContent>
       </Card>
     </div>
-  );
-}
+  )}
