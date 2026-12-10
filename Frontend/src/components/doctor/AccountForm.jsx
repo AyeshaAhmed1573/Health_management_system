@@ -1,3 +1,4 @@
+import { validatePassword } from '@/lib/validators';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -11,6 +12,9 @@ export function AccountForm({
   error,
   loading,
 }) {
+
+  const passwordError = formData.password ? validatePassword(formData.password) : '';
+
   return (
     <div className="space-y-6">
       <div className="mb-8">
@@ -122,10 +126,11 @@ export function AccountForm({
         </Button>
         <Button
           onClick={onSubmit}
-          disabled={
+           disabled={
             !formData.password ||
             !formData.confirmPassword ||
             formData.password !== formData.confirmPassword ||
+            passwordError !== '' ||
             loading
           }
           className="text-white px-10 h-12 text-base font-medium rounded-lg shadow-md disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
