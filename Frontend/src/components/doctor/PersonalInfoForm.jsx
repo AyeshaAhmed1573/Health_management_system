@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { validateEmail, validatePhone } from '@/lib/validators';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -15,6 +17,22 @@ export function PersonalInfoForm({
   updateFormData,
   onNext,
 }) {
+
+  const [errors, setErrors] = useState({});
+
+  const handleNext = () => {
+    const newErrors = {};
+
+    const emailError = validateEmail(formData.email);
+    if (emailError) newErrors.email = emailError;
+
+    const phoneError = validatePhone(formData.phone);
+    if (phoneError) newErrors.phone = phoneError;
+
+    setErrors(newErrors);
+    if (Object.keys(newErrors).length === 0) onNext();
+  };
+
   return (
     <div className="space-y-6">
       <div className="mb-8">
@@ -65,6 +83,11 @@ export function PersonalInfoForm({
               borderWidth: '1px',
             }}
           />
+
+          {errors.email && (
+            <p className="text-sm" style={{ color: '#C97B63' }}>{errors.email}</p>
+          )}
+
         </div>
 
         {/* Phone Number */}
@@ -76,7 +99,8 @@ export function PersonalInfoForm({
           <Input
             id="phone"
             type="tel"
-            placeholder="+92 300 1234567"
+                        placeholder="0300xxxxxxx"
+            maxLength={11}
             value={formData.phone}
             onChange={(e) => updateFormData({ phone: e.target.value })}
             className="h-12 text-base"
@@ -85,6 +109,11 @@ export function PersonalInfoForm({
               borderWidth: '1px',
             }}
           />
+
+          {errors.phone && (
+            <p className="text-sm" style={{ color: '#C97B63' }}>{errors.phone}</p>
+          )}
+
         </div>
 
         {/* Date of Birth */}
@@ -131,7 +160,7 @@ export function PersonalInfoForm({
       {/* Next Button */}
       <div className="flex justify-end pt-6">
         <Button
-          onClick={onNext}
+                    onClick={handleNext}
           className="text-white px-10 h-12 text-base font-medium rounded-lg shadow-md hover:opacity-90 transition-opacity"
           style={{ backgroundColor: '#6FB3B5' }}
         >
