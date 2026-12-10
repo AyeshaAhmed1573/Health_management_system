@@ -27,6 +27,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { useAuth } from "@/lib/authContext";
 import { OtpVerification } from "@/components/OtpVerification";
+import { validatePassword, validatePhone } from "@/lib/validators";
 
 export default function Signup() {
   const [, navigate] = useLocation();
@@ -60,14 +61,20 @@ export default function Signup() {
   const handleSignup = async (e) => {
     e.preventDefault();
     setError("");
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
+    const phoneError = validatePhone(formData.phone);
+    if (phoneError) {
+      setError(phoneError);
       return;
     }
 
-    if (formData.password.length < 6) {
-      setError("Password must be at least 6 characters");
+    const passwordError = validatePassword(formData.password);
+    if (passwordError) {
+      setError(passwordError);
+      return;
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match");
       return;
     }
 
@@ -221,7 +228,8 @@ export default function Signup() {
                     <Input
                       id="phone"
                       type="tel"
-                      placeholder="+1 (555) 000-0000"
+                      placeholder="0300xxxxxxx"
+                      maxLength={11}
                       value={formData.phone}
                       onChange={(e) => handleInputChange("phone", e.target.value)}
                       className="pl-10 h-12 border-gray-300 focus:border-[#6FB3B5] focus:ring-[#6FB3B5]"
@@ -287,6 +295,9 @@ export default function Signup() {
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
                   </div>
+                     <p className="text-xs text-[#7A8A92] mt-1">
+                    At least 8 characters with uppercase, lowercase, a number and a special character.
+                  </p>
                 </div>
 
                 <div>
