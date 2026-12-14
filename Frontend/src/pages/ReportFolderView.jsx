@@ -11,6 +11,7 @@ import {
   Download,
   Trash2,
   TrendingUp,
+  RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { reportsApi, patientProfilesApi } from '@/lib/api';
@@ -38,6 +39,7 @@ export default function ReportFolderView() {
   const [loading, setLoading] = useState(true);
   const [editingReport, setEditingReport] = useState(null);
   const [showValueEditor, setShowValueEditor] = useState(false);
+  const [reanalyzingReport, setReanalyzingReport] = useState(null);
 
   useEffect(() => {
     if (user?._id || user?.id) {
@@ -85,6 +87,23 @@ export default function ReportFolderView() {
     setShowValueEditor(false);
     setEditingReport(null);
     loadReports();
+  };
+
+  const handleReanalyze = async (report) => {
+    setReanalyzingReport(report._id);
+    try {
+      const result = await reportsApi.reanalyze(report._id);
+      if (result.success) {
+        loadReports();
+      } else {
+        alert('Failed to reanalyze: ' + (result.error || result.message));
+      }
+    } catch (error) {
+      console.error('Failed to reanalyze:', error);
+      alert('Failed to reanalyze: ' + error.message);
+    } finally {
+      setReanalyzingReport(null);
+    }
   };
 
   // Local report files are no longer public static files - they are fetched with the login token.
@@ -403,6 +422,37 @@ export default function ReportFolderView() {
                 >
                   <Edit size={16} />
                   Edit Values
+                </button>
+                <button
+                  onClick={() => handleReanalyze(report)}
+                  disabled={reanalyzingReport === report._id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '8px 16px',
+                    borderRadius: 8,
+                    border: `1.5px solid ${COLORS.primary}`,
+                    background: reanalyzingReport === report._id ? COLORS.secondary : COLORS.card,
+                    color: COLORS.primary,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: reanalyzingReport === report._id ? 'not-allowed' : 'pointer',
+                    opacity: reanalyzingReport === report._id ? 0.7 : 1,
+                  }}
+                  onMouseEnter={(e) => {
+                    if (reanalyzingReport !== report._id) {
+                      e.currentTarget.style.background = COLORS.primary;
+                      e.currentTarget.style.color = 'white';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.background = COLORS.card;
+                    e.currentTarget.style.color = COLORS.primary;
+                  }}
+                >
+                  <RefreshCw size={16} className={reanalyzingReport === report._id ? 'animate-spin' : ''} />
+                  {reanalyzingReport === report._id ? 'Analyzing...' : 'Reanalyze'}
                 </button>
               </div>
             </div>

@@ -196,7 +196,7 @@ export function buildComparisonData(reports) {
 
   // Format dates as DD/MM/YYYY
   const dates = reports.map((r) => {
-    const dateObj = new Date(r.createdAt || Date.now());
+    const dateObj = new Date(r.testDate || r.createdAt || Date.now());
     const day = String(dateObj.getDate()).padStart(2, '0');
     const month = String(dateObj.getMonth() + 1).padStart(2, '0');
     const year = dateObj.getFullYear();
@@ -207,7 +207,11 @@ export function buildComparisonData(reports) {
   const paramsMap = {};
 
   reports.forEach((report, index) => {
+    // First try aiHighlights, then fall back to extractedValues
     const highlights = report.aiHighlights || [];
+    const extractedValues = report.extractedValues || [];
+
+    // Process aiHighlights if available
     highlights.forEach((h) => {
       if (!h.label || !h.value) return;
 
@@ -232,9 +236,42 @@ export function buildComparisonData(reports) {
 
       paramsMap[cleanLabel].values[index] = numVal;
     });
+
+    // If no aiHighlights, try extractedValues
+    if (highlights.length === 0) {
+      extractedValues.forEach((v) => {
+        if (!v.parameterName || v.value === undefined) return;
+
+        const paramName = v.parameterName.trim();
+        const rawVal = String(v.value).trim();
+
+        // Extract numeric value
+        const numMatch = rawVal.match(/([-+]?[0-9]*\.?[0-9]+)/);
+        if (!numMatch) return;
+
+        const numVal = parseFloat(numMatch[1]);
+        const unit = v.unit || rawVal.replace(numMatch[0], '').trim();
+
+        if (!paramsMap[paramName]) {
+          paramsMap[paramName] = {
+            values: new Array(reports.length).fill(null),
+            unit: unit || '',
+          };
+        } else if (!paramsMap[paramName].unit && unit) {
+          paramsMap[paramName].unit = unit;
+        }
+
+        paramsMap[paramName].values[index] = numVal;
+      });
+    }
   });
 
-  return { dates, params: paramsMap };
+  // If no parameters were extracted, still return the dates so the comparison view shows something
+  if (Object.keys(paramsMap).length === 0) {
+    return { dates, params: {}, hasNoExtractedData: true };
+  }
+
+  return { dates, params: paramsMap, hasNoExtractedData: false };
 }
 
 function getDefaultFallbackAnalysis(category) {

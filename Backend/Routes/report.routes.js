@@ -104,8 +104,10 @@ const guardUploadTarget = async (req, res, next) => {
 // second handler (test type) could never run. Dispatch on whether :x is a category.
 const CATEGORIES = new Set(MedicalReport.schema.path('category').enumValues);
 const compareDispatcher = (req, res, next) => {
-  const x = req.params.profileId && (req.params.category ?? req.params.testType);
+  const x = req.params.category ?? req.params.testType;
   if (CATEGORIES.has(x)) return getComparisonDataController(req, res, next);
+  // Ensure testType is set for the getComparisonByTestType handler
+  if (!req.params.testType) req.params.testType = x;
   return getComparisonByTestType(req, res, next);
 };
 
@@ -115,10 +117,7 @@ router.get('/insights/:profileId', getHealthInsights);
 router.get('/folders/:profileId', getReportFolders);
 router.get('/profile/:profileId/category/:category', getReportsByCategory);
 router.get('/folder/:profileId/:testType', getReportsByTestType);
-router.get('/compare/:profileId/:category', (req, res, next) => {
-  req.params.testType = req.params.category;
-  compareDispatcher(req, res, next);
-});
+router.get('/compare/:profileId/:category', compareDispatcher);
 // Streams a locally stored report file (legacy /uploads/reports/... paths) after an access check.
 // Cloudinary-hosted reports just return their URL.
 router.get('/:reportId/file', guardReport(false), async (req, res, next) => {

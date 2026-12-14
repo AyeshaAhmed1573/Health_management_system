@@ -896,7 +896,7 @@ function QuickActions({ actions }) {
 
     <Panel title="Quick actions">
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
 
         {actions.map((a, i) => (
 
@@ -908,13 +908,13 @@ function QuickActions({ actions }) {
 
             style={{
 
-              display: "flex", alignItems: "center", gap: 10, padding: "10px 12px",
+              display: "flex", alignItems: "center", gap: 10, padding: "10px 16px",
 
               background: C.bg, border: `1px solid ${C.secondary}`, borderRadius: 10,
 
               fontFamily: font, fontSize: 13, fontWeight: 600, color: C.text, cursor: "pointer",
 
-              textAlign: "left",
+              textAlign: "left", flex: "1 1 auto", minWidth: "140px",
 
             }}
 
@@ -3045,6 +3045,10 @@ function PatientDashboard({ currentUser }) {
 
   const [reports, setReports] = useState([]);
 
+  const [prescriptions, setPrescriptions] = useState([]);
+
+  const [appointments, setAppointments] = useState([]);
+
   const [uploadingReport, setUploadingReport] = useState(false);
 
   const [showAddFamilyModal, setShowAddFamilyModal] = useState(false);
@@ -3103,6 +3107,10 @@ function PatientDashboard({ currentUser }) {
       loadHealthReadings(activeProfile._id);
 
       loadReports(activeProfile._id);
+
+      loadPrescriptions(activeProfile._id);
+
+      loadAppointments();
 
     }
 
@@ -3273,6 +3281,66 @@ function PatientDashboard({ currentUser }) {
     } catch (error) {
 
       console.error('Failed to load reports:', error);
+
+    }
+
+  };
+
+
+
+  const loadPrescriptions = async (profileId) => {
+
+    try {
+
+      console.log('Loading prescriptions for profileId:', profileId);
+
+      const data = await prescriptionsApi.byProfile(profileId);
+
+      console.log('Prescriptions API response:', data);
+
+      if (data && data.prescriptions) {
+
+        setPrescriptions(data.prescriptions);
+
+      } else if (Array.isArray(data)) {
+
+        setPrescriptions(data);
+
+      }
+
+    } catch (error) {
+
+      console.error('Failed to load prescriptions:', error);
+
+    }
+
+  };
+
+
+
+  const loadAppointments = async () => {
+
+    try {
+
+      console.log('Loading appointments for user');
+
+      const data = await appointmentsApi.mine({ status: 'scheduled', upcoming: true });
+
+      console.log('Appointments API response:', data);
+
+      if (data && data.appointments) {
+
+        setAppointments(data.appointments);
+
+      } else if (Array.isArray(data)) {
+
+        setAppointments(data);
+
+      }
+
+    } catch (error) {
+
+      console.error('Failed to load appointments:', error);
 
     }
 
@@ -3558,6 +3626,62 @@ function PatientDashboard({ currentUser }) {
 
 
 
+  // Get chart data for a specific reading type
+
+  const getChartDataByType = (type) => {
+
+    if (!healthReadings || healthReadings.length === 0) {
+
+      return [];
+
+    }
+
+
+
+    const typeReadings = healthReadings.filter(r => r.type === type);
+
+    if (typeReadings.length === 0) {
+
+      return [];
+
+    }
+
+
+
+    return typeReadings.map(reading => {
+
+      const date = new Date(reading.measuredAt);
+
+      const dateKey = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+
+
+
+      const dataPoint = { date: dateKey };
+
+
+
+      if (type === 'blood_pressure') {
+
+        dataPoint.systolic = reading.systolic;
+
+        dataPoint.diastolic = reading.diastolic;
+
+      } else {
+
+        dataPoint.value = reading.value;
+
+      }
+
+
+
+      return dataPoint;
+
+    }).sort((a, b) => new Date(a.date) - new Date(b.date));
+
+  };
+
+
+
   const doctorNames = {
 
     doc1: "Dr. Sarah Johnson", doc2: "Dr. Michael Chen",
@@ -3572,17 +3696,29 @@ function PatientDashboard({ currentUser }) {
 
 
 
-  const personalizedUpcoming = currentUser
+  const personalizedUpcoming = appointments.length > 0
 
-    ? [
+    ? appointments.map(apt => ({
 
-        { date: "Dec 15", doctor: myDoctor, type: myCondition ? `${myCondition} follow-up` : "Follow-up" },
+        date: new Date(apt.scheduledDateTime || apt.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
 
-        { date: "Dec 22", doctor: myDoctor, type: "General check-up" },
+        doctor: apt.doctorName || myDoctor,
 
-      ]
+        type: apt.reason || apt.type || 'Appointment',
 
-    : patient.upcoming;
+      }))
+
+    : currentUser
+
+      ? [
+
+          { date: "Dec 15", doctor: myDoctor, type: myCondition ? `${myCondition} follow-up` : "Follow-up" },
+
+          { date: "Dec 22", doctor: myDoctor, type: "General check-up" },
+
+        ]
+
+      : patient.upcoming;
 
 
 
@@ -3592,13 +3728,13 @@ function PatientDashboard({ currentUser }) {
 
     { label: "Medical Reports", value: reports.length.toString(), change: null, icon: FileText },
 
-    { label: "Upcoming Appointments", value: "2", change: null, icon: CalendarCheck },
+    { label: "Upcoming Appointments", value: appointments.length.toString(), change: null, icon: CalendarCheck },
 
-    { label: "Lab Bookings", value: "1", change: null, icon: FlaskConical },
+    { label: "Lab Bookings", value: "0", change: null, icon: FlaskConical },
 
-    { label: "Active Prescriptions", value: "3", change: null, icon: Pill },
+    { label: "Active Prescriptions", value: prescriptions.length.toString(), change: null, icon: Pill },
 
-    { label: "Medicine Orders", value: "2", change: null, icon: Package },
+    { label: "Medicine Orders", value: "0", change: null, icon: Package },
 
     { label: "Recent Readings", value: healthReadings.length.toString(), change: null, icon: ActivityIcon },
 
@@ -4174,6 +4310,70 @@ function PatientDashboard({ currentUser }) {
 
 
 
+      {/* Health Readings by Type - Individual Charts */}
+      <Panel title="Health Readings Trends" subtitle="Track each parameter over time">
+        <div style={grid(2)} className="responsive-grid-2">
+          {/* Blood Pressure Chart */}
+          <div style={{ background: C.card, borderRadius: 12, padding: 16, border: `1px solid ${C.secondary}` }}>
+            <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>Blood Pressure</h4>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={getChartDataByType('blood_pressure')} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
+                <CartesianGrid stroke={C.secondary} vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: C.muted }} axisLine={{ stroke: C.secondary }} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
+                <Tooltip {...tooltipStyle} />
+                <Line type="monotone" dataKey="systolic" name="Systolic" stroke={C.primaryDark} strokeWidth={2} dot={{ r: 3 }} connectNulls />
+                <Line type="monotone" dataKey="diastolic" name="Diastolic" stroke={C.primary} strokeWidth={2} dot={{ r: 3 }} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Blood Sugar Chart */}
+          <div style={{ background: C.card, borderRadius: 12, padding: 16, border: `1px solid ${C.secondary}` }}>
+            <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>Blood Sugar</h4>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={getChartDataByType('blood_sugar')} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
+                <CartesianGrid stroke={C.secondary} vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: C.muted }} axisLine={{ stroke: C.secondary }} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
+                <Tooltip {...tooltipStyle} />
+                <Line type="monotone" dataKey="value" name="Blood Sugar" stroke="#C9A24E" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* Weight Chart */}
+          <div style={{ background: C.card, borderRadius: 12, padding: 16, border: `1px solid ${C.secondary}` }}>
+            <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>Weight</h4>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={getChartDataByType('weight')} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
+                <CartesianGrid stroke={C.secondary} vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: C.muted }} axisLine={{ stroke: C.secondary }} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
+                <Tooltip {...tooltipStyle} />
+                <Line type="monotone" dataKey="value" name="Weight" stroke={C.primary} strokeWidth={2} dot={{ r: 3 }} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* BMI Chart */}
+          <div style={{ background: C.card, borderRadius: 12, padding: 16, border: `1px solid ${C.secondary}` }}>
+            <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>BMI</h4>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={getChartDataByType('bmi')} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
+                <CartesianGrid stroke={C.secondary} vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: C.muted }} axisLine={{ stroke: C.secondary }} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
+                <Tooltip {...tooltipStyle} />
+                <Line type="monotone" dataKey="value" name="BMI" stroke={C.accent} strokeWidth={2} dot={{ r: 3 }} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </Panel>
+
+
+
       {/* Family Profiles */}
 
       <Panel title="Family Profiles" subtitle="Manage your family members">
@@ -4408,29 +4608,91 @@ function PatientDashboard({ currentUser }) {
 
           )}
 
+          action={
+
+            appointments.length === 0 && (
+
+              <button
+
+                onClick={() => navigate('/doctors')}
+
+                style={{
+
+                  padding: "8px 16px",
+
+                  borderRadius: 8,
+
+                  border: `1.5px solid ${C.primary}`,
+
+                  background: "transparent",
+
+                  color: C.primary,
+
+                  fontSize: 12,
+
+                  fontWeight: 600,
+
+                  cursor: "pointer",
+
+                  marginTop: 12,
+
+                  width: "100%",
+
+                }}
+
+              >
+
+                Book Appointment
+
+              </button>
+
+            )
+
+          }
+
         />
 
         <Panel title="Medication reminder">
 
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
 
-            {patient.medications.map((med, i) => (
+            {prescriptions.length === 0 ? (
 
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 20 }}>
 
-                <Pill size={15} color={C.primaryDark} />
+                No active prescriptions
 
-                <div>
+              </p>
 
-                  <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: C.text }}>{med.name}</p>
+            ) : (
 
-                  <p style={{ margin: 0, fontSize: 11, color: C.muted }}>{med.time}</p>
+              prescriptions.flatMap(prescription =>
 
-                </div>
+                prescription.medicines.map((med, i) => (
 
-              </div>
+                  <div key={`${prescription._id}-${i}`} style={{ display: "flex", alignItems: "center", gap: 10 }}>
 
-            ))}
+                    <Pill size={15} color={C.primaryDark} />
+
+                    <div>
+
+                      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: C.text }}>{med.name} {med.dosage}</p>
+
+                      <p style={{ margin: 0, fontSize: 11, color: C.muted }}>
+
+                        {med.frequency} · {med.reminderTimes?.join(', ') || med.instructions || 'As prescribed'}
+
+                      </p>
+
+                    </div>
+
+                  </div>
+
+                ))
+
+              )
+
+            )}
 
           </div>
 

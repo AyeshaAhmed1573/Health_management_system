@@ -331,11 +331,10 @@ export async function getComparisonDataController(req, res) {
   try {
     const { profileId, category } = req.params;
 
-    // Fetch reports with aiHighlights sorted oldest first
+    // Fetch reports sorted oldest first - prefer aiHighlights but don't require them
     const reports = await MedicalReport.find({
       profileId,
       category,
-      'aiHighlights.0': { $exists: true },
     }).sort({ createdAt: 1 });
 
     if (reports.length < 2) {
@@ -347,6 +346,7 @@ export async function getComparisonDataController(req, res) {
       });
     }
 
+    // Try to build comparison data from aiHighlights first, fall back to extractedValues
     const comparisonData = buildComparisonData(reports);
 
     res.status(200).json({

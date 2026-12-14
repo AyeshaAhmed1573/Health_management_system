@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TrendingUp, ArrowUp, ArrowDown, Minus, Info } from "lucide-react";
+import { TrendingUp, ArrowUp, ArrowDown, Minus, Info, RefreshCw } from "lucide-react";
 import {
   ResponsiveContainer,
   LineChart,
@@ -17,6 +18,7 @@ import {
   Tooltip,
   Legend,
 } from "recharts";
+import { reportsApi } from "@/lib/api";
 
 const LINE_COLORS = [
   "#6FB3B5",
@@ -43,16 +45,15 @@ const isIncreaseGood = (paramName) => {
 
 export default function ComparisonGraph({ category, profileId, open, onOpenChange }) {
   const [selectedParams, setSelectedParams] = useState({});
+  const [reanalyzing, setReanalyzing] = useState(false);
+  const [, navigate] = useLocation();
 
   const { data, isLoading } = useQuery({
     queryKey: ["reports", "compare", profileId, category],
     queryFn: async () => {
       if (!profileId || !category) return null;
-      const res = await fetch(`/api/reports/compare/${profileId}/${encodeURIComponent(category)}`, {
-        credentials: "include",
-      });
-      if (!res.ok) throw new Error("Failed to fetch comparison data");
-      return res.json();
+      const data = await reportsApi.getComparisonByTestType(profileId, category);
+      return data;
     },
     enabled: Boolean(profileId && category && open),
   });
@@ -107,6 +108,25 @@ export default function ComparisonGraph({ category, profileId, open, onOpenChang
             <p className="text-sm text-secondary-foreground max-w-md mx-auto">
               Upload at least 2 {category} reports over time to visualize parameter trends on a comparison graph.
             </p>
+          </div>
+        ) : data.hasNoExtractedData ? (
+          <div className="bg-secondary/40 border border-dashed border-border/80 p-8 rounded-2xl text-center space-y-3 my-4">
+            <Info className="w-10 h-10 text-primary mx-auto opacity-80" />
+            <h3 className="text-lg font-bold text-foreground">No Extracted Values Available</h3>
+            <p className="text-sm text-secondary-foreground max-w-md mx-auto">
+              You have {data.count} {category} reports, but no extracted values are available for comparison. 
+              Try re-analyzing the reports or manually adding extracted values.
+            </p>
+            <button
+              onClick={() => {
+                onOpenChange(false);
+                navigate(`/reports/folder/${encodeURIComponent(category)}`);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary/90 transition-colors"
+            >
+              <RefreshCw className="w-4 h-4" />
+              Go to Reports to Reanalyze
+            </button>
           </div>
         ) : (
           <div className="space-y-6 mt-2">
