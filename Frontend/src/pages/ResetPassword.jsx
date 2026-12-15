@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi } from "@/lib/api";
+import { validatePassword } from "@/lib/validators";
 import { KeyRound } from "lucide-react";
 
 export default function ResetPassword() {
@@ -14,10 +15,14 @@ export default function ResetPassword() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const passwordError = password ? validatePassword(password) : "";
+  const mismatch = password !== confirm;
+
   const submit = async (e) => {
     e.preventDefault();
     setError("");
-    if (!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test(password)) return setError("Use at least 8 characters, including a letter and a number.");
+    const pwError = validatePassword(password);
+    if (pwError) return setError(pwError);
     if (password !== confirm) return setError("Passwords do not match.");
     setBusy(true);
     try { await authApi.resetPassword({ email, token, newPassword: password }); setDone(true); }
@@ -38,10 +43,17 @@ export default function ResetPassword() {
           <p className="text-sm">Password updated. <a href="/patient-login" className="text-primary font-semibold">Sign in</a> with your new password.</p>
         ) : (
           <form onSubmit={submit} className="space-y-4">
-            <Input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" className="rounded-xl" />
-            <Input type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm new password" className="rounded-xl" />
+            <div>
+              <Input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" className="rounded-xl" />
+              {passwordError && <p className="text-xs text-red-600 mt-1">{passwordError}</p>}
+              <p className="text-xs text-muted-foreground mt-1">At least 8 characters with uppercase, lowercase, a number and a special character.</p>
+            </div>
+            <div>
+              <Input type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm new password" className="rounded-xl" />
+              {mismatch && <p className="text-xs text-red-600 mt-1">Passwords do not match.</p>}
+            </div>
             {error && <p className="text-sm text-red-600">{error}</p>}
-            <Button type="submit" disabled={busy} className="w-full rounded-xl py-6">{busy ? "Saving…" : "Update password"}</Button>
+            <Button type="submit" disabled={busy || passwordError !== "" || mismatch} className="w-full rounded-xl py-6">{busy ? "Saving…" : "Update password"}</Button>
           </form>
         )}
       </div>

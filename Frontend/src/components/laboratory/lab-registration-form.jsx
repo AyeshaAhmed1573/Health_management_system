@@ -34,6 +34,10 @@ import { CheckCircle, ChevronLeft, ChevronRight, AlertCircle } from "lucide-reac
 
 import { useAuth } from "@/lib/authContext";
 
+import { validateEmail, validatePassword, validatePhone, validateLandline, validateLicense } from "@/lib/validators";
+
+import { useFieldValidation } from "@/hooks/use-field-validation";
+
 
 
 const STEPS = ["Lab Information", "Contact Details", "Upload Documents", "Account Setup"];
@@ -166,9 +170,111 @@ export function LabRegistrationForm() {
 
 
 
+  const FIELD_VALIDATIONS = {
+
+    labRegistrationNumber: validateLicense,
+
+    contactEmail: validateEmail,
+
+    contactPhone: validateLandline,
+
+    alternatePhone: (value) => (value ? validateLandline(value) : ''),
+
+    emergencyContact: validatePhone,
+
+    password: validatePassword,
+
+  };
+
+
+
+  const RULES = {
+
+    ...FIELD_VALIDATIONS,
+
+    confirmPassword: (value, fd) => (fd.password === value ? '' : 'Passwords do not match'),
+
+  };
+
+
+
+  const { errors, setErrors, validateField, validateAll } = useFieldValidation(RULES);
+
+
+
+  const STEP_FIELDS = {
+
+    0: ["labRegistrationNumber"],
+
+    1: ["contactEmail", "contactPhone", "alternatePhone", "emergencyContact"],
+
+    2: [],
+
+    3: ["password"],
+
+  };
+
+
+
+  const FIELD_STEP = {
+
+    labRegistrationNumber: 0,
+
+    contactEmail: 1,
+
+    contactPhone: 1,
+
+    alternatePhone: 1,
+
+    emergencyContact: 1,
+
+    password: 3,
+
+    confirmPassword: 3,
+
+  };
+
+
+
+  const validateFields = (fields) => {
+
+    const stepErrors = {};
+
+    fields.forEach((field) => {
+
+      const message = FIELD_VALIDATIONS[field](formData[field]);
+
+      if (message) stepErrors[field] = message;
+
+    });
+
+    return stepErrors;
+
+  };
+
+
+
+  const passwordError = formData.password ? validatePassword(formData.password) : '';
+
+
+
   const updateFormData = (field, value) => {
 
-    setFormData((prev) => ({ ...prev, [field]: value }));
+    const next = { ...formData, [field]: value };
+
+    setFormData(next);
+
+    if (RULES[field]) {
+
+      validateField(field, value, next);
+
+      if (field === 'password') {
+
+        validateField('confirmPassword', next.confirmPassword, next);
+
+      }
+
+    }
 
   };
 
@@ -194,7 +300,23 @@ export function LabRegistrationForm() {
 
   const handleNext = () => {
 
-    if (currentStep < STEPS.length - 1) {
+    const stepErrors = validateFields(STEP_FIELDS[currentStep]);
+
+
+
+    setErrors((prev) => {
+
+      const next = { ...prev };
+
+      STEP_FIELDS[currentStep].forEach((field) => delete next[field]);
+
+      return { ...next, ...stepErrors };
+
+    });
+
+
+
+    if (Object.keys(stepErrors).length === 0 && currentStep < STEPS.length - 1) {
 
       setCurrentStep((prev) => prev + 1);
 
@@ -224,19 +346,23 @@ export function LabRegistrationForm() {
 
 
 
-    if (formData.password !== formData.confirmPassword) {
-
-      setError('Passwords do not match');
-
-      return;
-
-    }
+    const allErrors = validateAll(formData);
 
 
 
-    if (formData.password.length < 6) {
+    if (Object.keys(allErrors).length > 0) {
 
-      setError('Password must be at least 6 characters');
+      setErrors(allErrors);
+
+      const firstInvalidStep = Math.min(
+
+        ...Object.keys(allErrors).map((field) => FIELD_STEP[field] ?? 3)
+
+      );
+
+      setCurrentStep(firstInvalidStep);
+
+      setError('Please fix the highlighted fields');
 
       return;
 
@@ -486,11 +612,23 @@ export function LabRegistrationForm() {
 
                       }
 
+                      onBlur={() => validateField("labRegistrationNumber", formData.labRegistrationNumber, formData)}
+
                       className="border-[#DCE8EE]"
 
                       placeholder="Enter registration number"
 
                     />
+
+                    {errors.labRegistrationNumber && (
+
+                      <p className="text-sm" style={{ color: '#C97B63' }}>
+
+                        {errors.labRegistrationNumber}
+
+                      </p>
+
+                    )}
 
                   </div>
 
@@ -724,11 +862,23 @@ export function LabRegistrationForm() {
 
                       onChange={(e) => updateFormData("contactEmail", e.target.value)}
 
+                      onBlur={() => validateField("contactEmail", formData.contactEmail, formData)}
+
                       className="border-[#DCE8EE]"
 
                       placeholder="email@example.com"
 
                     />
+
+                    {errors.contactEmail && (
+
+                      <p className="text-sm" style={{ color: '#C97B63' }}>
+
+                        {errors.contactEmail}
+
+                      </p>
+
+                    )}
 
                   </div>
 
@@ -752,11 +902,23 @@ export function LabRegistrationForm() {
 
                       onChange={(e) => updateFormData("contactPhone", e.target.value)}
 
+                      onBlur={() => validateField("contactPhone", formData.contactPhone, formData)}
+
                       className="border-[#DCE8EE]"
 
                       placeholder="+1 234 567 8900"
 
                     />
+
+                    {errors.contactPhone && (
+
+                      <p className="text-sm" style={{ color: '#C97B63' }}>
+
+                        {errors.contactPhone}
+
+                      </p>
+
+                    )}
 
                   </div>
 
@@ -776,11 +938,23 @@ export function LabRegistrationForm() {
 
                       onChange={(e) => updateFormData("alternatePhone", e.target.value)}
 
+                      onBlur={() => validateField("alternatePhone", formData.alternatePhone, formData)}
+
                       className="border-[#DCE8EE]"
 
                       placeholder="+1 234 567 8900"
 
                     />
+
+                    {errors.alternatePhone && (
+
+                      <p className="text-sm" style={{ color: '#C97B63' }}>
+
+                        {errors.alternatePhone}
+
+                      </p>
+
+                    )}
 
                   </div>
 
@@ -924,11 +1098,23 @@ export function LabRegistrationForm() {
 
                     onChange={(e) => updateFormData("emergencyContact", e.target.value)}
 
+                    onBlur={() => validateField("emergencyContact", formData.emergencyContact, formData)}
+
                     className="border-[#DCE8EE]"
 
                     placeholder="+1 234 567 8900"
 
                   />
+
+                  {errors.emergencyContact && (
+
+                    <p className="text-sm" style={{ color: '#C97B63' }}>
+
+                      {errors.emergencyContact}
+
+                    </p>
+
+                  )}
 
                 </div>
 
@@ -1080,11 +1266,31 @@ export function LabRegistrationForm() {
 
                       onChange={(e) => updateFormData("password", e.target.value)}
 
+                      onBlur={() => validateField("password", formData.password, formData)}
+
                       className="border-[#DCE8EE]"
 
                       placeholder="Create a password"
 
                     />
+
+                    {passwordError ? (
+
+                      <p className="text-sm" style={{ color: '#C97B63' }}>
+
+                        {passwordError}
+
+                      </p>
+
+                    ) : (
+
+                      <p className="text-sm" style={{ color: '#7A8A92' }}>
+
+                        At least 8 characters with uppercase, lowercase, a number and a special character.
+
+                      </p>
+
+                    )}
 
                   </div>
 
@@ -1108,11 +1314,23 @@ export function LabRegistrationForm() {
 
                       }
 
+                      onBlur={() => validateField("confirmPassword", formData.confirmPassword, formData)}
+
                       className="border-[#DCE8EE]"
 
                       placeholder="Confirm your password"
 
                     />
+
+                    {formData.password !== formData.confirmPassword && (
+
+                      <p className="text-sm" style={{ color: '#C97B63' }}>
+
+                        Passwords do not match
+
+                      </p>
+
+                    )}
 
                   </div>
 
@@ -1270,7 +1488,19 @@ export function LabRegistrationForm() {
 
                   type="submit"
 
-                  disabled={loading}
+                  disabled={
+
+                    loading ||
+
+                    !formData.password ||
+
+                    !formData.confirmPassword ||
+
+                    passwordError !== '' ||
+
+                    formData.password !== formData.confirmPassword
+
+                  }
 
                   className="bg-[#6FB3B5] hover:bg-[#5FA2A4] text-white ml-auto"
 

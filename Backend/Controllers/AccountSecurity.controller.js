@@ -6,12 +6,13 @@ import { sendMail } from '../Services/mailService.js';
 import { notify } from '../Services/notificationService.js';
 import { createAuditLog } from '../Services/auditLogService.js';
 import { getUserId } from '../utils/access.js';
+import { isStrongPassword } from '../utils/validators.js';
 
 const sha256 = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');
 const safeEq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const normEmail = (e) => String(e || '').toLowerCase().trim();
-const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
-const weak = (p) => !PASSWORD_RULE.test(String(p || ''));
+const PASSWORD_RULE_ERROR = 'Password must be at least 8 characters and include uppercase, lowercase, a number and a special character';
+const weak = (p) => !isStrongPassword(p);
 const audit = (req, userId, action) =>
   createAuditLog({ userId, action, entityType: 'User', entityId: userId, ipAddress: req.ip, userAgent: req.get('user-agent') });
 
@@ -46,7 +47,7 @@ export async function forgotPassword(req, res) {
 export async function resetPassword(req, res) {
   try {
     const { email, token, newPassword } = req.body;
-    if (weak(newPassword)) return res.status(400).json({ success: false, error: 'Password must be at least 8 characters and include a letter and a number' });
+    if (weak(newPassword)) return res.status(400).json({ success: false, error: PASSWORD_RULE_ERROR });
     const user = await User.findOne({ email: normEmail(email) }).select('+resetPasswordToken +resetPasswordExpiry');
     const valid = user?.resetPasswordToken && user.resetPasswordExpiry > new Date() && safeEq(user.resetPasswordToken, sha256(token));
     if (!valid) return res.status(400).json({ success: false, error: 'Reset link is invalid or has expired' });
@@ -67,7 +68,7 @@ export async function resetPassword(req, res) {
 export async function changePassword(req, res) {
   try {
     const { currentPassword, newPassword } = req.body;
-    if (weak(newPassword)) return res.status(400).json({ success: false, error: 'Password must be at least 8 characters and include a letter and a number' });
+    if (weak(newPassword)) return res.status(400).json({ success: false, error: PASSWORD_RULE_ERROR });
     const user = await User.findById(getUserId(req));
     if (!user || !(await bcrypt.compare(String(currentPassword || ''), user.passwordHash))) {
       return res.status(400).json({ success: false, error: 'Current password is incorrect' });

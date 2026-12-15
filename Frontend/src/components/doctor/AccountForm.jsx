@@ -42,10 +42,17 @@ export function AccountForm({
             className="h-12 text-base"
             style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
           />
-          <p className="text-sm flex items-center gap-2 mt-2" style={{ color: '#7A8A92' }}>
-            <Info className="w-4 h-4" />
-            Use at least 8 characters with a mix of letters, numbers, and symbols
-          </p>
+          {passwordError ? (
+            <p className="text-sm flex items-center gap-2 mt-2" style={{ color: '#C97B63' }}>
+              <Info className="w-4 h-4" />
+              {passwordError}
+            </p>
+          ) : (
+            <p className="text-sm flex items-center gap-2 mt-2" style={{ color: '#7A8A92' }}>
+              <Info className="w-4 h-4" />
+              Use at least 8 characters with a mix of letters, numbers, and symbols
+            </p>
+          )}
         </div>
 
         {/* Confirm Password */}

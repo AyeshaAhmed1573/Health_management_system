@@ -4,6 +4,7 @@ import Pharmacy from '../Models/Pharmacy.model.js';
 import User from '../Models/User.model.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { isStrongPassword } from '../utils/validators.js';
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -21,6 +22,10 @@ export async function adminSignup(req, res) {
     // Validate admin secret key
     if (adminSecretKey !== process.env.ADMIN_SIGNUP_SECRET) {
       return res.status(403).json({ message: 'Invalid admin secret key' });
+    }
+
+    if (!isStrongPassword(password)) {
+      return res.status(400).json({ message: 'Password must be at least 8 characters and include uppercase, lowercase, a number and a special character' });
     }
 
     // Check if email already exists

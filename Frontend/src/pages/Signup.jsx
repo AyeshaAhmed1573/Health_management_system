@@ -28,6 +28,13 @@ import { ImageWithFallback } from "@/components/figma/ImageWithFallback";
 import { useAuth } from "@/lib/authContext";
 import { OtpVerification } from "@/components/OtpVerification";
 import { validatePassword, validatePhone } from "@/lib/validators";
+import { useFieldValidation } from "@/hooks/use-field-validation";
+
+const SIGNUP_RULES = {
+  phone: (value) => validatePhone(value),
+  password: (value) => validatePassword(value),
+  confirmPassword: (value, fd) => (fd.password === value ? "" : "Passwords do not match"),
+};
 
 export default function Signup() {
   const [, navigate] = useLocation();
@@ -47,9 +54,15 @@ export default function Signup() {
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { errors, validateField, validateAll } = useFieldValidation(SIGNUP_RULES);
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    const next = { ...formData, [field]: value };
+    setFormData(next);
+    validateField(field, value, next);
+    if (field === "password") {
+      validateField("confirmPassword", next.confirmPassword, next);
+    }
   };
 
   const handleEmailVerified = (email) => {
@@ -61,20 +74,9 @@ export default function Signup() {
   const handleSignup = async (e) => {
     e.preventDefault();
     setError("");
-    const phoneError = validatePhone(formData.phone);
-    if (phoneError) {
-      setError(phoneError);
-      return;
-    }
-
-    const passwordError = validatePassword(formData.password);
-    if (passwordError) {
-      setError(passwordError);
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match");
+    const allErrors = validateAll(formData);
+    if (Object.keys(allErrors).length > 0) {
+      setError("Please fix the highlighted fields");
       return;
     }
 
@@ -232,10 +234,14 @@ export default function Signup() {
                       maxLength={11}
                       value={formData.phone}
                       onChange={(e) => handleInputChange("phone", e.target.value)}
+                      onBlur={() => validateField("phone", formData.phone, formData)}
                       className="pl-10 h-12 border-gray-300 focus:border-[#6FB3B5] focus:ring-[#6FB3B5]"
                       required
                     />
                   </div>
+                  {errors.phone && (
+                    <p className="text-xs text-red-500 mt-1">{errors.phone}</p>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -284,6 +290,7 @@ export default function Signup() {
                       placeholder="Create a strong password"
                       value={formData.password}
                       onChange={(e) => handleInputChange("password", e.target.value)}
+                      onBlur={() => validateField("password", formData.password, formData)}
                       className="pl-10 pr-10 h-12 border-gray-300 focus:border-[#6FB3B5] focus:ring-[#6FB3B5]"
                       required
                     />
@@ -295,9 +302,13 @@ export default function Signup() {
                       {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
                   </div>
-                     <p className="text-xs text-[#7A8A92] mt-1">
-                    At least 8 characters with uppercase, lowercase, a number and a special character.
-                  </p>
+                  {errors.password ? (
+                    <p className="text-xs text-red-500 mt-1">{errors.password}</p>
+                  ) : (
+                    <p className="text-xs text-[#7A8A92] mt-1">
+                      At least 8 characters with uppercase, lowercase, a number and a special character.
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -312,6 +323,7 @@ export default function Signup() {
                       placeholder="Re-enter your password"
                       value={formData.confirmPassword}
                       onChange={(e) => handleInputChange("confirmPassword", e.target.value)}
+                      onBlur={() => validateField("confirmPassword", formData.confirmPassword, formData)}
                       className="pl-10 pr-10 h-12 border-gray-300 focus:border-[#6FB3B5] focus:ring-[#6FB3B5]"
                       required
                     />
@@ -323,6 +335,9 @@ export default function Signup() {
                       {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                     </button>
                   </div>
+                  {errors.confirmPassword && (
+                    <p className="text-xs text-red-500 mt-1">{errors.confirmPassword}</p>
+                  )}
                 </div>
 
                 {error && (

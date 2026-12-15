@@ -2,7 +2,16 @@ import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { saveSession } from '@/lib/session';
 import { validateEmail, validatePassword, validatePhone } from '@/lib/validators';
+import { useFieldValidation } from '@/hooks/use-field-validation';
 import { HeartPulse, UserPlus, AlertCircle, ShieldCheck, Key } from 'lucide-react';
+
+const ADMIN_SIGNUP_RULES = {
+  email: (value) => validateEmail(value),
+  phone: (value) => validatePhone(value),
+  password: (value) => validatePassword(value),
+  confirmPassword: (value, fd) => (fd.password === value ? '' : 'Passwords do not match'),
+  adminSecretKey: (value) => (value ? '' : 'Admin passcode is required'),
+};
 
 const C = {
   primary: '#6FB3B5',
@@ -29,40 +38,29 @@ export default function AdminSignup() {
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const { errors, validateField, validateAll } = useFieldValidation(ADMIN_SIGNUP_RULES);
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    const next = { ...formData, [name]: value };
+    setFormData(next);
+    validateField(name, value, next);
+    if (name === 'password') {
+      validateField('confirmPassword', next.confirmPassword, next);
+    }
+  };
+
+  const handleBlur = (e) => {
+    validateField(e.target.name, e.target.value, formData);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-        const emailError = validateEmail(formData.email);
-    if (emailError) {
-      setError(emailError);
-      return;
-    }
-
-    const phoneError = validatePhone(formData.phone);
-    if (phoneError) {
-      setError(phoneError);
-      return;
-    }
-
-    const passwordError = validatePassword(formData.password);
-    if (passwordError) {
-      setError(passwordError);
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    if (!formData.adminSecretKey) {
-      setError('Admin passcode is required');
+    const allErrors = validateAll(formData);
+    if (Object.keys(allErrors).length > 0) {
+      setError('Please fix the highlighted fields');
       return;
     }
 
@@ -190,6 +188,7 @@ export default function AdminSignup() {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="admin@vitalis.com"
                 style={{
                   width: '100%',
@@ -205,6 +204,9 @@ export default function AdminSignup() {
                 }}
                 required
               />
+              {errors.email && (
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: '#C97B63', fontWeight: 600 }}>{errors.email}</p>
+              )}
             </div>
 
             <div>
@@ -216,6 +218,7 @@ export default function AdminSignup() {
                 name="phone"
                 value={formData.phone}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="0300xxxxxxx"
                 maxLength={11}
                 style={{
@@ -232,6 +235,9 @@ export default function AdminSignup() {
                 }}
                 required
               />
+              {errors.phone && (
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: '#C97B63', fontWeight: 600 }}>{errors.phone}</p>
+              )}
             </div>
 
             <div>
@@ -243,6 +249,7 @@ export default function AdminSignup() {
                 name="password"
                 value={formData.password}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="••••••••"
                 style={{
                   width: '100%',
@@ -258,6 +265,13 @@ export default function AdminSignup() {
                 }}
                 required
               />
+              {errors.password ? (
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: '#C97B63', fontWeight: 600 }}>{errors.password}</p>
+              ) : (
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: C.muted }}>
+                  At least 8 characters with uppercase, lowercase, a number and a special character.
+                </p>
+              )}
             </div>
 
             <div>
@@ -269,6 +283,7 @@ export default function AdminSignup() {
                 name="confirmPassword"
                 value={formData.confirmPassword}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="••••••••"
                 style={{
                   width: '100%',
@@ -284,6 +299,9 @@ export default function AdminSignup() {
                 }}
                 required
               />
+              {errors.confirmPassword && (
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: '#C97B63', fontWeight: 600 }}>{errors.confirmPassword}</p>
+              )}
             </div>
 
             <div>
@@ -306,6 +324,7 @@ export default function AdminSignup() {
                   name="adminSecretKey"
                   value={formData.adminSecretKey}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   placeholder="Enter admin passcode"
                   style={{
                     width: '100%',
@@ -322,9 +341,13 @@ export default function AdminSignup() {
                   required
                 />
               </div>
-              <p style={{ margin: '5px 0 0', fontSize: 11, color: C.muted }}>
-                Contact system administrator for the admin passcode
-              </p>
+              {errors.adminSecretKey ? (
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: '#C97B63', fontWeight: 600 }}>{errors.adminSecretKey}</p>
+              ) : (
+                <p style={{ margin: '5px 0 0', fontSize: 11, color: C.muted }}>
+                  Contact system administrator for the admin passcode
+                </p>
+              )}
             </div>
 
             {error && (

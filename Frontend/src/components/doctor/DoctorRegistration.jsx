@@ -16,7 +16,7 @@ import { Stethoscope, AlertCircle } from 'lucide-react';
 
 import { useAuth } from '@/lib/authContext';
 
-import { validateEmail, validatePassword, validatePhone } from '@/lib/validators';
+import { validateEmail, validatePassword, validatePhone, validatePmdc, validateAnyPhone } from '@/lib/validators';
 
 
 export function DoctorRegistration() {
@@ -125,26 +125,18 @@ export function DoctorRegistration() {
 
 
 
-        const emailError = validateEmail(formData.email);
-    if (emailError) {
-      setError(`Personal Info: ${emailError}`);
-      return;
-    }
+        const problems = [
+      validateEmail(formData.email),
+      validatePhone(formData.phone),
+      validatePmdc(formData.pmdcNumber),
+      formData.hospitalPhone ? validateAnyPhone(formData.hospitalPhone) : '',
+      formData.clinicPhone ? validateAnyPhone(formData.clinicPhone) : '',
+      validatePassword(formData.password),
+      formData.password !== formData.confirmPassword ? 'Passwords do not match' : '',
+    ].filter(Boolean);
 
-    const phoneError = validatePhone(formData.phone);
-    if (phoneError) {
-      setError(`Personal Info: ${phoneError}`);
-      return;
-    }
-
-    const passwordError = validatePassword(formData.password);
-    if (passwordError) {
-      setError(passwordError);
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
+    if (problems.length > 0) {
+      setError(problems.join(' '));
       return;
     }
 

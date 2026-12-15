@@ -3,6 +3,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Mail, Clock, RefreshCw, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { validateEmail } from '@/lib/validators';
 
 const C = {
   primary: '#6FB3B5',
@@ -29,6 +30,8 @@ export function OtpVerification({ onVerified, email: initialEmail = '' }) {
 
   const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+  const emailError = email ? validateEmail(email) : '';
+
   // Countdown timer
   useEffect(() => {
     if (otpSent && timeLeft > 0 && !isVerified) {
@@ -54,6 +57,11 @@ export function OtpVerification({ onVerified, email: initialEmail = '' }) {
   const handleSendOtp = async (e) => {
     e?.preventDefault();
     setError('');
+    const em = validateEmail(email);
+    if (em) {
+      setError(em);
+      return;
+    }
     setLoading(true);
 
     try {
@@ -210,6 +218,12 @@ export function OtpVerification({ onVerified, email: initialEmail = '' }) {
               )}
             </Button>
           </div>
+          {emailError && (
+            <p style={{ margin: '8px 0 0', fontSize: '13px', color: C.error, display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <AlertCircle style={{ width: '14px', height: '14px' }} />
+              {emailError}
+            </p>
+          )}
           {error && (
             <p style={{ margin: '8px 0 0', fontSize: '13px', color: C.error, display: 'flex', alignItems: 'center', gap: '6px' }}>
               <AlertCircle style={{ width: '14px', height: '14px' }} />

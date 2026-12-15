@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useFieldValidation } from '@/hooks/use-field-validation';
 
 import { validatePmdc, validateAnyPhone } from '@/lib/validators';
 
@@ -50,23 +50,27 @@ export function ProfessionalDetailsForm({
 
 }) {
 
-    const [errors, setErrors] = useState({});
+    const PHONE_RULE = (value) => (value ? validateAnyPhone(value) : '');
+
+    const PRO_RULES = {
+      pmdcNumber: (value) => validatePmdc(value),
+      hospitalPhone: PHONE_RULE,
+      clinicPhone: PHONE_RULE,
+    };
+
+    const { errors, validateField, validateAll } = useFieldValidation(PRO_RULES);
+
+    const handleUpdate = (data) => {
+      const next = { ...formData, ...data };
+      updateFormData(data);
+      Object.keys(data).forEach((field) => {
+        if (PRO_RULES[field]) validateField(field, next[field], next);
+      });
+    };
 
   const handleNext = () => {
-    const newErrors = {};
-
-    const pmdcError = validatePmdc(formData.pmdcNumber);
-    if (pmdcError) newErrors.pmdcNumber = pmdcError;
-
-        ['hospitalPhone', 'clinicPhone'].forEach((field) => {
-      if (formData[field]) {
-        const phoneError = validateAnyPhone(formData[field]);
-        if (phoneError) newErrors[field] = phoneError;
-      }
-    });
-
-    setErrors(newErrors);
-    if (Object.keys(newErrors).length === 0) onNext();
+    const allErrors = validateAll(formData);
+    if (Object.keys(allErrors).length === 0) onNext();
   };
 
   return (
@@ -109,7 +113,7 @@ export function ProfessionalDetailsForm({
 
             value={formData.specialization}
 
-            onValueChange={(value) => updateFormData({ specialization: value })}
+            onValueChange={(value) => handleUpdate({ specialization: value })}
 
           >
 
@@ -171,7 +175,9 @@ export function ProfessionalDetailsForm({
 
             value={formData.pmdcNumber}
 
-            onChange={(e) => updateFormData({ pmdcNumber: e.target.value })}
+            onChange={(e) => handleUpdate({ pmdcNumber: e.target.value })}
+
+            onBlur={() => validateField('pmdcNumber', formData.pmdcNumber, formData)}
 
             className="h-12 text-base"
 
@@ -205,7 +211,7 @@ export function ProfessionalDetailsForm({
 
             onValueChange={(value) =>
 
-              updateFormData({ yearsExperience: value })
+              handleUpdate({ yearsExperience: value })
 
             }
 
@@ -252,7 +258,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter hospital name"
               value={formData.hospitalName}
-              onChange={(e) => updateFormData({ hospitalName: e.target.value })}
+              onChange={(e) => handleUpdate({ hospitalName: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -267,7 +273,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter hospital address"
               value={formData.hospitalAddress}
-              onChange={(e) => updateFormData({ hospitalAddress: e.target.value })}
+              onChange={(e) => handleUpdate({ hospitalAddress: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -282,7 +288,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter hospital city"
               value={formData.hospitalCity}
-              onChange={(e) => updateFormData({ hospitalCity: e.target.value })}
+              onChange={(e) => handleUpdate({ hospitalCity: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -297,7 +303,8 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter hospital phone"
               value={formData.hospitalPhone}
-              onChange={(e) => updateFormData({ hospitalPhone: e.target.value })}
+              onChange={(e) => handleUpdate({ hospitalPhone: e.target.value })}
+              onBlur={() => validateField('hospitalPhone', formData.hospitalPhone, formData)}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -317,7 +324,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="e.g., Mon-Fri 9AM-5PM"
               value={formData.hospitalWorkingHours}
-              onChange={(e) => updateFormData({ hospitalWorkingHours: e.target.value })}
+              onChange={(e) => handleUpdate({ hospitalWorkingHours: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -332,7 +339,7 @@ export function ProfessionalDetailsForm({
               type="number"
               placeholder="Enter consultation fee"
               value={formData.hospitalConsultationFee}
-              onChange={(e) => updateFormData({ hospitalConsultationFee: e.target.value })}
+              onChange={(e) => handleUpdate({ hospitalConsultationFee: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -352,7 +359,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter clinic name"
               value={formData.clinicName}
-              onChange={(e) => updateFormData({ clinicName: e.target.value })}
+              onChange={(e) => handleUpdate({ clinicName: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -367,7 +374,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter clinic address"
               value={formData.clinicAddress}
-              onChange={(e) => updateFormData({ clinicAddress: e.target.value })}
+              onChange={(e) => handleUpdate({ clinicAddress: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -382,7 +389,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter clinic city"
               value={formData.clinicCity}
-              onChange={(e) => updateFormData({ clinicCity: e.target.value })}
+              onChange={(e) => handleUpdate({ clinicCity: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -397,7 +404,8 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="Enter clinic phone"
               value={formData.clinicPhone}
-              onChange={(e) => updateFormData({ clinicPhone: e.target.value })}
+              onChange={(e) => handleUpdate({ clinicPhone: e.target.value })}
+              onBlur={() => validateField('clinicPhone', formData.clinicPhone, formData)}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -417,7 +425,7 @@ export function ProfessionalDetailsForm({
               type="text"
               placeholder="e.g., Mon-Fri 6PM-9PM"
               value={formData.clinicWorkingHours}
-              onChange={(e) => updateFormData({ clinicWorkingHours: e.target.value })}
+              onChange={(e) => handleUpdate({ clinicWorkingHours: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />
@@ -432,7 +440,7 @@ export function ProfessionalDetailsForm({
               type="number"
               placeholder="Enter consultation fee"
               value={formData.clinicConsultationFee}
-              onChange={(e) => updateFormData({ clinicConsultationFee: e.target.value })}
+              onChange={(e) => handleUpdate({ clinicConsultationFee: e.target.value })}
               className="h-12 text-base"
               style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}
             />

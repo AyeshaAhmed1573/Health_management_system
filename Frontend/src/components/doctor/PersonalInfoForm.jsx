@@ -1,5 +1,5 @@
-import { useState } from 'react';
 import { validateEmail, validatePhone } from '@/lib/validators';
+import { useFieldValidation } from '@/hooks/use-field-validation';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
@@ -12,25 +12,30 @@ import {
 } from './ui/select';
 import { User, Mail, Phone, Calendar, Users } from 'lucide-react';
 
+const PERSONAL_RULES = {
+  email: (value) => validateEmail(value),
+  phone: (value) => validatePhone(value),
+};
+
 export function PersonalInfoForm({
   formData,
   updateFormData,
   onNext,
 }) {
 
-  const [errors, setErrors] = useState({});
+  const { errors, validateField, validateAll } = useFieldValidation(PERSONAL_RULES);
+
+  const handleUpdate = (data) => {
+    const next = { ...formData, ...data };
+    updateFormData(data);
+    Object.keys(data).forEach((field) => {
+      if (PERSONAL_RULES[field]) validateField(field, next[field], next);
+    });
+  };
 
   const handleNext = () => {
-    const newErrors = {};
-
-    const emailError = validateEmail(formData.email);
-    if (emailError) newErrors.email = emailError;
-
-    const phoneError = validatePhone(formData.phone);
-    if (phoneError) newErrors.phone = phoneError;
-
-    setErrors(newErrors);
-    if (Object.keys(newErrors).length === 0) onNext();
+    const allErrors = validateAll(formData);
+    if (Object.keys(allErrors).length === 0) onNext();
   };
 
   return (
@@ -56,7 +61,7 @@ export function PersonalInfoForm({
             type="text"
             placeholder="Enter your full name"
             value={formData.fullName}
-            onChange={(e) => updateFormData({ fullName: e.target.value })}
+            onChange={(e) => handleUpdate({ fullName: e.target.value })}
             className="h-12 text-base"
             style={{ 
               borderColor: '#DCE8EE',
@@ -76,7 +81,8 @@ export function PersonalInfoForm({
             type="email"
             placeholder="your.email@example.com"
             value={formData.email}
-            onChange={(e) => updateFormData({ email: e.target.value })}
+            onChange={(e) => handleUpdate({ email: e.target.value })}
+            onBlur={() => validateField('email', formData.email, formData)}
             className="h-12 text-base"
             style={{ 
               borderColor: '#DCE8EE',
@@ -102,7 +108,8 @@ export function PersonalInfoForm({
                         placeholder="0300xxxxxxx"
             maxLength={11}
             value={formData.phone}
-            onChange={(e) => updateFormData({ phone: e.target.value })}
+            onChange={(e) => handleUpdate({ phone: e.target.value })}
+            onBlur={() => validateField('phone', formData.phone, formData)}
             className="h-12 text-base"
             style={{ 
               borderColor: '#DCE8EE',
@@ -126,7 +133,7 @@ export function PersonalInfoForm({
             id="dateOfBirth"
             type="date"
             value={formData.dateOfBirth}
-            onChange={(e) => updateFormData({ dateOfBirth: e.target.value })}
+            onChange={(e) => handleUpdate({ dateOfBirth: e.target.value })}
             className="h-12 text-base"
             style={{ 
               borderColor: '#DCE8EE',
@@ -143,7 +150,7 @@ export function PersonalInfoForm({
           </Label>
           <Select
             value={formData.gender}
-            onValueChange={(value) => updateFormData({ gender: value })}
+            onValueChange={(value) => handleUpdate({ gender: value })}
           >
             <SelectTrigger className="h-12 text-base" style={{ borderColor: '#DCE8EE', borderWidth: '1px' }}>
               <SelectValue placeholder="Select gender" />
