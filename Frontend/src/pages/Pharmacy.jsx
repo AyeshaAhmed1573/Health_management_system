@@ -4,13 +4,13 @@ import { Pill, RefreshCcw, CheckCircle2, MapPin, Clock, Star, Truck } from "luci
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { pharmacyService } from "@/services/apiService";
-import CatalogDialog from "@/components/marketplace/CatalogDialog";
+import { useLocation } from "wouter";
 
 export default function Pharmacy() {
+  const [, setLocation] = useLocation();
   const [pharmacies, setPharmacies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [viewing, setViewing] = useState(null);
 
   useEffect(() => {
     const fetchPharmacies = async () => {
@@ -110,7 +110,7 @@ export default function Pharmacy() {
                 </div>
 
                 <div className="mt-auto">
-                  <Button onClick={() => setViewing(pharmacy)} className="w-full btn-primary-gradient rounded-xl">
+                  <Button onClick={() => setLocation(`/vendor-marketplace/${pharmacy._id}/pharmacy`)} className="w-full btn-primary-gradient rounded-xl">
                     <RefreshCcw className="w-4 h-4 mr-2" /> View Products & Order
                   </Button>
                 </div>
@@ -119,9 +119,6 @@ export default function Pharmacy() {
           </div>
         )}
       </div>
-      {viewing && (
-        <CatalogDialog kind="product" providerId={viewing._id} providerName={viewing.pharmacyName} onClose={() => setViewing(null)} />
-      )}
     </div>
   );
 }

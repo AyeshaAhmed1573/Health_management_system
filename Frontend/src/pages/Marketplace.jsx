@@ -1,30 +1,46 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/lib/authContext';
 import { useLocation } from 'wouter';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Search, Bell, ShoppingCart, User, Heart, Tag, Star,
+  Clock, Truck, ShieldCheck, Percent, ChevronRight,
+  Store, Beaker, Pill, Package, Sparkles, Grid3X3,
+  List, ArrowLeft, Menu
+} from 'lucide-react';
+
+const CATEGORIES = [
+  { id: 'all', name: 'All', icon: Grid3X3, color: '#6FB3B5' },
+  { id: 'medicines', name: 'Medicines', icon: Pill, color: '#3B82F6' },
+  { id: 'supplements', name: 'Supplements', icon: Sparkles, color: '#10B981' },
+  { id: 'medical-devices', name: 'Medical Devices', icon: Package, color: '#F59E0B' },
+  { id: 'personal-care', name: 'Personal Care', icon: Heart, color: '#EC4899' },
+  { id: 'baby-care', name: 'Baby Care', icon: Store, color: '#8B5CF6' },
+  { id: 'first-aid', name: 'First Aid', icon: ShieldCheck, color: '#EF4444' },
+  { id: 'lab-tests', name: 'Lab Tests', icon: Beaker, color: '#06B6D4' },
+];
+
+const DEALS = [
+  { id: 1, name: 'Save extra on every order', discount: '15% OFF', image: '🛒' },
+  { id: 2, name: 'Free delivery on orders above $50', discount: 'FREE DELIVERY', image: '🚚' },
+];
 
 export default function Marketplace() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState('products');
-  const [filters, setFilters] = useState({
-    category: '',
-    search: '',
-    minPrice: '',
-    maxPrice: '',
-  });
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewMode, setViewMode] = useState('grid');
+  const [selectedProduct, setSelectedProduct] = useState(null);
 
   const { data: productsData, isLoading: productsLoading } = useQuery({
-    queryKey: ['marketplace-products', filters],
+    queryKey: ['marketplace-products', activeCategory, searchQuery],
     queryFn: async () => {
-      const params = new URLSearchParams(filters);
+      const params = new URLSearchParams();
+      if (activeCategory !== 'all') params.append('category', activeCategory);
+      if (searchQuery) params.append('search', searchQuery);
       const response = await fetch(`http://localhost:3000/api/marketplace/products?${params}`);
       if (!response.ok) throw new Error('Failed to fetch products');
       return response.json();
@@ -32,16 +48,29 @@ export default function Marketplace() {
   });
 
   const { data: labTestsData, isLoading: labTestsLoading } = useQuery({
-    queryKey: ['marketplace-lab-tests', filters],
+    queryKey: ['marketplace-lab-tests', activeCategory, searchQuery],
     queryFn: async () => {
-      const params = new URLSearchParams(filters);
+      const params = new URLSearchParams();
+      if (activeCategory !== 'all') params.append('category', activeCategory);
+      if (searchQuery) params.append('search', searchQuery);
       const response = await fetch(`http://localhost:3000/api/marketplace/lab-tests?${params}`);
       if (!response.ok) throw new Error('Failed to fetch lab tests');
       return response.json();
     },
+    enabled: activeCategory === 'lab-tests' || activeCategory === 'all',
   });
 
   const addToCart = async (item) => {
+    if (!token) {
+      toast({
+        title: 'Login Required',
+        description: 'Please login to add items to cart',
+        variant: 'destructive',
+      });
+      setLocation('/patient-login');
+      return;
+    }
+
     try {
       const response = await fetch('http://localhost:3000/api/marketplace/cart', {
         method: 'POST',
@@ -68,165 +97,633 @@ export default function Marketplace() {
     }
   };
 
+  const products = productsData?.data?.products || [];
+  const labTests = labTestsData?.data?.tests || [];
+  const allItems = activeCategory === 'lab-tests' ? labTests : products;
+
+  const filteredItems = allItems.filter(item => {
+    if (!searchQuery) return true;
+    const query = searchQuery.toLowerCase();
+    return item.name?.toLowerCase().includes(query) ||
+           item.genericName?.toLowerCase().includes(query) ||
+           item.description?.toLowerCase().includes(query);
+  });
+
+  if (selectedProduct) {
+    return <ProductDetail product={selectedProduct} onBack={() => setSelectedProduct(null)} onAddToCart={addToCart} />;
+  }
+
   return (
-    <div className="p-8 space-y-6">
-      <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Healthcare Marketplace</h1>
-        <Button onClick={() => setLocation('/cart')}>View Cart</Button>
-      </div>
+    <div className="min-h-screen bg-gray-50 pb-20">
+      {/* Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={() => setLocation('/')}
+                className="p-2 hover:bg-gray-100 rounded-full"
+              >
+                <ArrowLeft className="w-5 h-5 text-gray-600" />
+              </button>
+              <div>
+                <h1 className="text-lg font-semibold text-gray-800">
+                  Hi, {user?.name || 'Guest'}!
+                </h1>
+                <p className="text-xs text-gray-500">Welcome back!</p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setLocation('/cart')}
+                className="p-2 hover:bg-gray-100 rounded-full relative"
+              >
+                <ShoppingCart className="w-5 h-5 text-gray-600" />
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                  {token ? '3' : '0'}
+                </span>
+              </button>
+              <button className="p-2 hover:bg-gray-100 rounded-full">
+                <Bell className="w-5 h-5 text-gray-600" />
+              </button>
+              <button
+                onClick={() => setLocation(user ? '/patient/dashboard' : '/patient-login')}
+                className="p-2 hover:bg-gray-100 rounded-full"
+              >
+                <User className="w-5 h-5 text-gray-600" />
+              </button>
+            </div>
+          </div>
 
-      {/* Tabs */}
-      <div className="flex space-x-4 border-b">
-        <button
-          onClick={() => setActiveTab('products')}
-          className={`px-4 py-2 ${activeTab === 'products' ? 'border-b-2 border-blue-600' : ''}`}
-        >
-          Pharmacy Products
-        </button>
-        <button
-          onClick={() => setActiveTab('lab-tests')}
-          className={`px-4 py-2 ${activeTab === 'lab-tests' ? 'border-b-2 border-blue-600' : ''}`}
-        >
-          Lab Tests
-        </button>
-      </div>
+          {/* Search Bar */}
+          <div className="mt-3 relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search medicines, lab tests..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 bg-gray-100 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+          </div>
+        </div>
+      </header>
 
-      {/* Filters */}
-      <div className="flex gap-4 flex-wrap">
-        <Input
-          placeholder="Search..."
-          value={filters.search}
-          onChange={(e) => setFilters({ ...filters, search: e.target.value })}
-          className="w-64"
-        />
-        <Select value={filters.category} onValueChange={(value) => setFilters({ ...filters, category: value })}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="Category" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="">All Categories</SelectItem>
-            <SelectItem value="Pain Relief">Pain Relief</SelectItem>
-            <SelectItem value="Antibiotics">Antibiotics</SelectItem>
-            <SelectItem value="Diabetes">Diabetes</SelectItem>
-            <SelectItem value="CBC">CBC</SelectItem>
-            <SelectItem value="Lipid Profile">Lipid Profile</SelectItem>
-          </SelectContent>
-        </Select>
-        <Input
-          type="number"
-          placeholder="Min Price"
-          value={filters.minPrice}
-          onChange={(e) => setFilters({ ...filters, minPrice: e.target.value })}
-          className="w-32"
-        />
-        <Input
-          type="number"
-          placeholder="Max Price"
-          value={filters.maxPrice}
-          onChange={(e) => setFilters({ ...filters, maxPrice: e.target.value })}
-          className="w-32"
-        />
-      </div>
-
-      {/* Products Grid */}
-      {activeTab === 'products' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {productsLoading ? (
-            <div>Loading...</div>
-          ) : (
-            productsData?.data?.products?.map((product) => (
-              <Card key={product._id} className="hover:shadow-lg transition">
-                <CardContent className="p-4">
-                  <h3 className="text-lg font-semibold">{product.name}</h3>
-                  <p className="text-sm text-gray-600">{product.genericName}</p>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Vendor:</span>
-                      <span className="text-sm font-medium">{product.vendorId?.businessName}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Price:</span>
-                      <span className="text-lg font-bold">${product.price}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Stock:</span>
-                      <span className="text-sm">{product.stock}</span>
-                    </div>
-                    {product.requiresPrescription && (
-                      <Badge variant="secondary">Prescription Required</Badge>
-                    )}
-                    <Button
-                      className="w-full"
-                      onClick={() => addToCart({
-                        type: 'product',
-                        vendorId: product.vendorId._id,
-                        productId: product._id,
-                        name: product.name,
-                        quantity: 1,
-                        unitPrice: product.price,
-                        totalPrice: product.price,
-                        prescriptionRequired: product.requiresPrescription,
-                      })}
-                    >
-                      Add to Cart
-                    </Button>
+      <main className="max-w-7xl mx-auto px-4 py-4 space-y-6">
+        {/* Categories */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-gray-800">Categories</h2>
+          </div>
+          <div className="flex space-x-3 overflow-x-auto pb-2 scrollbar-hide">
+            {CATEGORIES.map((category) => {
+              const Icon = category.icon;
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => setActiveCategory(category.id)}
+                  className={`flex flex-col items-center space-y-1 p-3 rounded-xl min-w-[70px] transition-all ${
+                    activeCategory === category.id
+                      ? 'bg-blue-500 text-white shadow-md'
+                      : 'bg-white text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      activeCategory === category.id ? 'bg-white/20' : 'bg-gray-100'
+                    }`}
+                  >
+                    <Icon className="w-5 h-5" />
                   </div>
-                </CardContent>
-              </Card>
-            ))
+                  <span className="text-xs font-medium">{category.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Promotional Banner */}
+        <section>
+          <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl p-6 text-white relative overflow-hidden">
+            <div className="relative z-10">
+              <h3 className="text-xl font-bold mb-2">Save extra on every order</h3>
+              <p className="text-sm opacity-90 mb-3">Get 15% off on your first order</p>
+              <button className="bg-white text-blue-600 px-4 py-2 rounded-full text-sm font-semibold hover:bg-blue-50 transition">
+                Shop Now
+              </button>
+            </div>
+            <div className="absolute right-4 top-1/2 transform -translate-y-1/2 text-6xl opacity-20">
+              🛒
+            </div>
+          </div>
+        </section>
+
+        {/* Deals of the Day */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-gray-800">Deals of the Day</h2>
+            <div className="flex items-center space-x-1 text-blue-600 text-sm">
+              <Clock className="w-4 h-4" />
+              <span>Ends in 12:45:30</span>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {DEALS.map((deal) => (
+              <div
+                key={deal.id}
+                className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
+              >
+                <div className="text-4xl mb-2">{deal.image}</div>
+                <h3 className="text-sm font-medium text-gray-800 mb-1">{deal.name}</h3>
+                <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full font-semibold">
+                  {deal.discount}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Featured Pharmacies */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-gray-800">Featured Pharmacies</h2>
+            <button
+              onClick={() => setLocation('/pharmacy')}
+              className="text-blue-600 text-sm font-medium hover:underline"
+            >
+              View All
+            </button>
+          </div>
+          <div className="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
+            {[1, 2, 3].map((i) => (
+              <button
+                key={i}
+                onClick={() => setLocation('/pharmacy')}
+                className="flex-shrink-0 w-48 bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition text-left"
+              >
+                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
+                  <Pill className="w-6 h-6 text-blue-600" />
+                </div>
+                <h3 className="font-medium text-gray-800 mb-1">HealthCare Pharmacy</h3>
+                <div className="flex items-center space-x-1 text-sm text-yellow-500 mb-2">
+                  <Star className="w-4 h-4 fill-current" />
+                  <span>4.8</span>
+                </div>
+                <span className="text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
+                  Delivery Available
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* Featured Laboratories */}
+        <section>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-gray-800">Featured Laboratories</h2>
+            <button
+              onClick={() => setLocation('/lab')}
+              className="text-blue-600 text-sm font-medium hover:underline"
+            >
+              View All
+            </button>
+          </div>
+          <div className="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
+            {[1, 2, 3].map((i) => (
+              <button
+                key={i}
+                onClick={() => setLocation('/lab')}
+                className="flex-shrink-0 w-48 bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition text-left"
+              >
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-3">
+                  <Beaker className="w-6 h-6 text-purple-600" />
+                </div>
+                <h3 className="font-medium text-gray-800 mb-1">MediTest Labs</h3>
+                <div className="flex items-center space-x-1 text-sm text-yellow-500 mb-2">
+                  <Star className="w-4 h-4 fill-current" />
+                  <span>4.9</span>
+                </div>
+                <span className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
+                  Home Collection
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* View Toggle */}
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-gray-800">
+            {activeCategory === 'all' ? 'All Products' : CATEGORIES.find(c => c.id === activeCategory)?.name}
+          </h2>
+          <div className="flex space-x-2">
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`p-2 rounded-lg ${viewMode === 'grid' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+            >
+              <Grid3X3 className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewMode('list')}
+              className={`p-2 rounded-lg ${viewMode === 'list' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'}`}
+            >
+              <List className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Products Grid */}
+        {productsLoading || labTestsLoading ? (
+          <div className="flex justify-center py-12">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+          </div>
+        ) : filteredItems.length === 0 ? (
+          <div className="text-center py-12">
+            <Package className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+            <p className="text-gray-500">No products found</p>
+          </div>
+        ) : (
+          <div
+            className={
+              viewMode === 'grid'
+                ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
+                : 'space-y-3'
+            }
+          >
+            {filteredItems.map((item) => {
+              const discount = item.mrp && item.price
+                ? Math.round(((item.mrp - item.price) / item.mrp) * 100)
+                : 0;
+              const hasDiscount = discount > 0;
+
+              return (
+                <div
+                  key={item._id}
+                  onClick={() => setSelectedProduct(item)}
+                  className={`bg-white rounded-xl shadow-sm hover:shadow-md transition cursor-pointer overflow-hidden ${
+                    viewMode === 'list' ? 'flex p-4' : ''
+                  }`}
+                >
+                  {viewMode === 'grid' ? (
+                    <>
+                      <div className="relative">
+                        <div className="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 flex items-center justify-center">
+                          {item.images?.[0]?.url ? (
+                            <img
+                              src={item.images[0].url}
+                              alt={item.name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <Package className="w-16 h-16 text-gray-400" />
+                          )}
+                        </div>
+                        {hasDiscount && (
+                          <div className="absolute top-2 left-2 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                            {discount}% OFF
+                          </div>
+                        )}
+                        <button className="absolute top-2 right-2 p-1.5 bg-white rounded-full shadow hover:bg-gray-100">
+                          <Heart className="w-4 h-4 text-gray-400" />
+                        </button>
+                      </div>
+                      <div className="p-3">
+                        <h3 className="text-sm font-medium text-gray-800 line-clamp-2 mb-1">
+                          {item.name}
+                        </h3>
+                        <p className="text-xs text-gray-500 mb-2 line-clamp-1">
+                          {item.genericName || item.category}
+                        </p>
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <span className="text-lg font-bold text-gray-800">${item.price}</span>
+                            {hasDiscount && (
+                              <span className="text-xs text-gray-400 line-through ml-1">${item.mrp}</span>
+                            )}
+                          </div>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              addToCart({
+                                type: activeCategory === 'lab-tests' ? 'lab_test' : 'product',
+                                vendorId: item.vendorId._id,
+                                productId: activeCategory !== 'lab-tests' ? item._id : undefined,
+                                labTestId: activeCategory === 'lab-tests' ? item._id : undefined,
+                                name: item.name,
+                                quantity: 1,
+                                unitPrice: item.price,
+                                totalPrice: item.price,
+                                prescriptionRequired: item.requiresPrescription || false,
+                              });
+                            }}
+                            className="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
+                          >
+                            <ShoppingCart className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                        {item.images?.[0]?.url ? (
+                          <img
+                            src={item.images[0].url}
+                            alt={item.name}
+                            className="w-full h-full object-cover rounded-lg"
+                          />
+                        ) : (
+                          <Package className="w-10 h-10 text-gray-400" />
+                        )}
+                      </div>
+                      <div className="flex-1 ml-4">
+                        <h3 className="text-sm font-medium text-gray-800">{item.name}</h3>
+                        <p className="text-xs text-gray-500 mb-2">{item.genericName || item.category}</p>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-lg font-bold text-gray-800">${item.price}</span>
+                          {hasDiscount && (
+                            <>
+                              <span className="text-sm text-gray-400 line-through">${item.mrp}</span>
+                              <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
+                                {discount}% OFF
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          addToCart({
+                            type: activeCategory === 'lab-tests' ? 'lab_test' : 'product',
+                            vendorId: item.vendorId._id,
+                            productId: activeCategory !== 'lab-tests' ? item._id : undefined,
+                            labTestId: activeCategory === 'lab-tests' ? item._id : undefined,
+                            name: item.name,
+                            quantity: 1,
+                            unitPrice: item.price,
+                            totalPrice: item.price,
+                            prescriptionRequired: item.requiresPrescription || false,
+                          });
+                        }}
+                        className="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition ml-4"
+                      >
+                        <ShoppingCart className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      {/* Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex justify-around py-2">
+            <button
+              onClick={() => setLocation('/marketplace')}
+              className="flex flex-col items-center space-y-1 p-2 text-blue-600"
+            >
+              <Menu className="w-5 h-5" />
+              <span className="text-xs font-medium">Home</span>
+            </button>
+            <button className="flex flex-col items-center space-y-1 p-2 text-gray-400 hover:text-gray-600">
+              <Search className="w-5 h-5" />
+              <span className="text-xs">Search</span>
+            </button>
+            <button
+              onClick={() => setLocation('/cart')}
+              className="flex flex-col items-center space-y-1 p-2 text-gray-400 hover:text-gray-600 relative"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              <span className="text-xs">Cart</span>
+              {token && (
+                <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
+                  3
+                </span>
+              )}
+            </button>
+            <button
+              onClick={() => setLocation(user ? '/patient/dashboard' : '/patient-login')}
+              className="flex flex-col items-center space-y-1 p-2 text-gray-400 hover:text-gray-600"
+            >
+              <User className="w-5 h-5" />
+              <span className="text-xs">Profile</span>
+            </button>
+          </div>
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+// Product Detail Component
+function ProductDetail({ product, onBack, onAddToCart }) {
+  const { token } = useAuth();
+  const [, setLocation] = useLocation();
+  const [selectedPackage, setSelectedPackage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+
+  const packageOptions = [
+    { quantity: 100, price: product.price },
+    { quantity: 150, price: Math.round(product.price * 1.5) },
+    { quantity: 300, price: Math.round(product.price * 2.5) },
+  ];
+
+  const discount = product.mrp && product.price
+    ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+    : 0;
+
+  const handleAddToCart = () => {
+    onAddToCart({
+      type: 'product',
+      vendorId: product.vendorId._id,
+      productId: product._id,
+      name: product.name,
+      quantity,
+      unitPrice: packageOptions[selectedPackage].price,
+      totalPrice: packageOptions[selectedPackage].price * quantity,
+      prescriptionRequired: product.requiresPrescription || false,
+    });
+  };
+
+  const handleGoToCart = () => {
+    handleAddToCart();
+    setLocation('/cart');
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 pb-24">
+      {/* Header */}
+      <header className="bg-white shadow-sm sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-3">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={onBack}
+              className="p-2 hover:bg-gray-100 rounded-full"
+            >
+              <ArrowLeft className="w-5 h-5 text-gray-600" />
+            </button>
+            <h1 className="text-lg font-semibold text-gray-800">Product Details</h1>
+            <button className="p-2 hover:bg-gray-100 rounded-full">
+              <Bell className="w-5 h-5 text-gray-600" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-7xl mx-auto px-4 py-4 space-y-4">
+        {/* Product Image */}
+        <div className="bg-white rounded-2xl p-6 shadow-sm">
+          <div className="aspect-square bg-gradient-to-br from-gray-100 to-gray-200 rounded-xl flex items-center justify-center mb-4">
+            {product.images?.[0]?.url ? (
+              <img
+                src={product.images[0].url}
+                alt={product.name}
+                className="w-full h-full object-cover rounded-xl"
+              />
+            ) : (
+              <Package className="w-32 h-32 text-gray-400" />
+            )}
+          </div>
+          {discount > 0 && (
+            <div className="flex items-center space-x-2">
+              <span className="bg-red-500 text-white text-sm px-3 py-1 rounded-full font-semibold">
+                {discount}% OFF
+              </span>
+              <span className="text-sm text-gray-500">Limited time offer</span>
+            </div>
           )}
         </div>
-      )}
 
-      {/* Lab Tests Grid */}
-      {activeTab === 'lab-tests' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
-          {labTestsLoading ? (
-            <div>Loading...</div>
-          ) : (
-            labTestsData?.data?.tests?.map((test) => (
-              <Card key={test._id} className="hover:shadow-lg transition">
-                <CardContent className="p-4">
-                  <h3 className="text-lg font-semibold">{test.name}</h3>
-                  <p className="text-sm text-gray-600">{test.category}</p>
-                  <div className="space-y-2">
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Vendor:</span>
-                      <span className="text-sm font-medium">{test.vendorId?.businessName}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Price:</span>
-                      <span className="text-lg font-bold">${test.price}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-sm text-gray-600">Turnaround:</span>
-                      <span className="text-sm">{test.turnaroundHours}h</span>
-                    </div>
-                    {test.homeCollectionAvailable && (
-                      <Badge variant="outline">Home Collection Available</Badge>
-                    )}
-                    <Button
-                      className="w-full"
-                      onClick={() => addToCart({
-                        type: 'lab_test',
-                        vendorId: test.vendorId._id,
-                        labTestId: test._id,
-                        name: test.name,
-                        quantity: 1,
-                        unitPrice: test.price,
-                        totalPrice: test.price,
-                        homeCollection: false,
-                      })}
-                    >
-                      Add to Cart
-                    </Button>
+        {/* Product Info */}
+        <div className="bg-white rounded-2xl p-6 shadow-sm space-y-4">
+          <div>
+            <h1 className="text-xl font-bold text-gray-800">{product.name}</h1>
+            <p className="text-sm text-gray-500 mt-1">{product.genericName || product.category}</p>
+          </div>
+
+          <div className="flex items-center space-x-3">
+            <span className="text-3xl font-bold text-gray-800">${packageOptions[selectedPackage].price}</span>
+            {product.mrp && (
+              <span className="text-lg text-gray-400 line-through">${product.mrp}</span>
+            )}
+          </div>
+
+          {/* Package Size Options */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-3">Package size</h3>
+            <div className="space-y-2">
+              {packageOptions.map((option, index) => (
+                <button
+                  key={index}
+                  onClick={() => setSelectedPackage(index)}
+                  className={`w-full p-4 rounded-xl border-2 transition ${
+                    selectedPackage === index
+                      ? 'border-blue-500 bg-blue-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="flex justify-between items-center">
+                    <span className="font-medium text-gray-800">{option.quantity} pellets</span>
+                    <span className="font-bold text-gray-800">${option.price}</span>
                   </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quantity Selector */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-3">Quantity</h3>
+            <div className="flex items-center space-x-4">
+              <button
+                onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition"
+              >
+                <span className="text-xl font-bold">-</span>
+              </button>
+              <span className="text-xl font-bold w-12 text-center">{quantity}</span>
+              <button
+                onClick={() => setQuantity(quantity + 1)}
+                className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center hover:bg-gray-200 transition"
+              >
+                <span className="text-xl font-bold">+</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Product Details */}
+          <div>
+            <h3 className="text-sm font-semibold text-gray-800 mb-3">Product Details</h3>
+            <div className="space-y-2 text-sm text-gray-600">
+              <p>{product.description || 'No description available.'}</p>
+              {product.manufacturer && (
+                <p><strong>Manufacturer:</strong> {product.manufacturer}</p>
+              )}
+              {product.strength && (
+                <p><strong>Strength:</strong> {product.strength}</p>
+              )}
+              {product.dosageForm && (
+                <p><strong>Dosage Form:</strong> {product.dosageForm}</p>
+              )}
+              {product.storageConditions && (
+                <p><strong>Storage:</strong> {product.storageConditions}</p>
+              )}
+            </div>
+          </div>
+
+          {/* Vendor Info */}
+          <div className="flex items-center space-x-3 p-4 bg-gray-50 rounded-xl">
+            <Store className="w-8 h-8 text-gray-400" />
+            <div className="flex-1">
+              <p className="text-sm font-medium text-gray-800">{product.vendorId?.businessName}</p>
+              <p className="text-xs text-gray-500">{product.vendorId?.city}</p>
+            </div>
+            <div className="flex items-center space-x-1 text-yellow-500">
+              <Star className="w-4 h-4 fill-current" />
+              <span className="text-sm font-medium">{product.vendorId?.rating || 4.5}</span>
+            </div>
+          </div>
+
+          {/* Features */}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="flex flex-col items-center p-3 bg-blue-50 rounded-xl">
+              <Truck className="w-5 h-5 text-blue-600 mb-1" />
+              <span className="text-xs text-gray-600">Free Delivery</span>
+            </div>
+            <div className="flex flex-col items-center p-3 bg-green-50 rounded-xl">
+              <ShieldCheck className="w-5 h-5 text-green-600 mb-1" />
+              <span className="text-xs text-gray-600">Authentic</span>
+            </div>
+            <div className="flex flex-col items-center p-3 bg-purple-50 rounded-xl">
+              <Clock className="w-5 h-5 text-purple-600 mb-1" />
+              <span className="text-xs text-gray-600">Fast Delivery</span>
+            </div>
+          </div>
         </div>
-      )}
+      </main>
+
+      {/* Bottom Action Bar */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t shadow-lg p-4">
+        <div className="max-w-7xl mx-auto flex space-x-3">
+          <button
+            onClick={handleAddToCart}
+            className="flex-1 py-3 bg-blue-100 text-blue-600 rounded-xl font-semibold hover:bg-blue-200 transition"
+          >
+            Add to Cart
+          </button>
+          <button
+            onClick={handleGoToCart}
+            className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition"
+          >
+            GO TO CART
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

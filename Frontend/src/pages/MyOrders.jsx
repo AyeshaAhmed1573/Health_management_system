@@ -2,11 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/lib/authContext';
+import PayButton from '@/components/payments/PayButton';
 
 export default function MyOrders() {
   const { token } = useAuth();
 
-  const { data: ordersData, isLoading } = useQuery({
+  const { data: ordersData, isLoading, refetch } = useQuery({
     queryKey: ['my-orders'],
     queryFn: async () => {
       const response = await fetch('http://localhost:3000/api/marketplace/orders', {
@@ -42,9 +43,21 @@ export default function MyOrders() {
               <CardContent className="p-6">
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="text-xl font-bold">Order #{order.orderNumber}</h3>
-                  <Badge variant={order.status === 'completed' ? 'default' : 'secondary'}>
-                    {order.status}
-                  </Badge>
+                  <div className="flex items-center gap-3">
+                    <Badge variant={order.status === 'completed' ? 'default' : 'secondary'}>
+                      {order.status}
+                    </Badge>
+                    {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && (
+                      <PayButton
+                        kind="marketplace_order"
+                        refId={order._id}
+                        amount={order.totalAmount}
+                        paid={false}
+                        label="Pay order"
+                        onPaid={refetch}
+                      />
+                    )}
+                  </div>
                 </div>
                 <p className="text-sm text-gray-600 mb-4">
                   Placed on {new Date(order.createdAt).toLocaleDateString()}

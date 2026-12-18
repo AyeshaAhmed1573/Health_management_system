@@ -18,6 +18,7 @@ export default function Checkout() {
   const { data: cartData } = useQuery({
     queryKey: ['cart'],
     queryFn: async () => {
+      if (!token) return null;
       const response = await fetch('http://localhost:3000/api/marketplace/cart', {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -26,11 +27,13 @@ export default function Checkout() {
       if (!response.ok) throw new Error('Failed to fetch cart');
       return response.json();
     },
+    enabled: !!token,
   });
 
   const { data: profilesData } = useQuery({
     queryKey: ['patient-profiles'],
     queryFn: async () => {
+      if (!token) return null;
       const response = await fetch('http://localhost:3000/api/profiles', {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -39,6 +42,7 @@ export default function Checkout() {
       if (!response.ok) throw new Error('Failed to fetch profiles');
       return response.json();
     },
+    enabled: !!token,
   });
 
   const [formData, setFormData] = useState({
@@ -88,7 +92,7 @@ export default function Checkout() {
   };
 
   const cart = cartData?.data;
-  const profiles = profilesData?.data || [];
+  const profiles = profilesData?.patientProfiles || profilesData?.data || [];
 
   if (!cart || cart.items.length === 0) {
     return (

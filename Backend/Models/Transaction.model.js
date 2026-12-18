@@ -4,7 +4,7 @@ const transactionSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     profileId: { type: mongoose.Schema.Types.ObjectId, ref: 'PatientProfile' },
-    kind: { type: String, enum: ['appointment', 'lab_booking', 'pharmacy_order'], required: true },
+    kind: { type: String, enum: ['appointment', 'lab_booking', 'pharmacy_order', 'marketplace_order'], required: true },
     refId: { type: mongoose.Schema.Types.ObjectId, required: true, index: true },
     amount: { type: Number, required: true, min: 0 },
     currency: { type: String, default: 'PKR' },

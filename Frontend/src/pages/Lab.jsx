@@ -4,13 +4,13 @@ import { Activity, Download, FileText, AlertCircle, MapPin, Clock, Star } from "
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { laboratoryService } from "@/services/apiService";
-import CatalogDialog from "@/components/marketplace/CatalogDialog";
+import { useLocation } from "wouter";
 
 export default function Lab() {
+  const [, setLocation] = useLocation();
   const [laboratories, setLaboratories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [viewing, setViewing] = useState(null);
 
   useEffect(() => {
     const fetchLaboratories = async () => {
@@ -113,7 +113,7 @@ export default function Lab() {
                   )}
                 </div>
 
-                <Button onClick={() => setViewing(lab)} className="w-full mt-auto btn-primary-gradient rounded-xl">
+                <Button onClick={() => setLocation(`/vendor-marketplace/${lab._id}/laboratory`)} className="w-full mt-auto btn-primary-gradient rounded-xl">
                   <Download className="w-4 h-4 mr-2" /> View Tests
                 </Button>
               </div>
@@ -121,9 +121,6 @@ export default function Lab() {
           </div>
         )}
       </div>
-      {viewing && (
-        <CatalogDialog kind="lab_test" providerId={viewing._id} providerName={viewing.labName} onClose={() => setViewing(null)} />
-      )}
     </div>
   );
 }

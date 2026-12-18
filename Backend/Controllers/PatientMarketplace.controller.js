@@ -3,6 +3,7 @@ import Laboratory from '../Models/Laboratory.model.js';
 import Vendor from '../Models/Vendor.model.js';
 import Product from '../Models/Product.model.js';
 import LabTest from '../Models/LabTest.model.js';
+import { getUserId } from '../utils/access.js';
 import {
   browseProducts,
   getProductDetails,
@@ -107,7 +108,7 @@ export async function browseLabPackagesController(req, res) {
 // Cart management
 export async function getCartController(req, res) {
   try {
-    const cart = await getCart(req.user.id);
+    const cart = await getCart(getUserId(req));
 
     res.status(200).json({
       success: true,
@@ -151,7 +152,7 @@ export async function getLaboratoryTestsController(req, res) {
 
 export async function addToCartController(req, res) {
   try {
-    const cart = await addToCart(req.user.id, req.body);
+    const cart = await addToCart(getUserId(req), req.body);
 
     res.status(200).json({
       success: true,
@@ -169,7 +170,7 @@ export async function addToCartController(req, res) {
 export async function updateCartItemController(req, res) {
   try {
     const { itemId } = req.params;
-    const cart = await updateCartItem(req.user.id, itemId, req.body);
+    const cart = await updateCartItem(getUserId(req), itemId, req.body);
 
     res.status(200).json({
       success: true,
@@ -187,7 +188,7 @@ export async function updateCartItemController(req, res) {
 export async function removeFromCartController(req, res) {
   try {
     const { itemId } = req.params;
-    const cart = await removeFromCart(req.user.id, itemId);
+    const cart = await removeFromCart(getUserId(req), itemId);
 
     res.status(200).json({
       success: true,
@@ -204,7 +205,7 @@ export async function removeFromCartController(req, res) {
 
 export async function clearCartController(req, res) {
   try {
-    const cart = await clearCart(req.user.id);
+    const cart = await clearCart(getUserId(req));
 
     res.status(200).json({
       success: true,
@@ -223,7 +224,7 @@ export async function clearCartController(req, res) {
 export async function checkoutController(req, res) {
   try {
     const { profileId, ...checkoutData } = req.body;
-    const order = await checkout(req.user.id, profileId, checkoutData);
+    const order = await checkout(getUserId(req), profileId, checkoutData);
 
     res.status(201).json({
       success: true,
@@ -244,7 +245,7 @@ export async function getUserOrdersController(req, res) {
     const { status, search, page = 1, limit = 20 } = req.query;
 
     const result = await getUserOrders(
-      req.user.id,
+      getUserId(req),
       { status, search },
       parseInt(page),
       parseInt(limit)
@@ -265,7 +266,7 @@ export async function getUserOrdersController(req, res) {
 export async function getOrderByIdController(req, res) {
   try {
     const { orderId } = req.params;
-    const order = await getOrderById(orderId, req.user.id);
+    const order = await getOrderById(orderId, getUserId(req));
 
     res.status(200).json({
       success: true,

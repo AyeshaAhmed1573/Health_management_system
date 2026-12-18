@@ -147,10 +147,17 @@ export async function browseLabPackages(filters = {}, page = 1, limit = 20) {
 // Get cart for user
 export async function getCart(userId) {
   const cart = await Cart.findOne({ userId }).populate('items.productId items.labTestId items.labPackageId items.prescriptionId');
-  if (!cart) {
+  if (cart) return cart;
+  try {
     return await Cart.create({ userId, items: [], subtotal: 0, deliveryFee: 0, totalAmount: 0 });
+  } catch (err) {
+    // Concurrent requests can both miss findOne and race to create - the unique
+    // index rejects the loser, so just re-read the winner's cart.
+    if (err.code === 11000) {
+      return Cart.findOne({ userId }).populate('items.productId items.labTestId items.labPackageId items.prescriptionId');
+    }
+    throw err;
   }
-  return cart;
 }
 
 // Add item to cart

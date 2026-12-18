@@ -28,7 +28,7 @@ import {
 
 import { useAuth } from "@/lib/authContext";
 
-import { patientProfilesApi, healthReadingsApi, notificationsApi, reportsApi, doctorDashboardApi } from "@/lib/api";
+import { patientProfilesApi, healthReadingsApi, notificationsApi, reportsApi, doctorDashboardApi, paymentsApi } from "@/lib/api";
 
 import QuickActionUploadReport from "@/components/reports/QuickActionUploadReport";
 
@@ -84,389 +84,14 @@ const numFont =
 
 
 
-const admin = {
-
-  metrics: [
-
-    { label: "Total revenue", value: "$2,458,900", change: "+15%", up: true, icon: DollarSign },
-
-    { label: "Active patients", value: "12,847", change: "+8%", up: true, icon: Users },
-
-    { label: "Total doctors", value: "125", change: "+12%", up: true, icon: Stethoscope },
-
-    { label: "Bed occupancy", value: "85%", change: "+5%", up: true, icon: BedDouble },
-
-    { label: "Avg. wait time", value: "23 min", change: "-10%", up: false, icon: Clock },
-
-    { label: "Monthly appointments", value: "4,231", change: "+20%", up: true, icon: CalendarCheck },
-
-  ],
-
-  revenueTrend: [
-
-    { m: "Feb", v: 176 }, { m: "Mar", v: 184 }, { m: "Apr", v: 192 }, { m: "May", v: 205 },
-
-    { m: "Jun", v: 198 }, { m: "Jul", v: 214 }, { m: "Aug", v: 221 }, { m: "Sep", v: 230 },
-
-    { m: "Oct", v: 238 }, { m: "Nov", v: 245 }, { m: "Dec", v: 246 },
-
-  ],
-
-  patientGrowth: [
-
-    { m: "Feb", v: 9800 }, { m: "Mar", v: 10120 }, { m: "Apr", v: 10430 }, { m: "May", v: 10800 },
-
-    { m: "Jun", v: 11050 }, { m: "Jul", v: 11400 }, { m: "Aug", v: 11720 }, { m: "Sep", v: 12010 },
-
-    { m: "Oct", v: 12320 }, { m: "Nov", v: 12580 }, { m: "Dec", v: 12847 },
-
-  ],
-
-  deptPerf: [
-
-    { d: "Cardiology", v: 92 }, { d: "Neurology", v: 84 }, { d: "Orthopedics", v: 88 },
-
-    { d: "Pediatrics", v: 95 }, { d: "Oncology", v: 79 }, { d: "Radiology", v: 86 },
-
-  ],
-
-  resourceUse: [
-
-    { n: "ICU beds", v: 32 }, { n: "General beds", v: 41 }, { n: "Operating rooms", v: 14 }, { n: "Equipment", v: 13 },
-
-  ],
-
-  staffDist: [
-
-    { r: "Nurses", v: 310 }, { r: "Doctors", v: 125 }, { r: "Technicians", v: 96 },
-
-    { r: "Admin", v: 58 }, { r: "Support", v: 74 },
-
-  ],
-
-  apptTrend: [
-
-    { m: "Jul", v: 3520 }, { m: "Aug", v: 3680 }, { m: "Sep", v: 3810 }, { m: "Oct", v: 3990 },
-
-    { m: "Nov", v: 4105 }, { m: "Dec", v: 4231 },
-
-  ],
-
-  activities: [
-
-    { t: "2 min ago", txt: "Dr. Amina Raza approved 3 lab requests" },
-
-    { t: "18 min ago", txt: "New staff member onboarded — Radiology" },
-
-    { t: "1 hr ago", txt: "Pharmacy flagged low stock on 4 items" },
-
-    { t: "3 hrs ago", txt: "Monthly financial report generated" },
-
-  ],
-
-  systemHealth: [
-
-    { n: "EHR system", ok: true }, { n: "Billing gateway", ok: true },
-
-    { n: "Lab integration", ok: true }, { n: "Pharmacy sync", ok: false },
-
-  ],
-
-};
-
-
-
-const doctor = {
-
-  metrics: [
-
-    { label: "Today's appointments", value: "12", change: null, icon: CalendarCheck },
-
-    { label: "Pending reports", value: "5", change: null, icon: FileText },
-
-    { label: "Total patients", value: "847", change: "+8%", up: true, icon: Users },
-
-    { label: "Average rating", value: "4.8", change: null, icon: Star },
-
-    { label: "Upcoming surgeries", value: "3", change: null, icon: Syringe },
-
-    { label: "Prescriptions written", value: "45", change: "+12%", up: true, icon: Pill },
-
-  ],
-
-  weeklySchedule: [
-
-    { d: "Mon", v: 10 }, { d: "Tue", v: 14 }, { d: "Wed", v: 9 }, { d: "Thu", v: 12 },
-
-    { d: "Fri", v: 15 }, { d: "Sat", v: 6 }, { d: "Sun", v: 2 },
-
-  ],
-
-  demographics: [
-
-    { n: "0–18", v: 120 }, { n: "19–35", v: 260 }, { n: "36–55", v: 310 }, { n: "56+", v: 157 },
-
-  ],
-
-  diagnoses: [
-
-    { d: "Hypertension", v: 132 }, { d: "Diabetes", v: 98 }, { d: "Migraine", v: 76 },
-
-    { d: "Arrhythmia", v: 54 }, { d: "Asthma", v: 41 },
-
-  ],
-
-  outcomes: [
-
-    { m: "Jul", v: 78 }, { m: "Aug", v: 80 }, { m: "Sep", v: 83 }, { m: "Oct", v: 85 },
-
-    { m: "Nov", v: 87 }, { m: "Dec", v: 89 },
-
-  ],
-
-  prescriptionTrend: [
-
-    { m: "Jul", v: 32 }, { m: "Aug", v: 36 }, { m: "Sep", v: 34 }, { m: "Oct", v: 39 },
-
-    { m: "Nov", v: 41 }, { m: "Dec", v: 45 },
-
-  ],
-
-  satisfaction: [
-
-    { subject: "Bedside manner", v: 92 }, { subject: "Wait time", v: 74 },
-
-    { subject: "Clarity", v: 88 }, { subject: "Follow-up", v: 81 }, { subject: "Outcome", v: 90 },
-
-  ],
-
-  schedule: [
-
-    { time: "09:00", name: "Sara Khalid", type: "Follow-up", status: "Waiting" },
-
-    { time: "09:30", name: "Bilal Ahmed", type: "New patient", status: "Waiting" },
-
-    { time: "10:15", name: "Areeba Noor", type: "Lab review", status: "Checked in" },
-
-    { time: "11:00", name: "Hassan Tariq", type: "Follow-up", status: "Scheduled" },
-
-  ],
-
-};
-
-
-
+// Fallback data for patient dashboard when no real data is available
 const patient = {
-
-  metrics: [
-
-    { label: "Next appointment", value: "Dec 15", change: null, icon: CalendarCheck },
-
-    { label: "Upcoming appointments", value: "2", change: null, icon: Clock },
-
-    { label: "Active prescriptions", value: "3", change: null, icon: Pill },
-
-    { label: "Lab tests pending", value: "1", change: null, icon: FlaskConical },
-
-    { label: "Medical reports", value: "12", change: null, icon: FileText },
-
-    { label: "Health score", value: "85%", change: null, icon: HeartPulse },
-
-  ],
-
-  healthMetrics: [
-
-    { m: "Feb", weight: 71, bp: 122, sugar: 96 }, { m: "Mar", weight: 70.5, bp: 120, sugar: 94 },
-
-    { m: "Apr", weight: 70, bp: 121, sugar: 97 }, { m: "May", weight: 69.4, bp: 118, sugar: 92 },
-
-    { m: "Jun", weight: 69, bp: 119, sugar: 91 }, { m: "Jul", weight: 68.6, bp: 117, sugar: 90 },
-
-  ],
-
-  apptHistory: [
-
-    { m: "Feb", v: 1 }, { m: "Mar", v: 2 }, { m: "Apr", v: 1 }, { m: "May", v: 0 },
-
-    { m: "Jun", v: 2 }, { m: "Jul", v: 1 },
-
-  ],
-
-  medications: [
-
-    { name: "Metformin 500mg", time: "8:00 AM, 8:00 PM", refill: "12 days left" },
-
-    { name: "Atorvastatin 20mg", time: "9:00 PM", refill: "26 days left" },
-
-    { name: "Losartan 50mg", time: "8:00 AM", refill: "4 days left" },
-
-  ],
-
-  labResults: [
-
-    { t: "Glucose", v: 90 }, { t: "Cholesterol", v: 178 }, { t: "HbA1c", v: 6 }, { t: "Vitamin D", v: 32 },
-
-  ],
-
-  doctorVisits: [
-
-    { d: "Dr. Raza", v: 4 }, { d: "Dr. Iqbal", v: 2 }, { d: "Dr. Farooq", v: 1 },
-
-  ],
-
-  healthTrend: [
-
-    { m: "Feb", v: 74 }, { m: "Mar", v: 76 }, { m: "Apr", v: 78 }, { m: "May", v: 80 },
-
-    { m: "Jun", v: 83 }, { m: "Jul", v: 85 },
-
-  ],
 
   upcoming: [
 
     { date: "Dec 15", doctor: "Dr. Amina Raza", type: "Cardiology follow-up" },
 
     { date: "Dec 22", doctor: "Dr. Sana Iqbal", type: "General check-up" },
-
-  ],
-
-};
-
-
-
-const lab = {
-
-  metrics: [
-
-    { label: "Tests today", value: "156", change: "+20%", up: true, icon: FlaskConical },
-
-    { label: "Pending tests", value: "23", change: "-15%", up: false, icon: Clock },
-
-    { label: "Completed tests", value: "133", change: "+18%", up: true, icon: CheckCircle2 },
-
-    { label: "Avg. turnaround", value: "4.2 hrs", change: "-8%", up: false, icon: Activity },
-
-    { label: "Equipment status", value: "12/15", change: null, icon: Beaker },
-
-    { label: "Samples collected", value: "89", change: "+10%", up: true, icon: Package },
-
-  ],
-
-  volumeTrend: [
-
-    { d: "Mon", v: 120 }, { d: "Tue", v: 134 }, { d: "Wed", v: 145 }, { d: "Thu", v: 138 },
-
-    { d: "Fri", v: 156 }, { d: "Sat", v: 92 }, { d: "Sun", v: 40 },
-
-  ],
-
-  testTypes: [
-
-    { n: "Blood work", v: 58 }, { n: "Imaging", v: 22 }, { n: "Pathology", v: 14 }, { n: "Microbiology", v: 6 },
-
-  ],
-
-  turnaround: [
-
-    { m: "Jul", v: 5.1 }, { m: "Aug", v: 4.9 }, { m: "Sep", v: 4.7 }, { m: "Oct", v: 4.5 },
-
-    { m: "Nov", v: 4.4 }, { m: "Dec", v: 4.2 },
-
-  ],
-
-  deptRequests: [
-
-    { d: "Cardiology", v: 44 }, { d: "Oncology", v: 38 }, { d: "Pediatrics", v: 29 },
-
-    { d: "Emergency", v: 52 }, { d: "General", v: 61 },
-
-  ],
-
-  rejectionRate: [
-
-    { m: "Jul", v: 3.2 }, { m: "Aug", v: 2.9 }, { m: "Sep", v: 3.0 }, { m: "Oct", v: 2.5 },
-
-    { m: "Nov", v: 2.3 }, { m: "Dec", v: 2.1 },
-
-  ],
-
-  queue: [
-
-    { id: "LB-2291", test: "CBC panel", patient: "Zara Malik", status: "In progress" },
-
-    { id: "LB-2292", test: "Lipid profile", patient: "Umer Sheikh", status: "Queued" },
-
-    { id: "LB-2293", test: "MRI — Brain", patient: "Nida Farooq", status: "Queued" },
-
-  ],
-
-};
-
-
-
-const pharmacy = {
-
-  metrics: [
-
-    { label: "Prescriptions filled", value: "89", change: "+25%", up: true, icon: Pill },
-
-    { label: "Pending orders", value: "12", change: "-30%", up: false, icon: Clock },
-
-    { label: "Inventory value", value: "$245,000", change: null, icon: Package },
-
-    { label: "Low stock items", value: "8", change: null, icon: AlertTriangle },
-
-    { label: "Expiring soon", value: "5", change: null, icon: FileText },
-
-    { label: "Daily revenue", value: "$12,450", change: "+15%", up: true, icon: DollarSign },
-
-  ],
-
-  prescriptionTrend: [
-
-    { w: "W1", v: 62 }, { w: "W2", v: 71 }, { w: "W3", v: 68 }, { w: "W4", v: 89 },
-
-  ],
-
-  categoryDist: [
-
-    { n: "Antibiotics", v: 26 }, { n: "Cardiac", v: 22 }, { n: "Diabetes", v: 18 },
-
-    { n: "Pain relief", v: 20 }, { n: "Other", v: 14 },
-
-  ],
-
-  inventoryStatus: [
-
-    { n: "Antibiotics", v: 82 }, { n: "Cardiac", v: 64 }, { n: "Diabetes", v: 38 },
-
-    { n: "Pain relief", v: 91 }, { n: "Vitamins", v: 55 },
-
-  ],
-
-  revenueTrend: [
-
-    { m: "Jul", v: 9800 }, { m: "Aug", v: 10400 }, { m: "Sep", v: 10900 }, { m: "Oct", v: 11500 },
-
-    { m: "Nov", v: 12000 }, { m: "Dec", v: 12450 },
-
-  ],
-
-  topDrugs: [
-
-    { n: "Metformin", v: 210 }, { n: "Atorvastatin", v: 184 }, { n: "Losartan", v: 156 },
-
-    { n: "Amoxicillin", v: 132 }, { n: "Omeprazole", v: 118 },
-
-  ],
-
-  alerts: [
-
-    { n: "Insulin glargine", left: "6 units left" },
-
-    { n: "Amoxicillin 500mg", left: "14 units left" },
-
-    { n: "Salbutamol inhaler", left: "9 units left" },
 
   ],
 
@@ -615,6 +240,22 @@ function Panel({ title, subtitle, children, span }) {
   );
 
 }
+
+
+
+const PAYMENT_KIND_LABELS = {
+  appointment: "Doctor consultation",
+  lab_booking: "Laboratory booking",
+  pharmacy_order: "Pharmacy order",
+  marketplace_order: "Marketplace order",
+};
+
+const PAYMENT_STATUS_COLORS = {
+  succeeded: { bg: "#E3F0E9", fg: C.up },
+  pending: { bg: C.secondary, fg: C.primaryDark },
+  failed: { bg: "#F6E3DE", fg: C.down },
+  refunded: { bg: "#ECEFF1", fg: C.muted },
+};
 
 
 
@@ -860,11 +501,17 @@ function RadarC({ data }) {
 
 
 
-function ListPanel({ title, items, render, action }) {
+function ListPanel({ title, items, render, action, empty }) {
 
   return (
 
     <Panel title={title}>
+
+      {items.length === 0 && empty ? (
+
+        <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 20 }}>{empty}</p>
+
+      ) : (
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
 
@@ -880,6 +527,8 @@ function ListPanel({ title, items, render, action }) {
 
       </div>
 
+      )}
+
       {action}
 
     </Panel>
@@ -890,13 +539,53 @@ function ListPanel({ title, items, render, action }) {
 
 
 
+const ORDER_STEPS = {
+  pharmacy: ["placed", "verified", "packed", "shipped", "delivered"],
+  laboratory: ["booked", "sample_collected", "processing", "report_ready"],
+};
+
+function OrderStatusSteps({ vendorType, status }) {
+  if (status === "cancelled") {
+    return (
+      <span style={{ display: "inline-block", marginTop: 8, padding: "3px 10px", borderRadius: 999, fontSize: 11, fontWeight: 700, background: "#F6E3DE", color: C.down }}>
+        Cancelled
+      </span>
+    );
+  }
+  const steps = ORDER_STEPS[vendorType] || ORDER_STEPS.pharmacy;
+  const current = steps.indexOf(status);
+  return (
+    <div style={{ display: "flex", alignItems: "flex-start", marginTop: 10 }}>
+      {steps.map((s, i) => (
+        <div key={s} style={{ display: "flex", alignItems: "flex-start", flex: i < steps.length - 1 ? 1 : "none" }}>
+          <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 4, minWidth: 54 }}>
+            <div style={{
+              width: 10, height: 10, borderRadius: "50%",
+              background: i <= current ? C.primary : C.secondary,
+              boxShadow: i === current ? `0 0 0 3px ${C.accent}` : "none",
+            }} />
+            <span style={{ fontSize: 9.5, fontWeight: i === current ? 700 : 500, color: i <= current ? C.text : C.muted, textAlign: "center", textTransform: "capitalize", whiteSpace: "nowrap" }}>
+              {s.replace(/_/g, " ")}
+            </span>
+          </div>
+          {i < steps.length - 1 && (
+            <div style={{ flex: 1, height: 2, background: i < current ? C.primary : C.secondary, margin: "4px 4px 0" }} />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+
+
 function QuickActions({ actions }) {
 
   return (
 
     <Panel title="Quick actions">
 
-      <div style={{ display: "flex", flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 8 }}>
 
         {actions.map((a, i) => (
 
@@ -914,7 +603,7 @@ function QuickActions({ actions }) {
 
               fontFamily: font, fontSize: 13, fontWeight: 600, color: C.text, cursor: "pointer",
 
-              textAlign: "left", flex: "1 1 auto", minWidth: "140px",
+              textAlign: "left", width: "100%",
 
             }}
 
@@ -1042,13 +731,13 @@ function AdminDashboard() {
 
         const rejectedData = await rejectedRes.json();
 
-        
+
 
         setStats(statsData);
 
         setPendingApprovals(pendingData);
 
-        
+
 
         // Combine all requests into a single structure
 
@@ -1056,37 +745,37 @@ function AdminDashboard() {
 
           doctors: [
 
-            ...pendingData.pendingDoctors.map(d => ({...d, status: 'pending'})),
+            ...pendingData.pendingDoctors.map(d => ({ ...d, status: 'pending' })),
 
-            ...approvedData.approvedDoctors.map(d => ({...d, status: 'approved'})),
+            ...approvedData.approvedDoctors.map(d => ({ ...d, status: 'approved' })),
 
-            ...rejectedData.rejectedDoctors.map(d => ({...d, status: 'rejected'}))
+            ...rejectedData.rejectedDoctors.map(d => ({ ...d, status: 'rejected' }))
 
           ],
 
           laboratories: [
 
-            ...pendingData.pendingLaboratories.map(l => ({...l, status: 'pending'})),
+            ...pendingData.pendingLaboratories.map(l => ({ ...l, status: 'pending' })),
 
-            ...approvedData.approvedLaboratories.map(l => ({...l, status: 'approved'})),
+            ...approvedData.approvedLaboratories.map(l => ({ ...l, status: 'approved' })),
 
-            ...rejectedData.rejectedLaboratories.map(l => ({...l, status: 'rejected'}))
+            ...rejectedData.rejectedLaboratories.map(l => ({ ...l, status: 'rejected' }))
 
           ],
 
           pharmacies: [
 
-            ...pendingData.pendingPharmacies.map(p => ({...p, status: 'pending'})),
+            ...pendingData.pendingPharmacies.map(p => ({ ...p, status: 'pending' })),
 
-            ...approvedData.approvedPharmacies.map(p => ({...p, status: 'approved'})),
+            ...approvedData.approvedPharmacies.map(p => ({ ...p, status: 'approved' })),
 
-            ...rejectedData.rejectedPharmacies.map(p => ({...p, status: 'rejected'}))
+            ...rejectedData.rejectedPharmacies.map(p => ({ ...p, status: 'rejected' }))
 
           ]
 
         };
 
-        
+
 
         setAllRequests(allRequests);
 
@@ -1304,7 +993,7 @@ function AdminDashboard() {
 
     const status = entity.status || 'pending';
 
-    
+
 
     return (
 
@@ -1382,7 +1071,7 @@ function AdminDashboard() {
 
         </div>
 
-        
+
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
 
@@ -1516,7 +1205,7 @@ function AdminDashboard() {
 
           </div>
 
-          
+
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
 
@@ -1582,13 +1271,13 @@ function AdminDashboard() {
 
             </h3>
 
-            {!allRequests || 
+            {!allRequests ||
 
-              (allRequests.doctors.length === 0 && 
+              (allRequests.doctors.length === 0 &&
 
-               allRequests.laboratories.length === 0 && 
+                allRequests.laboratories.length === 0 &&
 
-               allRequests.pharmacies.length === 0) ? (
+                allRequests.pharmacies.length === 0) ? (
 
               <div
 
@@ -1628,9 +1317,9 @@ function AdminDashboard() {
 
                   .map((doctor) => (
 
-                  <EntityCard key={doctor._id} entity={doctor} type="doctors" />
+                    <EntityCard key={doctor._id} entity={doctor} type="doctors" />
 
-                ))}
+                  ))}
 
                 {allRequests?.laboratories
 
@@ -1638,9 +1327,9 @@ function AdminDashboard() {
 
                   .map((lab) => (
 
-                  <EntityCard key={lab._id} entity={lab} type="laboratories" />
+                    <EntityCard key={lab._id} entity={lab} type="laboratories" />
 
-                ))}
+                  ))}
 
                 {allRequests?.pharmacies
 
@@ -1648,9 +1337,9 @@ function AdminDashboard() {
 
                   .map((pharmacy) => (
 
-                  <EntityCard key={pharmacy._id} entity={pharmacy} type="pharmacies" />
+                    <EntityCard key={pharmacy._id} entity={pharmacy} type="pharmacies" />
 
-                ))}
+                  ))}
 
               </div>
 
@@ -1712,9 +1401,9 @@ function AdminDashboard() {
 
                   .map((doctor) => (
 
-                  <EntityCard key={doctor._id} entity={doctor} type="doctors" />
+                    <EntityCard key={doctor._id} entity={doctor} type="doctors" />
 
-                ))}
+                  ))}
 
               </div>
 
@@ -1776,9 +1465,9 @@ function AdminDashboard() {
 
                   .map((lab) => (
 
-                  <EntityCard key={lab._id} entity={lab} type="laboratories" />
+                    <EntityCard key={lab._id} entity={lab} type="laboratories" />
 
-                ))}
+                  ))}
 
               </div>
 
@@ -1840,9 +1529,9 @@ function AdminDashboard() {
 
                   .map((pharmacy) => (
 
-                  <EntityCard key={pharmacy._id} entity={pharmacy} type="pharmacies" />
+                    <EntityCard key={pharmacy._id} entity={pharmacy} type="pharmacies" />
 
-                ))}
+                  ))}
 
               </div>
 
@@ -3025,11 +2714,13 @@ function PatientDashboard({ currentUser }) {
 
   console.log('PatientDashboard component mounted');
 
-  const { user, logout } = useAuth();
+  const { user, logout, token } = useAuth();
 
   console.log('Auth user:', user);
 
   const [, navigate] = useLocation();
+
+  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
   const [profiles, setProfiles] = useState([]);
 
@@ -3048,6 +2739,10 @@ function PatientDashboard({ currentUser }) {
   const [prescriptions, setPrescriptions] = useState([]);
 
   const [appointments, setAppointments] = useState([]);
+
+  const [payments, setPayments] = useState([]);
+
+  const [orders, setOrders] = useState([]);
 
   const [uploadingReport, setUploadingReport] = useState(false);
 
@@ -3087,6 +2782,10 @@ function PatientDashboard({ currentUser }) {
       loadProfiles();
 
       loadNotifications();
+
+      loadPayments();
+
+      loadOrders();
 
     } else {
 
@@ -3190,7 +2889,7 @@ function PatientDashboard({ currentUser }) {
 
       thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-      
+
 
       const data = await healthReadingsApi.getByProfile(profileId, {
 
@@ -3249,6 +2948,56 @@ function PatientDashboard({ currentUser }) {
     } catch (error) {
 
       console.error('Failed to load notifications:', error);
+
+    }
+
+  };
+
+
+
+  const loadPayments = async () => {
+
+    try {
+
+      const data = await paymentsApi.history();
+
+      if (data.transactions) {
+
+        setPayments(data.transactions);
+
+      }
+
+    } catch (error) {
+
+      console.error('Failed to load payments:', error);
+
+    }
+
+  };
+
+
+
+  const loadOrders = async () => {
+
+    try {
+
+      const res = await fetch(`${API_BASE_URL}/marketplace/orders`, {
+
+        headers: { Authorization: `Bearer ${token}` },
+
+      });
+
+      if (res.ok) {
+
+        const data = await res.json();
+
+        setOrders(data.data?.orders || []);
+
+      }
+
+    } catch (error) {
+
+      console.error('Failed to load orders:', error);
 
     }
 
@@ -3368,7 +3117,7 @@ function PatientDashboard({ currentUser }) {
 
       console.log('Cloudinary result:', cloudinaryResult);
 
-      
+
 
       const reportData = {
 
@@ -3398,7 +3147,7 @@ function PatientDashboard({ currentUser }) {
 
       console.log('Upload result:', result);
 
-      
+
 
       if (result.success || result.report) {
 
@@ -3442,7 +3191,7 @@ function PatientDashboard({ currentUser }) {
 
       console.log('User ID being used:', userId);
 
-      
+
 
       const profileData = {
 
@@ -3464,7 +3213,7 @@ function PatientDashboard({ currentUser }) {
 
       console.log('Create result:', result);
 
-      
+
 
       if (result.patientProfile || result.success) {
 
@@ -3557,7 +3306,7 @@ function PatientDashboard({ currentUser }) {
 
     const readingsByDate = {};
 
-    
+
 
     healthReadings.forEach(reading => {
 
@@ -3565,7 +3314,7 @@ function PatientDashboard({ currentUser }) {
 
       const dateKey = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
-      
+
 
       if (!readingsByDate[dateKey]) {
 
@@ -3700,23 +3449,23 @@ function PatientDashboard({ currentUser }) {
 
     ? appointments.map(apt => ({
 
-        date: new Date(apt.scheduledDateTime || apt.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+      date: new Date(apt.scheduledDateTime || apt.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
 
-        doctor: apt.doctorName || myDoctor,
+      doctor: apt.doctorName || myDoctor,
 
-        type: apt.reason || apt.type || 'Appointment',
+      type: apt.reason || apt.type || 'Appointment',
 
-      }))
+    }))
 
     : currentUser
 
       ? [
 
-          { date: "Dec 15", doctor: myDoctor, type: myCondition ? `${myCondition} follow-up` : "Follow-up" },
+        { date: "Dec 15", doctor: myDoctor, type: myCondition ? `${myCondition} follow-up` : "Follow-up" },
 
-          { date: "Dec 22", doctor: myDoctor, type: "General check-up" },
+        { date: "Dec 22", doctor: myDoctor, type: "General check-up" },
 
-        ]
+      ]
 
       : patient.upcoming;
 
@@ -3766,7 +3515,7 @@ function PatientDashboard({ currentUser }) {
 
         </div>
 
-        
+
 
         {/* Profile Switcher */}
 
@@ -3818,7 +3567,7 @@ function PatientDashboard({ currentUser }) {
 
             <button
 
-              onClick={() => {/* TODO: Open add profile modal */}}
+              onClick={() => {/* TODO: Open add profile modal */ }}
 
               style={{
 
@@ -3893,15 +3642,15 @@ function PatientDashboard({ currentUser }) {
 
       {/* Quick Actions */}
 
-      <div style={grid(6)} className="responsive-grid-6">
+      <div style={grid(1)} className="responsive-grid-6">
 
         <QuickActions
 
           actions={[
 
-            { 
+            {
 
-              icon: Upload, 
+              icon: Upload,
 
               label: "Upload Report",
 
@@ -3911,9 +3660,15 @@ function PatientDashboard({ currentUser }) {
 
             { icon: CalendarCheck, label: "Book Appointment", onClick: () => navigate("/doctors") },
 
+            { icon: CalendarCheck, label: "My Appointments", onClick: () => navigate("/appointments") },
+
+            { icon: FileText, label: "My Prescriptions", onClick: () => navigate("/prescriptions") },
+
             { icon: FlaskConical, label: "Book Lab Test", onClick: () => navigate("/lab") },
 
             { icon: Pill, label: "Order Medicines", onClick: () => navigate("/pharmacy") },
+
+            { icon: Package, label: "My Orders", onClick: () => navigate("/my-orders") },
 
             { icon: ActivityIcon, label: "Add Reading", onClick: () => setShowAddReadingModal(true) },
 
@@ -4039,17 +3794,17 @@ function PatientDashboard({ currentUser }) {
 
                       borderRadius: 12,
 
-                      background: report.aiOverallStatus === 'Normal' ? '#E4F1EA' : 
+                      background: report.aiOverallStatus === 'Normal' ? '#E4F1EA' :
 
-                                 report.aiOverallStatus === 'Needs Attention' ? '#FFF4E5' :
+                        report.aiOverallStatus === 'Needs Attention' ? '#FFF4E5' :
 
-                                 report.aiOverallStatus === 'Concerning' ? '#FEE2E2' : '#FECACA',
+                          report.aiOverallStatus === 'Concerning' ? '#FEE2E2' : '#FECACA',
 
                       color: report.aiOverallStatus === 'Normal' ? '#2E6B4E' :
 
-                             report.aiOverallStatus === 'Needs Attention' ? '#92400E' :
+                        report.aiOverallStatus === 'Needs Attention' ? '#92400E' :
 
-                             report.aiOverallStatus === 'Concerning' ? '#991B1B' : '#7F1D1D',
+                          report.aiOverallStatus === 'Concerning' ? '#991B1B' : '#7F1D1D',
 
                     }}
 
@@ -4722,6 +4477,197 @@ function PatientDashboard({ currentUser }) {
 
 
 
+      {/* Payment History */}
+
+      <ListPanel
+
+        title="Payment history"
+
+        items={payments.slice(0, 6)}
+
+        empty="No payments yet."
+
+        render={(p) => {
+
+          const statusColor = PAYMENT_STATUS_COLORS[p.status] || PAYMENT_STATUS_COLORS.pending;
+
+          return (
+
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+
+              <div style={{ minWidth: 0 }}>
+
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>
+
+                  {PAYMENT_KIND_LABELS[p.kind] || p.kind}
+
+                </p>
+
+                <p style={{ margin: "2px 0 0", fontSize: 11.5, color: C.muted }}>
+
+                  {new Date(p.createdAt).toLocaleDateString()} · {p.currency} {p.amount.toLocaleString()}
+
+                </p>
+
+              </div>
+
+              <span
+
+                style={{
+
+                  padding: "3px 10px",
+
+                  borderRadius: 999,
+
+                  fontSize: 11,
+
+                  fontWeight: 700,
+
+                  textTransform: "capitalize",
+
+                  background: statusColor.bg,
+
+                  color: statusColor.fg,
+
+                  flexShrink: 0,
+
+                }}
+
+              >
+
+                {p.status}
+
+              </span>
+
+            </div>
+
+          );
+
+        }}
+
+        action={
+
+          <button
+
+            onClick={() => navigate('/payments')}
+
+            style={{
+
+              padding: "8px 16px",
+
+              borderRadius: 8,
+
+              border: `1.5px solid ${C.primary}`,
+
+              background: "transparent",
+
+              color: C.primary,
+
+              fontSize: 12,
+
+              fontWeight: 600,
+
+              cursor: "pointer",
+
+              marginTop: 12,
+
+              width: "100%",
+
+            }}
+
+          >
+
+            View all payments
+
+          </button>
+
+        }
+
+      />
+
+
+
+      {/* Order Status */}
+
+      <ListPanel
+
+        title="Order status"
+
+        items={orders.flatMap((o) => (o.subOrders || []).map((so) => ({ order: o, so })))}
+
+        empty="No orders yet."
+
+        render={({ order, so }) => {
+
+          const status = so.orderStatus || so.bookingStatus;
+
+          return (
+
+            <div>
+
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+
+                <div style={{ minWidth: 0 }}>
+
+                  <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>
+
+                    {so.vendorName} · {so.vendorType === "laboratory" ? "Lab booking" : "Pharmacy order"}
+
+                  </p>
+
+                  <p style={{ margin: "2px 0 0", fontSize: 11.5, color: C.muted }}>
+
+                    {order.orderNumber} · {new Date(order.createdAt).toLocaleDateString()}
+
+                  </p>
+
+                </div>
+
+                <span style={{
+                  padding: "3px 10px", borderRadius: 999, fontSize: 11, fontWeight: 700,
+                  textTransform: "capitalize", flexShrink: 0,
+                  background: status === "cancelled" ? "#F6E3DE" : C.secondary,
+                  color: status === "cancelled" ? C.down : C.primaryDark,
+                }}>
+                  {String(status || "").replace(/_/g, " ")}
+                </span>
+
+              </div>
+
+              <OrderStatusSteps vendorType={so.vendorType} status={status} />
+
+            </div>
+
+          );
+
+        }}
+
+        action={
+
+          <button
+
+            onClick={() => navigate("/my-orders")}
+
+            style={{
+
+              marginTop: 12,
+
+              width: "100%",
+
+            }}
+
+          >
+
+            View all orders
+
+          </button>
+
+        }
+
+      />
+
+
+
       {/* Add Family Member Modal */}
 
       {showAddFamilyModal && (
@@ -5165,154 +5111,145 @@ function PatientDashboard({ currentUser }) {
 
 
 function LabOverview({ onManageTests }) {
+  const { token } = useAuth();
+  const [, navigate] = useLocation();
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+  const [d, setD] = useState({ overview: null, sales: [], orders: [], reviews: [], tests: [] });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!token) return;
+    const get = async (path) => {
+      try {
+        const r = await fetch(`${API_BASE_URL}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+        return r.ok ? (await r.json()).data : null;
+      } catch {
+        return null;
+      }
+    };
+    (async () => {
+      const [overview, sales, orders, reviews, tests] = await Promise.all([
+        get("/dashboard/overview"),
+        get("/dashboard/sales-chart?period=30d"),
+        get("/dashboard/recent-orders?limit=8"),
+        get("/dashboard/recent-reviews?limit=5"),
+        get("/lab-tests/tests?limit=100"),
+      ]);
+      setD({
+        overview,
+        sales: sales || [],
+        orders: orders || [],
+        reviews: reviews || [],
+        tests: tests?.tests || [],
+      });
+      setLoading(false);
+    })();
+  }, [token]);
+
+  if (loading) {
+    return <div style={{ padding: 40, textAlign: "center", color: C.muted }}>Loading dashboard…</div>;
+  }
+
+  const ov = d.overview || {};
+  const revenueTrend = d.sales.map((s) => ({ m: String(s._id).slice(5), v: s.revenue }));
+  const bookingsTrend = d.sales.map((s) => ({ d: String(s._id).slice(5), v: s.orders }));
+
+  const categoryCounts = {};
+  d.tests.forEach((t) => {
+    const c = t.category || "Other";
+    categoryCounts[c] = (categoryCounts[c] || 0) + 1;
+  });
+  const testTypes = Object.entries(categoryCounts).map(([n, v]) => ({ n, v }));
+
+  const metrics = [
+    { label: "Bookings today", value: ov.orders?.today ?? 0, icon: CalendarCheck },
+    { label: "This week", value: ov.orders?.thisWeek ?? 0, icon: Clock },
+    { label: "Pending actions", value: ov.orders?.pendingActions ?? 0, icon: AlertTriangle },
+    { label: "Revenue this month", value: `PKR ${Math.round(ov.revenue?.thisMonth || 0).toLocaleString()}`, icon: DollarSign },
+    { label: "Tests listed", value: d.tests.length, icon: FlaskConical },
+    { label: "Avg. rating", value: (ov.reviews?.averageRating || 0).toFixed(1), icon: Star },
+  ];
 
   return (
-
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
       <div style={grid(3)} className="responsive-grid-6">
-
-        {lab.metrics.map((m, i) => (
-
+        {metrics.map((m, i) => (
           <MetricCard key={i} m={m} />
-
         ))}
-
       </div>
 
       <div style={grid(2)} className="responsive-grid-2">
-
-        <Panel title="Test volume trend" subtitle="Daily test count">
-
-          <BarC data={lab.volumeTrend} xKey="d" yKey="v" />
-
+        <Panel title="Revenue trend" subtitle="Daily booking revenue, last 30 days">
+          {revenueTrend.length ? <LineC data={revenueTrend} xKey="m" yKey="v" color={C.primaryDark} /> : <ChartEmpty />}
         </Panel>
-
-        <Panel title="Test types distribution">
-
-          <PieC data={lab.testTypes} nameKey="n" valueKey="v" />
-
+        <Panel title="Daily bookings" subtitle="Orders per day, last 30 days">
+          {bookingsTrend.length ? <BarC data={bookingsTrend} xKey="d" yKey="v" /> : <ChartEmpty />}
         </Panel>
-
-        <Panel title="Turnaround time" subtitle="Average hours per test">
-
-          <LineC data={lab.turnaround} xKey="m" yKey="v" unit="h" color={C.primaryDark} />
-
+        <Panel title="Test categories" subtitle="Your listed tests by category">
+          {testTypes.length ? <PieC data={testTypes} nameKey="n" valueKey="v" /> : <ChartEmpty label="No tests listed yet" />}
         </Panel>
-
-        <Panel title="Department requests" subtitle="Requests by department">
-
-          <BarC data={lab.deptRequests} xKey="d" yKey="v" horizontal color={C.accent} />
-
-        </Panel>
-
-        <Panel title="Rejection rate" subtitle="% of samples rejected">
-
-          <LineC data={lab.rejectionRate} xKey="m" yKey="v" unit="%" color={C.down} />
-
-        </Panel>
-
-        <Panel title="Equipment maintenance">
-
+        <Panel title="Recent reviews">
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-
-            {[
-
-              { n: "Centrifuge A", s: "Operational" },
-
-              { n: "Hematology analyzer", s: "Operational" },
-
-              { n: "MRI scanner 2", s: "Maintenance due" },
-
-            ].map((e, i) => (
-
-              <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-
-                <span style={{ fontSize: 13, color: C.text }}>{e.n}</span>
-
-                <span
-
-                  style={{
-
-                    fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20,
-
-                    color: e.s === "Operational" ? "#2E6B4E" : "#8C4A32",
-
-                    background: e.s === "Operational" ? "#E4F1EA" : "#F7E7E1",
-
-                  }}
-
-                >
-
-                  {e.s}
-
-                </span>
-
+            {d.reviews.length === 0 && (
+              <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 16 }}>No reviews yet.</p>
+            )}
+            {d.reviews.map((r, i) => (
+              <div key={r._id || i} style={{ paddingBottom: 10, borderBottom: i < d.reviews.length - 1 ? `1px solid ${C.secondary}` : "none" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <Star size={13} color="#EAB308" fill="#EAB308" />
+                  <span style={{ fontSize: 12.5, fontWeight: 700, color: C.text }}>{Number(r.rating || 0).toFixed(1)}</span>
+                  <span style={{ fontSize: 11.5, color: C.muted }}>{r.userId?.name || "Patient"}</span>
+                </div>
+                {r.comment && <p style={{ margin: "4px 0 0", fontSize: 12, color: C.muted }}>{r.comment}</p>}
               </div>
-
             ))}
-
           </div>
-
         </Panel>
-
       </div>
 
       <div style={grid(3)} className="responsive-grid-3">
-
         <div style={{ gridColumn: "span 2" }} className="responsive-span-2">
-
-          <Panel title="Test queue">
-
+          <Panel title="Recent bookings" subtitle="Latest lab orders for your laboratory">
             <div style={{ display: "flex", flexDirection: "column" }}>
-
-              {lab.queue.map((q, i) => (
-
-                <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 0", borderBottom: i < lab.queue.length - 1 ? `1px solid ${C.secondary}` : "none" }}>
-
-                  <span style={{ fontFamily: numFont, fontSize: 12, fontWeight: 700, color: C.primaryDark, width: 70 }}>{q.id}</span>
-
-                  <div style={{ flex: 1, minWidth: 0 }}>
-
-                    <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>{q.test}</p>
-
-                    <p style={{ margin: 0, fontSize: 11.5, color: C.muted }}>{q.patient}</p>
-
+              {d.orders.length === 0 && (
+                <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 20 }}>No bookings yet.</p>
+              )}
+              {d.orders.map((o, i) => {
+                const so = o.subOrders?.[0] || {};
+                const items = (so.items || []).map((it) => it.name).join(", ");
+                const status = so.bookingStatus || o.status || "booked";
+                return (
+                  <div key={o._id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "10px 0", borderBottom: i < d.orders.length - 1 ? `1px solid ${C.secondary}` : "none" }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>{o.orderNumber}</p>
+                      <p style={{ margin: 0, fontSize: 11.5, color: C.muted }}>
+                        {o.userId?.name || "Patient"}{o.profileId?.name ? ` · ${o.profileId.name}` : ""}{items ? ` · ${items}` : ""}
+                      </p>
+                    </div>
+                    <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20, background: C.secondary, color: C.primaryDark, textTransform: "capitalize", whiteSpace: "nowrap" }}>
+                      {String(status).replace(/_/g, " ")}
+                    </span>
+                    <span style={{ fontFamily: numFont, fontSize: 12, fontWeight: 700, color: C.text, whiteSpace: "nowrap" }}>
+                      PKR {Number(so.totalAmount ?? o.totalAmount ?? 0).toLocaleString()}
+                    </span>
                   </div>
-
-                  <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20, background: C.secondary, color: C.primaryDark }}>{q.status}</span>
-
-                </div>
-
-              ))}
-
+                );
+              })}
             </div>
-
           </Panel>
-
         </div>
-
         <QuickActions
-
           actions={[
-
             { icon: Package, label: "Manage Lab Tests", onClick: onManageTests },
-            { icon: FlaskConical, label: "Log test" },
-
-            { icon: Package, label: "Update sample status" },
-
-            { icon: FileText, label: "Generate report" },
-
+            { icon: ClipboardList, label: "View bookings", onClick: () => navigate("/lab/orders") },
+            { icon: FlaskConical, label: "Refresh", onClick: () => window.location.reload() },
           ]}
-
         />
-
       </div>
 
     </div>
-
   );
-
 }
 
 
@@ -5339,10 +5276,94 @@ function LabDashboard() {
 
 function PharmacyDashboard() {
   const [, navigate] = useLocation();
+  const { token, logout } = useAuth();
   const [showProductManagement, setShowProductManagement] = useState(false);
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+  const [d, setD] = useState({
+    overview: null, sales: [], orders: [], reviews: [],
+    lowStock: [], nearExpiry: [], products: [],
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!token) return;
+    const get = async (path) => {
+      try {
+        const r = await fetch(`${API_BASE_URL}${path}`, { headers: { Authorization: `Bearer ${token}` } });
+        return r.ok ? (await r.json()).data : null;
+      } catch {
+        return null;
+      }
+    };
+    (async () => {
+      const [overview, sales, orders, reviews, lowStock, nearExpiry, products] = await Promise.all([
+        get("/dashboard/overview"),
+        get("/dashboard/sales-chart?period=30d"),
+        get("/dashboard/recent-orders?limit=8"),
+        get("/dashboard/recent-reviews?limit=5"),
+        get("/products/alerts/low-stock"),
+        get("/products/alerts/near-expiry"),
+        get("/products?limit=100"),
+      ]);
+      setD({
+        overview,
+        sales: sales || [],
+        orders: orders || [],
+        reviews: reviews || [],
+        lowStock: lowStock || [],
+        nearExpiry: nearExpiry || [],
+        products: products?.products || [],
+      });
+      setLoading(false);
+    })();
+  }, [token]);
+
+  if (loading) {
+    return <div style={{ padding: 40, textAlign: "center", color: C.muted }}>Loading dashboard…</div>;
+  }
+
+  const ov = d.overview || {};
+  const revenueTrend = d.sales.map((s) => ({ m: String(s._id).slice(5), v: s.revenue }));
+  const ordersTrend = d.sales.map((s) => ({ d: String(s._id).slice(5), v: s.orders }));
+
+  const categoryCounts = {};
+  d.products.forEach((p) => {
+    const c = p.category || "Other";
+    categoryCounts[c] = (categoryCounts[c] || 0) + 1;
+  });
+  const categoryDist = Object.entries(categoryCounts).map(([n, v]) => ({ n, v }));
+
+  const stockDist = [
+    { n: "In stock", v: d.products.filter((p) => p.stock > (p.lowStockThreshold || 0)).length },
+    { n: "Low stock", v: d.products.filter((p) => p.stock > 0 && p.stock <= (p.lowStockThreshold || 0)).length },
+    { n: "Out of stock", v: d.products.filter((p) => p.stock === 0).length },
+  ];
+
+  const topProductsMap = {};
+  d.orders.forEach((o) =>
+    (o.subOrders || []).forEach((so) =>
+      (so.items || []).forEach((it) => {
+        topProductsMap[it.name] = (topProductsMap[it.name] || 0) + (it.quantity || 0);
+      })
+    )
+  );
+  const topProducts = Object.entries(topProductsMap)
+    .map(([n, v]) => ({ n, v }))
+    .sort((a, b) => b.v - a.v)
+    .slice(0, 6);
+
+  const daysToExpiry = (date) => Math.ceil((new Date(date) - Date.now()) / 86400000);
+
+  const metrics = [
+    { label: "Orders today", value: ov.orders?.today ?? 0, icon: Package },
+    { label: "This week", value: ov.orders?.thisWeek ?? 0, icon: Clock },
+    { label: "Pending actions", value: ov.orders?.pendingActions ?? 0, icon: AlertTriangle },
+    { label: "Revenue this month", value: `PKR ${Math.round(ov.revenue?.thisMonth || 0).toLocaleString()}`, icon: DollarSign },
+    { label: "Products listed", value: d.products.length, icon: Pill },
+    { label: "Avg. rating", value: (ov.reviews?.averageRating || 0).toFixed(1), icon: Star },
+  ];
 
   return (
-
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
 
       {showProductManagement ? (
@@ -5351,16 +5372,7 @@ function PharmacyDashboard() {
             <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, color: C.text }}>Product Management</h2>
             <button
               onClick={() => setShowProductManagement(false)}
-              style={{
-                padding: "8px 16px",
-                background: C.bg,
-                border: "none",
-                borderRadius: 8,
-                cursor: "pointer",
-                fontSize: 14,
-                fontWeight: 600,
-                color: C.text
-              }}
+              style={{ padding: "8px 16px", background: C.bg, border: "none", borderRadius: 8, cursor: "pointer", fontSize: 14, fontWeight: 600, color: C.text }}
             >
               ← Back to Dashboard
             </button>
@@ -5370,149 +5382,122 @@ function PharmacyDashboard() {
       ) : (
         <>
           <div style={grid(3)} className="responsive-grid-6">
-
-            {pharmacy.metrics.map((m, i) => (
-
+            {metrics.map((m, i) => (
               <MetricCard key={i} m={m} />
-
             ))}
-
           </div>
 
           <div style={grid(2)} className="responsive-grid-2">
-
-            <Panel title="Prescription trends" subtitle="Weekly volume">
-
-              <BarC data={pharmacy.prescriptionTrend} xKey="w" yKey="v" />
-
+            <Panel title="Revenue trend" subtitle="Daily order revenue, last 30 days">
+              {revenueTrend.length ? <LineC data={revenueTrend} xKey="m" yKey="v" color={C.primaryDark} /> : <ChartEmpty />}
             </Panel>
-
-            <Panel title="Medication category distribution">
-
-              <PieC data={pharmacy.categoryDist} nameKey="n" valueKey="v" />
-
+            <Panel title="Daily orders" subtitle="Orders per day, last 30 days">
+              {ordersTrend.length ? <BarC data={ordersTrend} xKey="d" yKey="v" /> : <ChartEmpty />}
             </Panel>
-
-            <Panel title="Inventory status" subtitle="% of target stock level">
-
-              <BarC data={pharmacy.inventoryStatus} xKey="n" yKey="v" horizontal color={C.accent} />
-
+            <Panel title="Category distribution" subtitle="Your products by category">
+              {categoryDist.length ? <PieC data={categoryDist} nameKey="n" valueKey="v" /> : <ChartEmpty label="No products listed yet" />}
             </Panel>
-
-            <Panel title="Revenue trend" subtitle="Monthly revenue, USD">
-
-              <LineC data={pharmacy.revenueTrend} xKey="m" yKey="v" color={C.primaryDark} />
-
+            <Panel title="Inventory status" subtitle="Stock level across products">
+              {d.products.length ? <BarC data={stockDist} xKey="n" yKey="v" horizontal color={C.accent} /> : <ChartEmpty label="No products listed yet" />}
             </Panel>
-
-            <Panel title="Top prescribed drugs" subtitle="Units dispensed">
-
-              <BarC data={pharmacy.topDrugs} xKey="n" yKey="v" horizontal />
-
+            <Panel title="Top products" subtitle="Units ordered recently">
+              {topProducts.length ? <BarC data={topProducts} xKey="n" yKey="v" horizontal /> : <ChartEmpty label="No orders yet" />}
             </Panel>
-
             <Panel title="Low stock alerts">
-
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-
-                {pharmacy.alerts.map((a, i) => (
-
-                  <div key={i} style={{ display: "flex", alignItems: "center", gap: 10 }}>
-
+                {d.lowStock.length === 0 && (
+                  <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 16 }}>No low stock items.</p>
+                )}
+                {d.lowStock.slice(0, 6).map((p) => (
+                  <div key={p._id} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     <AlertTriangle size={15} color={C.down} />
-
                     <div>
-
-                      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: C.text }}>{a.n}</p>
-
-                      <p style={{ margin: 0, fontSize: 11, color: C.muted }}>{a.left}</p>
-
+                      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: C.text }}>{p.name}</p>
+                      <p style={{ margin: 0, fontSize: 11, color: C.muted }}>{p.stock} unit{p.stock === 1 ? "" : "s"} left</p>
                     </div>
-
                   </div>
-
                 ))}
-
               </div>
-
             </Panel>
-
           </div>
 
           <QuickActions
             actions={[
               { icon: Package, label: "Manage Products", onClick: () => setShowProductManagement(true) },
+              { icon: ClipboardList, label: "View orders", onClick: () => navigate("/pharmacy/orders") },
               { icon: FileText, label: "View Prescriptions", onClick: () => navigate("/prescriptions") },
-              { icon: DollarSign, label: "Process Orders" },
-              { icon: Users, label: "Customer Reviews" },
+              { icon: LogOut, label: "Log out", onClick: () => logout() },
             ]}
           />
 
           <div style={grid(3)} className="responsive-grid-3">
-
             <Panel title="Expiry tracking">
-
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-
-                {[
-
-                  { n: "Amoxicillin 500mg", d: "Expires in 12 days" },
-
-                  { n: "Insulin glargine", d: "Expires in 20 days" },
-
-                  { n: "Ibuprofen 400mg", d: "Expires in 28 days" },
-
-                ].map((e, i) => (
-
-                  <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-
-                    <span style={{ fontSize: 13, color: C.text }}>{e.n}</span>
-
-                    <span style={{ fontSize: 11.5, color: C.muted }}>{e.d}</span>
-
+                {d.nearExpiry.length === 0 && (
+                  <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 16 }}>Nothing expiring soon.</p>
+                )}
+                {d.nearExpiry.slice(0, 6).map((p) => (
+                  <div key={p._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <span style={{ fontSize: 13, color: C.text }}>{p.name}</span>
+                    <span style={{ fontSize: 11.5, color: C.muted }}>
+                      {daysToExpiry(p.expiryDate) <= 0 ? "Expires today" : `Expires in ${daysToExpiry(p.expiryDate)} days`}
+                    </span>
                   </div>
-
                 ))}
-
               </div>
-
             </Panel>
 
-            <Panel title="Order management">
-
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-
-                {[
-
-                  { n: "PO-1042 — Cardiac line", s: "In transit" },
-
-                  { n: "PO-1043 — Antibiotics", s: "Pending approval" },
-
-                ].map((o, i) => (
-
-                  <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-
-                    <span style={{ fontSize: 13, color: C.text }}>{o.n}</span>
-
-                    <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20, background: C.secondary, color: C.primaryDark }}>{o.s}</span>
-
-                  </div>
-
-                ))}
-
+            <Panel title="Recent orders">
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                {d.orders.length === 0 && (
+                  <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 20 }}>No orders yet.</p>
+                )}
+                {d.orders.slice(0, 6).map((o, i) => {
+                  const so = o.subOrders?.[0] || {};
+                  const status = so.orderStatus || o.status || "placed";
+                  return (
+                    <div key={o._id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: i < Math.min(d.orders.length, 6) - 1 ? `1px solid ${C.secondary}` : "none" }}>
+                      <div style={{ minWidth: 0 }}>
+                        <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>{o.orderNumber}</p>
+                        <p style={{ margin: 0, fontSize: 11.5, color: C.muted }}>{o.userId?.name || "Customer"}</p>
+                      </div>
+                      <div style={{ textAlign: "right" }}>
+                        <span style={{ fontSize: 11, fontWeight: 700, padding: "3px 10px", borderRadius: 20, background: C.secondary, color: C.primaryDark, textTransform: "capitalize", whiteSpace: "nowrap" }}>
+                          {String(status).replace(/_/g, " ")}
+                        </span>
+                        <p style={{ margin: "4px 0 0", fontFamily: numFont, fontSize: 12, fontWeight: 700, color: C.text }}>
+                          PKR {Number(so.totalAmount ?? o.totalAmount ?? 0).toLocaleString()}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-
             </Panel>
 
+            <Panel title="Recent reviews">
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {d.reviews.length === 0 && (
+                  <p style={{ margin: 0, fontSize: 12, color: C.muted, textAlign: "center", padding: 16 }}>No reviews yet.</p>
+                )}
+                {d.reviews.map((r, i) => (
+                  <div key={r._id || i} style={{ paddingBottom: 10, borderBottom: i < d.reviews.length - 1 ? `1px solid ${C.secondary}` : "none" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <Star size={13} color="#EAB308" fill="#EAB308" />
+                      <span style={{ fontSize: 12.5, fontWeight: 700, color: C.text }}>{Number(r.rating || 0).toFixed(1)}</span>
+                      <span style={{ fontSize: 11.5, color: C.muted }}>{r.userId?.name || "Customer"}</span>
+                    </div>
+                    {r.comment && <p style={{ margin: "4px 0 0", fontSize: 12, color: C.muted }}>{r.comment}</p>}
+                  </div>
+                ))}
+              </div>
+            </Panel>
           </div>
-
         </>
       )}
 
     </div>
-
   );
-
 }
 
 
@@ -5523,13 +5508,13 @@ function PharmacyDashboard() {
 
 const ROLE_META = {
 
-  admin:    { label: "Admin",    icon: LayoutDashboard },
+  admin: { label: "Admin", icon: LayoutDashboard },
 
-  doctor:   { label: "Doctor",   icon: Stethoscope },
+  doctor: { label: "Doctor", icon: Stethoscope },
 
-  patient:  { label: "Patient",  icon: HeartPulse },
+  patient: { label: "Patient", icon: HeartPulse },
 
-  lab:      { label: "Lab",      icon: FlaskConical },
+  lab: { label: "Lab", icon: FlaskConical },
 
   pharmacy: { label: "Pharmacy", icon: Pill },
 
@@ -5622,7 +5607,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
         const notificationList = [];
 
-        
+
 
         data.pendingDoctors?.forEach(doctor => {
 
@@ -5642,7 +5627,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
         });
 
-        
+
 
         data.pendingLaboratories?.forEach(lab => {
 
@@ -5662,7 +5647,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
         });
 
-        
+
 
         data.pendingPharmacies?.forEach(pharmacy => {
 
@@ -5682,7 +5667,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
         });
 
-        
+
 
         setNotifications(notificationList.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp)));
 
@@ -5702,9 +5687,9 @@ export default function HealthcarePlatform({ currentUser }) {
 
   const markAsRead = (notificationId) => {
 
-    setNotifications(prev => 
+    setNotifications(prev =>
 
-      prev.map(notif => 
+      prev.map(notif =>
 
         notif.id === notificationId ? { ...notif, read: true } : notif
 
@@ -5778,13 +5763,13 @@ export default function HealthcarePlatform({ currentUser }) {
 
   const dashboards = {
 
-    admin:    <AdminDashboard />,
+    admin: <AdminDashboard />,
 
-    doctor:   <DoctorDashboard currentUser={currentUser} />,
+    doctor: <DoctorDashboard currentUser={currentUser} />,
 
-    patient:  <PatientDashboard currentUser={currentUser} />,
+    patient: <PatientDashboard currentUser={currentUser} />,
 
-    lab:      <LabDashboard />,
+    lab: <LabDashboard />,
 
     pharmacy: <PharmacyDashboard />,
 
@@ -6042,7 +6027,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
               <div style={{ position: "relative" }} ref={notificationRef}>
 
-                <button 
+                <button
 
                   onClick={() => setNotificationOpen(!notificationOpen)}
 
@@ -6064,7 +6049,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
                 </button>
 
-                
+
 
                 {notificationOpen && (
 
@@ -6138,7 +6123,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
                     </div>
 
-                    
+
 
                     <div style={{ maxHeight: 300, overflowY: "auto" }}>
 

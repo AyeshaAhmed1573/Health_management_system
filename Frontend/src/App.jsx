@@ -76,6 +76,8 @@ import ProductManagement from "@/pages/ProductManagement";
 
 import Marketplace from "@/pages/Marketplace";
 
+import VendorMarketplace from "@/pages/VendorMarketplace";
+
 import Cart from "@/pages/Cart";
 
 import Checkout from "@/pages/Checkout";
@@ -101,6 +103,7 @@ import Prescriptions from "@/pages/Prescriptions";
 import Payments from "@/pages/Payments";
 
 import Security from "@/pages/Security";
+import VendorOrders from "@/pages/VendorOrders";
 
 
 
@@ -170,9 +173,16 @@ function Router() {
           {() => user ? (user.role === 'vendor_owner' || user.role === 'vendor_staff' ? <ProductManagement /> : <NotFound />) : <VendorLogin />}
         </Route>
         <Route path="/marketplace" component={Marketplace} />
+        <Route path="/vendor-marketplace/:vendorId/:vendorType" component={VendorMarketplace} />
         <Route path="/cart" component={Cart} />
         <Route path="/checkout" component={Checkout} />
         <Route path="/my-orders" component={MyOrders} />
+        <Route path="/pharmacy/orders">
+          {() => user ? (user.role === 'pharmacy' ? <VendorOrders kind="pharmacy" /> : <NotFound />) : <PharmacyLogin />}
+        </Route>
+        <Route path="/lab/orders">
+          {() => user ? (user.role === 'laboratory' ? <VendorOrders kind="laboratory" /> : <NotFound />) : <LaboratoryLogin />}
+        </Route>
 
         {/* Account recovery + security */}
         <Route path="/forgot-password" component={ForgotPassword} />

@@ -2,6 +2,7 @@ import Transaction from '../Models/Transaction.model.js';
 import Appointment from '../Models/Appointment.model.js';
 import LabBooking from '../Models/LabBooking.model.js';
 import MedicineOrder from '../Models/MedicineOrder.model.js';
+import Order from '../Models/Order.model.js';
 import { getUserId, isAdmin } from '../utils/access.js';
 import { createCharge, mockConfirmAllowed, verifyWebhook, refundCharge } from '../Services/paymentService.js';
 import { notify } from '../Services/notificationService.js';
@@ -16,8 +17,14 @@ const PAYABLES = {
   appointment: { model: Appointment, amount: (d) => d.fee, paid: (d) => d.paymentStatus === 'paid', mark: (d, s) => { d.paymentStatus = s; } },
   lab_booking: { model: LabBooking, amount: (d) => d.totalAmount, paid: (d) => d.paymentStatus === 'paid', mark: (d, s) => { d.paymentStatus = s; } },
   pharmacy_order: { model: MedicineOrder, amount: (d) => d.totalAmount, paid: (d) => d.paymentStatus === 'paid', mark: (d, s) => { d.paymentStatus = s; } },
+  marketplace_order: {
+    model: Order,
+    amount: (d) => d.totalAmount,
+    paid: (d) => d.paymentStatus === 'paid',
+    mark: (d, s) => { d.paymentStatus = s; d.subOrders.forEach((so) => { so.paymentStatus = s; }); },
+  },
 };
-const DESCRIPTIONS = { appointment: 'Doctor consultation', lab_booking: 'Laboratory booking', pharmacy_order: 'Pharmacy order' };
+const DESCRIPTIONS = { appointment: 'Doctor consultation', lab_booking: 'Laboratory booking', pharmacy_order: 'Pharmacy order', marketplace_order: 'Marketplace order' };
 
 async function settle(tx, status, { providerRef, failureReason } = {}) {
   if (tx.status === status) return tx;

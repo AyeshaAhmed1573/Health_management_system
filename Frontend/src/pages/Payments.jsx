@@ -3,7 +3,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { paymentsApi } from "@/lib/api";
 import { Receipt } from "lucide-react";
 
-const LABELS = { appointment: "Doctor consultation", lab_booking: "Laboratory booking", pharmacy_order: "Pharmacy order" };
+const LABELS = { appointment: "Doctor consultation", lab_booking: "Laboratory booking", pharmacy_order: "Pharmacy order", marketplace_order: "Marketplace order" };
 const COLORS = { succeeded: "bg-green-100 text-green-800", pending: "bg-amber-100 text-amber-800", failed: "bg-red-100 text-red-700", refunded: "bg-gray-200 text-gray-700" };
 
 export default function Payments() {
