@@ -7,6 +7,7 @@ import jwt from 'jsonwebtoken';
 import { issueTwoFactorCode } from './AccountSecurity.controller.js';
 import { createAuditLog } from '../Services/auditLogService.js';
 import { DEFAULT_SLOTS } from '../utils/availability.js';
+import { isStrongPassword } from '../utils/validators.js';
 
 // Roles that need admin approval -> their profile model.
 const PROFILE_MODELS = {
@@ -85,6 +86,9 @@ export async function register(req, res) {
 
     if (!SELF_REGISTER_ROLES.includes(role))
       return res.status(400).json({ message: 'Invalid role' });
+
+    if (!isStrongPassword(password))
+      return res.status(400).json({ message: 'Password must be at least 8 characters and include uppercase, lowercase, a number and a special character' });
 
     const existing = await User.findOne({ email: email?.toLowerCase().trim() });
     if (existing)

@@ -13,6 +13,8 @@ import { AccountSetup } from './AccountSetup';
 import { SuccessMessage } from './SuccessMessage';
 
 import { useAuth } from '@/lib/authContext';
+import { validateEmail, validatePassword, validatePhone, validateLandline, validateLicense } from '@/lib/validators';
+import { useFieldValidation } from '@/hooks/use-field-validation';
 
 
 
@@ -100,9 +102,113 @@ export function PharmacyRegistrationForm() {
 
 
 
+  const FIELD_VALIDATIONS = {
+
+    licenseNumber: validateLicense,
+
+    contactEmail: validateEmail,
+
+    contactPhone: validateLandline,
+
+    alternatePhone: (value) => (value ? validateLandline(value) : ''),
+
+    emergencyContact: validatePhone,
+
+    password: validatePassword,
+
+  };
+
+
+
+  const RULES = {
+
+    ...FIELD_VALIDATIONS,
+
+    confirmPassword: (value, fd) => (fd.password === value ? '' : 'Passwords do not match'),
+
+  };
+
+
+
+  const { errors, setErrors, validateField, validateAll } = useFieldValidation(RULES);
+
+
+
+  const STEP_FIELDS = {
+
+    1: ["licenseNumber"],
+
+    2: ["contactEmail", "contactPhone", "alternatePhone", "emergencyContact"],
+
+    3: [],
+
+    4: ["password"],
+
+  };
+
+
+
+  const FIELD_STEP = {
+
+    licenseNumber: 1,
+
+    contactEmail: 2,
+
+    contactPhone: 2,
+
+    alternatePhone: 2,
+
+    emergencyContact: 2,
+
+    password: 4,
+
+    confirmPassword: 4,
+
+  };
+
+
+
+  const validateFields = (fields) => {
+
+    const stepErrors = {};
+
+    fields.forEach((field) => {
+
+      const message = FIELD_VALIDATIONS[field](formData[field]);
+
+      if (message) stepErrors[field] = message;
+
+    });
+
+    return stepErrors;
+
+  };
+
+
+
+  const passwordError = formData.password ? validatePassword(formData.password) : '';
+
+
+
   const handleNext = () => {
 
-    if (currentStep < 4) {
+    const stepErrors = validateFields(STEP_FIELDS[currentStep] || []);
+
+
+
+    setErrors((prev) => {
+
+      const next = { ...prev };
+
+      (STEP_FIELDS[currentStep] || []).forEach((field) => delete next[field]);
+
+      return { ...next, ...stepErrors };
+
+    });
+
+
+
+    if (Object.keys(stepErrors).length === 0 && currentStep < 4) {
 
       setCurrentStep(currentStep + 1);
 
@@ -130,19 +236,23 @@ export function PharmacyRegistrationForm() {
 
 
 
-    if (formData.password !== formData.confirmPassword) {
-
-      setError('Passwords do not match');
-
-      return;
-
-    }
+    const allErrors = validateAll(formData);
 
 
 
-    if (formData.password.length < 6) {
+    if (Object.keys(allErrors).length > 0) {
 
-      setError('Password must be at least 6 characters');
+      setErrors(allErrors);
+
+      const firstInvalidStep = Math.min(
+
+        ...Object.keys(allErrors).map((field) => FIELD_STEP[field] ?? 4)
+
+      );
+
+      setCurrentStep(firstInvalidStep);
+
+      setError('Please fix the highlighted fields');
 
       return;
 
@@ -221,7 +331,29 @@ export function PharmacyRegistrationForm() {
 
   const updateFormData = (field, value) => {
 
-    setFormData({ ...formData, [field]: value });
+    const next = { ...formData, [field]: value };
+
+    setFormData(next);
+
+    if (RULES[field]) {
+
+      validateField(field, value, next);
+
+      if (field === 'password') {
+
+        validateField('confirmPassword', next.confirmPassword, next);
+
+      }
+
+    }
+
+  };
+
+
+
+  const validateOnBlur = (field) => {
+
+    validateField(field, formData[field], formData);
 
   };
 
@@ -465,13 +597,17 @@ export function PharmacyRegistrationForm() {
 
               updateFormData={updateFormData}
 
+              errors={errors}
+
+              onFieldBlur={validateOnBlur}
+
             />
 
           )}
 
           {currentStep === 2 && (
 
-            <ContactDetails formData={formData} updateFormData={updateFormData} />
+            <ContactDetails formData={formData} updateFormData={updateFormData} errors={errors} onFieldBlur={validateOnBlur} />
 
           )}
 
@@ -483,7 +619,7 @@ export function PharmacyRegistrationForm() {
 
           {currentStep === 4 && (
 
-            <AccountSetup formData={formData} updateFormData={updateFormData} error={error} loading={loading} />
+            <AccountSetup formData={formData} updateFormData={updateFormData} error={error} loading={loading} onFieldBlur={validateOnBlur} />
 
           )}
 
@@ -531,7 +667,21 @@ export function PharmacyRegistrationForm() {
 
                 onClick={handleSubmit}
 
-                disabled={!formData.termsAccepted || loading}
+                disabled={
+
+                  !formData.termsAccepted ||
+
+                  loading ||
+
+                  !formData.password ||
+
+                  !formData.confirmPassword ||
+
+                  passwordError !== '' ||
+
+                  formData.password !== formData.confirmPassword
+
+                }
 
                 className="px-6 py-3 rounded-lg transition-all duration-200"
 

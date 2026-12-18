@@ -20,7 +20,7 @@ const servicesOptions = [
   'Vaccination Services',
 ];
 
-export function PharmacyInformation({ formData, updateFormData }) {
+export function PharmacyInformation({ formData, updateFormData, errors = {}, onFieldBlur }) {
   const [isTypeDropdownOpen, setIsTypeDropdownOpen] = useState(false);
   const [isServicesDropdownOpen, setIsServicesDropdownOpen] = useState(false);
 
@@ -70,6 +70,7 @@ export function PharmacyInformation({ formData, updateFormData }) {
             type="text"
             value={formData.licenseNumber}
             onChange={(e) => updateFormData('licenseNumber', e.target.value)}
+            onBlur={() => onFieldBlur && onFieldBlur('licenseNumber')}
             className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 transition-all"
             style={{
               borderColor: '#DCE8EE',
@@ -77,6 +78,11 @@ export function PharmacyInformation({ formData, updateFormData }) {
             }}
             placeholder="Enter license number"
           />
+          {errors.licenseNumber && (
+            <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
+              {errors.licenseNumber}
+            </p>
+          )}
         </div>
 
         {/* Pharmacy Type */}

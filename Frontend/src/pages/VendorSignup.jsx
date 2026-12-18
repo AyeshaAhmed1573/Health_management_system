@@ -9,6 +9,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { validateEmail, validatePassword, validatePhone, validateAnyPhone, validateLicense } from '@/lib/validators';
+import { useFieldValidation } from '@/hooks/use-field-validation';
+
+const VENDOR_RULES = {
+  ownerEmail: (value) => validateEmail(value),
+  ownerPhone: (value) => validatePhone(value),
+  ownerPassword: (value) => validatePassword(value),
+  licenseNumber: (value) => validateLicense(value),
+  contactPhone: (value) => validateAnyPhone(value),
+  contactEmail: (value) => (value ? validateEmail(value) : ''),
+};
 
 export default function VendorSignup() {
   const [, setLocation] = useLocation();
@@ -56,16 +66,29 @@ export default function VendorSignup() {
     homeCollectionFee: 0,
   });
 
+  const { errors, validateField, validateAll } = useFieldValidation(VENDOR_RULES);
+
+  const mergedForm = () => ({
+    ownerEmail: ownerData.email,
+    ownerPhone: ownerData.phone,
+    ownerPassword: ownerData.password,
+    licenseNumber: vendorData.licenseNumber,
+    contactPhone: vendorData.contactInfo.phone,
+    contactEmail: vendorData.contactInfo.email,
+  });
+
+  const handleOwnerChange = (field, value) => {
+    const next = { ...ownerData, [field]: value };
+    setOwnerData(next);
+    const key = field === 'email' ? 'ownerEmail' : field === 'phone' ? 'ownerPhone' : field === 'password' ? 'ownerPassword' : null;
+    if (key) validateField(key, value, mergedForm());
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const firstError = [
-      validateEmail(ownerData.email),
-      validatePhone(ownerData.phone),
-      validatePassword(ownerData.password),
-      validateLicense(vendorData.licenseNumber),
-      validateAnyPhone(vendorData.contactInfo.phone),
-    ].find(Boolean);
+    const allErrors = validateAll(mergedForm());
+    const firstError = Object.values(allErrors)[0];
 
     if (firstError) {
       toast({
@@ -150,9 +173,13 @@ export default function VendorSignup() {
                     id="ownerEmail"
                     type="email"
                     value={ownerData.email}
-                    onChange={(e) => setOwnerData({ ...ownerData, email: e.target.value })}
+                    onChange={(e) => handleOwnerChange('email', e.target.value)}
+                    onBlur={() => validateField('ownerEmail', ownerData.email, mergedForm())}
                     required
                   />
+                  {errors.ownerEmail && (
+                    <p className="text-sm" style={{ color: '#C97B63' }}>{errors.ownerEmail}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="ownerPhone">Phone</Label>
@@ -161,8 +188,12 @@ export default function VendorSignup() {
                     placeholder="0300xxxxxxx"
                     maxLength={11}
                     value={ownerData.phone}
-                    onChange={(e) => setOwnerData({ ...ownerData, phone: e.target.value })}
+                    onChange={(e) => handleOwnerChange('phone', e.target.value)}
+                    onBlur={() => validateField('ownerPhone', ownerData.phone, mergedForm())}
                   />
+                  {errors.ownerPhone && (
+                    <p className="text-sm" style={{ color: '#C97B63' }}>{errors.ownerPhone}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="ownerPassword">Password</Label>
@@ -170,9 +201,17 @@ export default function VendorSignup() {
                     id="ownerPassword"
                     type="password"
                     value={ownerData.password}
-                    onChange={(e) => setOwnerData({ ...ownerData, password: e.target.value })}
+                    onChange={(e) => handleOwnerChange('password', e.target.value)}
+                    onBlur={() => validateField('ownerPassword', ownerData.password, mergedForm())}
                     required
                   />
+                  {errors.ownerPassword ? (
+                    <p className="text-sm" style={{ color: '#C97B63' }}>{errors.ownerPassword}</p>
+                  ) : (
+                    <p className="text-sm" style={{ color: '#7A8A92' }}>
+                      At least 8 characters with uppercase, lowercase, a number and a special character.
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
@@ -210,9 +249,16 @@ export default function VendorSignup() {
                 <Input
                   id="licenseNumber"
                   value={vendorData.licenseNumber}
-                  onChange={(e) => setVendorData({ ...vendorData, licenseNumber: e.target.value })}
+                  onChange={(e) => {
+                    setVendorData({ ...vendorData, licenseNumber: e.target.value });
+                    validateField('licenseNumber', e.target.value, mergedForm());
+                  }}
+                  onBlur={() => validateField('licenseNumber', vendorData.licenseNumber, mergedForm())}
                   required
                 />
+                {errors.licenseNumber && (
+                  <p className="text-sm" style={{ color: '#C97B63' }}>{errors.licenseNumber}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
@@ -289,11 +335,18 @@ export default function VendorSignup() {
                     placeholder="02134940737"
                     maxLength={11}
                     value={vendorData.contactInfo.phone}
-                    onChange={(e) => setVendorData({
-                      ...vendorData,
-                      contactInfo: { ...vendorData.contactInfo, phone: e.target.value }
-                    })}
+                    onChange={(e) => {
+                      setVendorData({
+                        ...vendorData,
+                        contactInfo: { ...vendorData.contactInfo, phone: e.target.value }
+                      });
+                      validateField('contactPhone', e.target.value, mergedForm());
+                    }}
+                    onBlur={() => validateField('contactPhone', vendorData.contactInfo.phone, mergedForm())}
                   />
+                  {errors.contactPhone && (
+                    <p className="text-sm" style={{ color: '#C97B63' }}>{errors.contactPhone}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="contactEmail">Email</Label>
@@ -301,11 +354,18 @@ export default function VendorSignup() {
                     id="contactEmail"
                     type="email"
                     value={vendorData.contactInfo.email}
-                    onChange={(e) => setVendorData({
-                      ...vendorData,
-                      contactInfo: { ...vendorData.contactInfo, email: e.target.value }
-                    })}
+                    onChange={(e) => {
+                      setVendorData({
+                        ...vendorData,
+                        contactInfo: { ...vendorData.contactInfo, email: e.target.value }
+                      });
+                      validateField('contactEmail', e.target.value, mergedForm());
+                    }}
+                    onBlur={() => validateField('contactEmail', vendorData.contactInfo.email, mergedForm())}
                   />
+                  {errors.contactEmail && (
+                    <p className="text-sm" style={{ color: '#C97B63' }}>{errors.contactEmail}</p>
+                  )}
                 </div>
               </div>
             </div>

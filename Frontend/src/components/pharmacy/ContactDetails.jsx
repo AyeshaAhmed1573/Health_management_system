@@ -1,6 +1,6 @@
 
 
-export function ContactDetails({ formData, updateFormData }) {
+export function ContactDetails({ formData, updateFormData, errors = {}, onFieldBlur }) {
   return (
     <div>
       <h2 className="mb-6" style={{ color: '#2F3A40' }}>
@@ -35,6 +35,7 @@ export function ContactDetails({ formData, updateFormData }) {
             type="email"
             value={formData.contactEmail}
             onChange={(e) => updateFormData('contactEmail', e.target.value)}
+            onBlur={() => onFieldBlur && onFieldBlur('contactEmail')}
             className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 transition-all"
             style={{
               borderColor: '#DCE8EE',
@@ -42,6 +43,11 @@ export function ContactDetails({ formData, updateFormData }) {
             }}
             placeholder="Enter email address"
           />
+          {errors.contactEmail && (
+            <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
+              {errors.contactEmail}
+            </p>
+          )}
         </div>
 
         {/* Contact Phone Number */}
@@ -53,6 +59,7 @@ export function ContactDetails({ formData, updateFormData }) {
             type="tel"
             value={formData.contactPhone}
             onChange={(e) => updateFormData('contactPhone', e.target.value)}
+            onBlur={() => onFieldBlur && onFieldBlur('contactPhone')}
             className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 transition-all"
             style={{
               borderColor: '#DCE8EE',
@@ -60,6 +67,11 @@ export function ContactDetails({ formData, updateFormData }) {
             }}
             placeholder="Enter phone number"
           />
+          {errors.contactPhone && (
+            <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
+              {errors.contactPhone}
+            </p>
+          )}
         </div>
 
         {/* Alternate Phone Number */}
@@ -71,6 +83,7 @@ export function ContactDetails({ formData, updateFormData }) {
             type="tel"
             value={formData.alternatePhone}
             onChange={(e) => updateFormData('alternatePhone', e.target.value)}
+            onBlur={() => onFieldBlur && onFieldBlur('alternatePhone')}
             className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 transition-all"
             style={{
               borderColor: '#DCE8EE',
@@ -78,6 +91,11 @@ export function ContactDetails({ formData, updateFormData }) {
             }}
             placeholder="Enter alternate phone number"
           />
+          {errors.alternatePhone && (
+            <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
+              {errors.alternatePhone}
+            </p>
+          )}
         </div>
 
         {/* Pharmacy Address */}
@@ -180,6 +198,7 @@ export function ContactDetails({ formData, updateFormData }) {
             type="tel"
             value={formData.emergencyContact}
             onChange={(e) => updateFormData('emergencyContact', e.target.value)}
+            onBlur={() => onFieldBlur && onFieldBlur('emergencyContact')}
             className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 transition-all"
             style={{
               borderColor: '#DCE8EE',
@@ -187,6 +206,11 @@ export function ContactDetails({ formData, updateFormData }) {
             }}
             placeholder="Enter emergency contact number"
           />
+          {errors.emergencyContact && (
+            <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
+              {errors.emergencyContact}
+            </p>
+          )}
         </div>
       </div>
     </div>

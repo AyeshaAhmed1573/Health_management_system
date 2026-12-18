@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/lib/authContext';
+import { validateEmail } from '@/lib/validators';
 import { HeartPulse, LogIn, AlertCircle, User } from 'lucide-react';
 
 const C = {
@@ -20,11 +21,20 @@ export default function PatientLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    const errs = {};
+    const emailError = validateEmail(email);
+    if (emailError) errs.email = emailError;
+    if (!password) errs.password = 'Password is required';
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+
     setLoading(true);
 
     const result = await login(email, password, 'patient');
@@ -100,7 +110,7 @@ export default function PatientLogin() {
               <input
                 type="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => { setEmail(e.target.value); setFieldErrors((prev) => ({ ...prev, email: '' })); }}
                 placeholder="patient@vitalis.com"
                 style={{
                   width: '100%',
@@ -116,6 +126,11 @@ export default function PatientLogin() {
                 }}
                 required
               />
+              {fieldErrors.email && (
+                <p style={{ margin: '6px 0 0', fontSize: 12, color: '#C97B63', fontWeight: 600 }}>
+                  {fieldErrors.email}
+                </p>
+              )}
             </div>
 
             <div>
@@ -125,7 +140,7 @@ export default function PatientLogin() {
               <input
                 type="password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => { setPassword(e.target.value); setFieldErrors((prev) => ({ ...prev, password: '' })); }}
                 placeholder="••••••••"
                 style={{
                   width: '100%',
@@ -141,6 +156,11 @@ export default function PatientLogin() {
                 }}
                 required
               />
+              {fieldErrors.password && (
+                <p style={{ margin: '6px 0 0', fontSize: 12, color: '#C97B63', fontWeight: 600 }}>
+                  {fieldErrors.password}
+                </p>
+              )}
             </div>
 
             {error && (

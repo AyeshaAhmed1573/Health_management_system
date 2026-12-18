@@ -1,11 +1,14 @@
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
+import { validatePassword } from '@/lib/validators';
 
 
 
-export function AccountSetup({ formData, updateFormData, error, loading }) {
+export function AccountSetup({ formData, updateFormData, error, loading, onFieldBlur }) {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const passwordError = formData.password ? validatePassword(formData.password) : '';
 
   return (
     <div>
@@ -42,6 +45,7 @@ export function AccountSetup({ formData, updateFormData, error, loading }) {
               type={showPassword ? 'text' : 'password'}
               value={formData.password}
               onChange={(e) => updateFormData('password', e.target.value)}
+              onBlur={() => onFieldBlur && onFieldBlur('password')}
               className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 transition-all pr-12"
               style={{
                 borderColor: '#DCE8EE',
@@ -61,9 +65,15 @@ export function AccountSetup({ formData, updateFormData, error, loading }) {
               )}
             </button>
           </div>
-          <p className="text-sm mt-2" style={{ color: '#7A8A92' }}>
-            Password must be at least 8 characters with uppercase, lowercase, and numbers
-          </p>
+          {passwordError ? (
+            <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
+              {passwordError}
+            </p>
+          ) : (
+            <p className="text-sm mt-2" style={{ color: '#7A8A92' }}>
+              At least 8 characters with uppercase, lowercase, a number and a special character.
+            </p>
+          )}
         </div>
 
         {/* Confirm Password */}
@@ -76,6 +86,7 @@ export function AccountSetup({ formData, updateFormData, error, loading }) {
               type={showConfirmPassword ? 'text' : 'password'}
               value={formData.confirmPassword}
               onChange={(e) => updateFormData('confirmPassword', e.target.value)}
+              onBlur={() => onFieldBlur && onFieldBlur('confirmPassword')}
               className="w-full px-4 py-3 rounded-lg border focus:outline-none focus:ring-2 transition-all pr-12"
               style={{
                 borderColor: '#DCE8EE',

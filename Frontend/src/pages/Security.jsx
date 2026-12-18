@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { authApi } from "@/lib/api";
+import { validatePassword } from "@/lib/validators";
 import { ShieldCheck } from "lucide-react";
 
 export default function Security() {
@@ -15,6 +16,7 @@ export default function Security() {
   const [cur, setCur] = useState("");
   const [next, setNext] = useState("");
   const [busy, setBusy] = useState(false);
+  const nextError = next ? validatePassword(next) : "";
 
   const fail = (err) => toast({ title: "Something went wrong", description: err.message, variant: "destructive" });
   const wrap = async (fn) => { setBusy(true); try { await fn(); } catch (e) { fail(e); } finally { setBusy(false); } };
@@ -51,8 +53,12 @@ export default function Security() {
           <h2 className="text-lg font-bold">Change password</h2>
           <div className="grid gap-3 max-w-sm">
             <Input type="password" value={cur} onChange={(e) => setCur(e.target.value)} placeholder="Current password" className="rounded-xl" />
-            <Input type="password" value={next} onChange={(e) => setNext(e.target.value)} placeholder="New password (8+ chars, letter and number)" className="rounded-xl" />
-            <Button disabled={busy || !cur || !next} className="rounded-xl" onClick={() => wrap(async () => { await authApi.changePassword(cur, next); setCur(""); setNext(""); toast({ title: "Password updated" }); })}>Update password</Button>
+            <div>
+              <Input type="password" value={next} onChange={(e) => setNext(e.target.value)} placeholder="New password" className="rounded-xl" />
+              {nextError && <p className="text-xs text-red-600 mt-1">{nextError}</p>}
+              <p className="text-xs text-muted-foreground mt-1">At least 8 characters with uppercase, lowercase, a number and a special character.</p>
+            </div>
+            <Button disabled={busy || !cur || !next || nextError !== ""} className="rounded-xl" onClick={() => wrap(async () => { await authApi.changePassword(cur, next); setCur(""); setNext(""); toast({ title: "Password updated" }); })}>Update password</Button>
           </div>
         </section>
       </div>

@@ -27,6 +27,14 @@ export function trimHistory(history, maxMessages = 20) {
   return history.slice(-maxMessages);
 }
 
+// Password strength shared with the frontend rule (Frontend/src/lib/validators.js):
+// 8+ characters with lowercase, uppercase, a number and a special character.
+const PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+
+export function isStrongPassword(password) {
+  return PASSWORD_RULE.test(String(password || ''));
+}
+
 // Vendor marketplace validation functions
 export function validateVendorRegistration(data) {
   const errors = [];
@@ -68,8 +76,8 @@ export function validateVendorRegistration(data) {
       errors.push('Valid email address is required');
     }
 
-    if (!data.ownerData.password || data.ownerData.password.length < 8) {
-      errors.push('Password must be at least 8 characters');
+    if (!data.ownerData.password || !isStrongPassword(data.ownerData.password)) {
+      errors.push('Password must be at least 8 characters and include uppercase, lowercase, a number and a special character');
     }
 
     if (!data.ownerData.phone || data.ownerData.phone.trim().length < 10) {
