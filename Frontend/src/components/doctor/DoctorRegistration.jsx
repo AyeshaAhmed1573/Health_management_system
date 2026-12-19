@@ -248,6 +248,13 @@ export function DoctorRegistration() {
 
         </p>
 
+                <p className="text-sm mt-3" style={{ color: '#7A8A92' }}>
+          Already have an account?{' '}
+          <a href="/doctor-login" style={{ color: '#6FB3B5', fontWeight: 600, textDecoration: 'none' }}>
+            Sign in →
+          </a>
+        </p>
+
       </div>
 
 
