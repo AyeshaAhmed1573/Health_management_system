@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { useAuth } from '@/lib/authContext';
 import { validateEmail } from '@/lib/validators';
-import { HeartPulse, LogIn, AlertCircle, User } from 'lucide-react';
+import { HeartPulse, LogIn, AlertCircle, User, Eye, EyeOff } from 'lucide-react';
 
 const C = {
   primary: '#6FB3B5',
@@ -23,6 +23,7 @@ export default function PatientLogin() {
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -137,26 +138,48 @@ export default function PatientLogin() {
               <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: C.text, marginBottom: 7 }}>
                 Password
               </label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => { setPassword(e.target.value); setFieldErrors((prev) => ({ ...prev, password: '' })); }}
-                placeholder="••••••••"
-                style={{
-                  width: '100%',
-                  padding: '11px 14px',
-                  borderRadius: 10,
-                  border: `1.5px solid ${error ? '#C97B63' : C.secondary}`,
-                  background: C.bg,
-                  fontSize: 13.5,
-                  fontFamily: 'inherit',
-                  fontWeight: 600,
-                  color: C.text,
-                  outline: 'none',
-                }}
-                required
-              />
-              {fieldErrors.password && (
+                            <div style={{ position: 'relative' }}>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => { setPassword(e.target.value); setFieldErrors((prev) => ({ ...prev, password: '' })); }}
+                  placeholder="••••••••"
+                  style={{
+                    width: '100%',
+                    padding: '11px 44px 11px 14px',
+                    borderRadius: 10,
+                    border: `1.5px solid ${error ? '#C97B63' : C.secondary}`,
+                    background: C.bg,
+                    fontSize: 13.5,
+                    fontFamily: 'inherit',
+                    fontWeight: 600,
+                    color: C.text,
+                    outline: 'none',
+                  }}
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  style={{
+                    position: 'absolute',
+                    right: 12,
+                    top: '50%',
+                    transform: 'translateY(-50%)',
+                    background: 'none',
+                    border: 'none',
+                    cursor: 'pointer',
+                    color: C.muted,
+                    display: 'flex',
+                    padding: 0,
+                  }}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+              
+                {fieldErrors.password && (
                 <p style={{ margin: '6px 0 0', fontSize: 12, color: '#C97B63', fontWeight: 600 }}>
                   {fieldErrors.password}
                 </p>
