@@ -101,6 +101,7 @@ export function SubmissionSuccess() {
             Check Application Status
           </Button>
           <Button 
+            onClick={() => (window.location.href = '/doctor-login')}
             className="h-12 px-8 text-base font-medium text-white rounded-lg shadow-md hover:opacity-90 transition-opacity"
             style={{ backgroundColor: '#6FB3B5' }}
           >
