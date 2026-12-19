@@ -128,15 +128,15 @@ export function SuccessMessage() {
             </ul>
           </div>
 
-          <button
-            onClick={() => window.location.reload()}
+           <button
+            onClick={() => (window.location.href = '/pharmacy-login')}
             className="mt-8 px-8 py-3 rounded-lg transition-all duration-200"
             style={{
               backgroundColor: '#6FB3B5',
               color: '#FFFFFF',
             }}
           >
-            Submit Another Registration
+            Back to Login
           </button>
         </div>
       </div>
