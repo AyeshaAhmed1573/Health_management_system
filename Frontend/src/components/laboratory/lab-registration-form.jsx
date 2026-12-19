@@ -476,7 +476,7 @@ export function LabRegistrationForm() {
 
           <Button
 
-            onClick={() => window.location.reload()}
+            onClick={() => (window.location.href = "/lab-login")}
 
             className="bg-[#6FB3B5] hover:bg-[#5FA2A4] text-white px-8"
 
@@ -526,6 +526,13 @@ export function LabRegistrationForm() {
 
             Register your diagnostic laboratory to provide medical testing services
 
+          </p>
+
+                    <p className="text-sm text-[#7A8A92] mt-3">
+            Already have an account?{" "}
+            <a href="/lab-login" className="text-[#6FB3B5] font-semibold hover:underline">
+              Sign in →
+            </a>
           </p>
 
         </div>
@@ -906,7 +913,7 @@ export function LabRegistrationForm() {
 
                       className="border-[#DCE8EE]"
 
-                      placeholder="+1 234 567 8900"
+                      placeholder="02134940737"
 
                     />
 
@@ -942,7 +949,7 @@ export function LabRegistrationForm() {
 
                       className="border-[#DCE8EE]"
 
-                      placeholder="+1 234 567 8900"
+                      placeholder="02134940737"
 
                     />
 
@@ -1102,7 +1109,7 @@ export function LabRegistrationForm() {
 
                     className="border-[#DCE8EE]"
 
-                    placeholder="+1 234 567 8900"
+                    placeholder="0300xxxxxxx"
 
                   />
 
