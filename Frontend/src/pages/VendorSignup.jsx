@@ -440,6 +440,14 @@ export default function VendorSignup() {
               {loading ? 'Registering...' : 'Register Vendor'}
             </Button>
           </form>
+
+          <p className="text-sm text-center mt-4" style={{ color: '#7A8A92' }}>
+            Already have an account?{' '}
+            <a href="/vendor-login" style={{ color: '#6FB3B5', fontWeight: 600, textDecoration: 'none' }}>
+              Sign in →
+            </a>
+          </p>
+
         </CardContent>
       </Card>
     </div>
