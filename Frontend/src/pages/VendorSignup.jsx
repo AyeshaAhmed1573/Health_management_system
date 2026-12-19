@@ -133,6 +133,8 @@ export default function VendorSignup() {
       const loginResult = await marketplaceVendorLogin(ownerData.email, ownerData.password);
       if (loginResult.success) {
         setLocation('/vendor/dashboard');
+      } else {
+        setLocation('/vendor-login');
       }
     } catch (error) {
       toast({
