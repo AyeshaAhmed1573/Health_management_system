@@ -447,6 +447,13 @@ export function PharmacyRegistrationForm() {
 
           <p style={{ color: '#7A8A92' }}>Pharmacy Registration</p>
 
+                    <p className="text-sm mt-3" style={{ color: '#7A8A92' }}>
+            Already have an account?{' '}
+            <a href="/pharmacy-login" style={{ color: '#6FB3B5', fontWeight: 600, textDecoration: 'none' }}>
+              Sign in →
+            </a>
+          </p>
+
         </div>
 
 
