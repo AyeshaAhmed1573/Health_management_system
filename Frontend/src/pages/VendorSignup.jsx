@@ -379,7 +379,7 @@ export default function VendorSignup() {
                 id="serviceArea"
                 value={vendorData.serviceArea}
                 onChange={(e) => setVendorData({ ...vendorData, serviceArea: e.target.value })}
-                placeholder="e.g., Manhattan, Brooklyn, Queens"
+                placeholder="e.g., Gulshan, Clifton, Saddar"
               />
             </div>
 
@@ -404,7 +404,7 @@ export default function VendorSignup() {
                       id="deliveryAreas"
                       value={vendorData.deliveryAreas}
                       onChange={(e) => setVendorData({ ...vendorData, deliveryAreas: e.target.value })}
-                      placeholder="e.g., Manhattan, Brooklyn"
+                      placeholder="e.g., Gulshan, Clifton"
                     />
                   </div>
                 )}
@@ -426,7 +426,7 @@ export default function VendorSignup() {
                 </div>
                 {vendorData.homeCollectionAvailable && (
                   <div className="space-y-2">
-                    <Label htmlFor="homeCollectionFee">Home Collection Fee ($)</Label>
+                    <Label htmlFor="homeCollectionFee">Home Collection Fee (PKR)</Label>
                     <Input
                       id="homeCollectionFee"
                       type="number"
