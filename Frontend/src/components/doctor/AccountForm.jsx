@@ -3,6 +3,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Lock, ChevronLeft, CheckCircle, Info, AlertCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export function AccountForm({
   formData,
@@ -14,6 +15,29 @@ export function AccountForm({
 }) {
 
   const passwordError = formData.password ? validatePassword(formData.password) : '';
+
+    const { toast } = useToast();
+
+  const handleSubmitClick = () => {
+    const message = !formData.password
+      ? 'Please enter a password.'
+      : passwordError
+      ? passwordError
+      : formData.password !== formData.confirmPassword
+      ? 'Passwords do not match.'
+      : '';
+
+    if (message) {
+      toast({
+        title: 'Please check your password',
+        description: message,
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    onSubmit();
+  };
 
   return (
     <div className="space-y-6">
@@ -131,15 +155,9 @@ export function AccountForm({
           <ChevronLeft className="w-4 h-4 mr-2" />
           Previous
         </Button>
-        <Button
-          onClick={onSubmit}
-           disabled={
-            !formData.password ||
-            !formData.confirmPassword ||
-            formData.password !== formData.confirmPassword ||
-            passwordError !== '' ||
-            loading
-          }
+                <Button
+          onClick={handleSubmitClick}
+          disabled={loading}
           className="text-white px-10 h-12 text-base font-medium rounded-lg shadow-md disabled:opacity-50 disabled:cursor-not-allowed hover:opacity-90 transition-opacity"
           style={{ backgroundColor: '#6FB3B5' }}
         >
