@@ -501,7 +501,7 @@ export default function ProductManagement() {
                     <div className="flex gap-4 mt-2 text-sm">
                       <span className="text-gray-500">Category: {product.category}</span>
                       <span className="text-gray-500">Stock: {product.stock}</span>
-                      <span className="text-gray-500">Price: ${product.price}</span>
+                      <span className="text-gray-500">Price: PKR {product.price}</span>
                       {product.stock <= product.lowStockThreshold && (
                         <span className="text-orange-500 font-semibold">Low Stock!</span>
                       )}

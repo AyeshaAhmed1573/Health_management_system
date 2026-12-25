@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/authContext";
+import { confirmVendorSwitch } from "@/lib/cartGuard";
 import { API_BASE } from "@/lib/session";
 import { X, ShoppingCart, Pill, FlaskConical } from "lucide-react";
 
@@ -13,7 +15,8 @@ import { X, ShoppingCart, Pill, FlaskConical } from "lucide-react";
 export default function CatalogDialog({ kind, providerId, providerName, onClose }) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, token } = useAuth();
+  const queryClient = useQueryClient();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -41,13 +44,15 @@ export default function CatalogDialog({ kind, providerId, providerName, onClose 
       ? { type: "lab_test", vendorId, labTestId: item._id, name: item.name, quantity: 1, unitPrice: item.price, totalPrice: item.price, homeCollection: false }
       : { type: "product", vendorId, productId: item._id, name: item.name, quantity: 1, unitPrice: item.price, totalPrice: item.price, prescriptionRequired: item.requiresPrescription };
     try {
+      if (!(await confirmVendorSwitch(token, vendorId))) return;
       const res = await fetch(`${API_BASE}/marketplace/cart`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
         body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not add to cart");
+      queryClient.invalidateQueries({ queryKey: ["cart"] });
       toast({ title: "Added to cart", description: item.name });
     } catch (e) {
       toast({ title: "Error", description: e.message, variant: "destructive" });

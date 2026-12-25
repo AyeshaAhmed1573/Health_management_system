@@ -79,19 +79,19 @@ export default function MyOrders() {
                         {subOrder.items.map((item) => (
                           <div key={item._id} className="flex justify-between text-sm">
                             <span>{item.name} x {item.quantity}</span>
-                            <span>${item.totalPrice}</span>
+                            <span>PKR {item.totalPrice}</span>
                           </div>
                         ))}
                       </div>
                       <div className="flex justify-between font-semibold pt-2 border-t">
                         <span>Subtotal</span>
-                        <span>${subOrder.totalAmount}</span>
+                        <span>PKR {subOrder.totalAmount}</span>
                       </div>
                     </div>
                   ))}
                   <div className="flex justify-between text-xl font-bold pt-4 border-t">
                     <span>Total</span>
-                    <span>${order.totalAmount}</span>
+                    <span>PKR {order.totalAmount}</span>
                   </div>
                 </div>
               </CardContent>

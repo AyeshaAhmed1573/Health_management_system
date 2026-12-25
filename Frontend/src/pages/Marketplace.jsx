@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/authContext';
 import { useLocation } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
+import { confirmVendorSwitch } from '@/lib/cartGuard';
 import {
   Search, Bell, ShoppingCart, User, Heart, Tag, Star,
   Clock, Truck, ShieldCheck, Percent, ChevronRight,
@@ -21,19 +22,39 @@ const CATEGORIES = [
   { id: 'lab-tests', name: 'Lab Tests', icon: Beaker, color: '#06B6D4' },
 ];
 
-const DEALS = [
-  { id: 1, name: 'Save extra on every order', discount: '15% OFF', image: '🛒' },
-  { id: 2, name: 'Free delivery on orders above $50', discount: 'FREE DELIVERY', image: '🚚' },
-];
-
 export default function Marketplace() {
   const { token, user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState('grid');
   const [selectedProduct, setSelectedProduct] = useState(null);
+
+  const { data: cartData } = useQuery({
+    queryKey: ['cart'],
+    queryFn: async () => {
+      if (!token) return null;
+      const response = await fetch('http://localhost:3000/api/marketplace/cart', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch cart');
+      return response.json();
+    },
+    enabled: !!token,
+  });
+  const cartCount = (cartData?.data?.items || []).reduce((sum, i) => sum + (i.quantity || 1), 0);
+
+  const { data: vendorsData } = useQuery({
+    queryKey: ['marketplace-vendors'],
+    queryFn: async () => {
+      const response = await fetch('http://localhost:3000/api/vendors/public/search?limit=50');
+      if (!response.ok) throw new Error('Failed to fetch shops');
+      return response.json();
+    },
+  });
+  const shops = vendorsData?.data?.vendors || [];
 
   const { data: productsData, isLoading: productsLoading } = useQuery({
     queryKey: ['marketplace-products', activeCategory, searchQuery],
@@ -72,6 +93,8 @@ export default function Marketplace() {
     }
 
     try {
+      const vendorKey = item.vendorId?._id || item.vendorId;
+      if (!(await confirmVendorSwitch(token, vendorKey))) return;
       const response = await fetch('http://localhost:3000/api/marketplace/cart', {
         method: 'POST',
         headers: {
@@ -88,6 +111,7 @@ export default function Marketplace() {
         title: 'Added to Cart',
         description: 'Item has been added to your cart',
       });
+      queryClient.invalidateQueries({ queryKey: ['cart'] });
     } catch (error) {
       toast({
         title: 'Error',
@@ -108,6 +132,17 @@ export default function Marketplace() {
            item.genericName?.toLowerCase().includes(query) ||
            item.description?.toLowerCase().includes(query);
   });
+
+  // Group items by their shop so products stay under their own lab/pharmacy
+  const vendorGroups = Object.values(
+    filteredItems.reduce((acc, item) => {
+      const v = item.vendorId && typeof item.vendorId === 'object' ? item.vendorId : null;
+      const key = String(v?._id || item.vendorId || 'unknown');
+      if (!acc[key]) acc[key] = { key, vendor: v, items: [] };
+      acc[key].items.push(item);
+      return acc;
+    }, {})
+  );
 
   if (selectedProduct) {
     return <ProductDetail product={selectedProduct} onBack={() => setSelectedProduct(null)} onAddToCart={addToCart} />;
@@ -139,9 +174,11 @@ export default function Marketplace() {
                 className="p-2 hover:bg-gray-100 rounded-full relative"
               >
                 <ShoppingCart className="w-5 h-5 text-gray-600" />
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {token ? '3' : '0'}
-                </span>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
               </button>
               <button className="p-2 hover:bg-gray-100 rounded-full">
                 <Bell className="w-5 h-5 text-gray-600" />
@@ -218,98 +255,112 @@ export default function Marketplace() {
           </div>
         </section>
 
-        {/* Deals of the Day */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-800">Deals of the Day</h2>
-            <div className="flex items-center space-x-1 text-blue-600 text-sm">
-              <Clock className="w-4 h-4" />
-              <span>Ends in 12:45:30</span>
+        {/* Shops */}
+        {shops.length > 0 && (
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-gray-800">Shops</h2>
             </div>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            {DEALS.map((deal) => (
-              <div
-                key={deal.id}
-                className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer"
-              >
-                <div className="text-4xl mb-2">{deal.image}</div>
-                <h3 className="text-sm font-medium text-gray-800 mb-1">{deal.name}</h3>
-                <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full font-semibold">
-                  {deal.discount}
-                </span>
-              </div>
-            ))}
-          </div>
-        </section>
+            <div className="flex space-x-3 overflow-x-auto pb-2 scrollbar-hide">
+              {shops.map((shop) => (
+                <button
+                  key={shop._id}
+                  onClick={() => setLocation(`/vendor-marketplace/${shop._id}/${shop.type}`)}
+                  className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition text-left min-w-[180px]"
+                >
+                  <div className="flex items-center space-x-2 mb-2">
+                    <div className="w-9 h-9 rounded-full bg-blue-50 flex items-center justify-center">
+                      <Store className="w-5 h-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-gray-800 truncate max-w-[120px]">{shop.businessName}</p>
+                      <p className="text-xs text-gray-400 capitalize">{shop.type}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-gray-500">
+                    <span className="flex items-center space-x-1">
+                      <Star className="w-3 h-3 text-yellow-400 fill-yellow-400" />
+                      <span>{shop.rating?.toFixed?.(1) || 'New'}</span>
+                    </span>
+                    {shop.city && <span className="truncate">{shop.city}</span>}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Featured Pharmacies */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-800">Featured Pharmacies</h2>
-            <button
-              onClick={() => setLocation('/pharmacy')}
-              className="text-blue-600 text-sm font-medium hover:underline"
-            >
-              View All
-            </button>
-          </div>
-          <div className="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
-            {[1, 2, 3].map((i) => (
+        {shops.filter((s) => s.type === 'pharmacy').length > 0 && (
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-gray-800">Featured Pharmacies</h2>
               <button
-                key={i}
                 onClick={() => setLocation('/pharmacy')}
-                className="flex-shrink-0 w-48 bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition text-left"
+                className="text-blue-600 text-sm font-medium hover:underline"
               >
-                <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
-                  <Pill className="w-6 h-6 text-blue-600" />
-                </div>
-                <h3 className="font-medium text-gray-800 mb-1">HealthCare Pharmacy</h3>
-                <div className="flex items-center space-x-1 text-sm text-yellow-500 mb-2">
-                  <Star className="w-4 h-4 fill-current" />
-                  <span>4.8</span>
-                </div>
-                <span className="text-xs text-green-600 bg-green-50 px-2 py-1 rounded-full">
-                  Delivery Available
-                </span>
+                View All
               </button>
-            ))}
-          </div>
-        </section>
+            </div>
+            <div className="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
+              {shops.filter((s) => s.type === 'pharmacy').slice(0, 6).map((shop) => (
+                <button
+                  key={shop._id}
+                  onClick={() => setLocation(`/vendor-marketplace/${shop._id}/pharmacy`)}
+                  className="flex-shrink-0 w-48 bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition text-left"
+                >
+                  <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mb-3">
+                    <Pill className="w-6 h-6 text-blue-600" />
+                  </div>
+                  <h3 className="font-medium text-gray-800 mb-1 truncate">{shop.businessName}</h3>
+                  <div className="flex items-center space-x-1 text-sm text-yellow-500 mb-2">
+                    <Star className="w-4 h-4 fill-current" />
+                    <span>{shop.rating?.toFixed?.(1) || 'New'}</span>
+                  </div>
+                  {shop.city && (
+                    <span className="text-xs text-gray-500">{shop.city}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Featured Laboratories */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-semibold text-gray-800">Featured Laboratories</h2>
-            <button
-              onClick={() => setLocation('/lab')}
-              className="text-blue-600 text-sm font-medium hover:underline"
-            >
-              View All
-            </button>
-          </div>
-          <div className="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
-            {[1, 2, 3].map((i) => (
+        {shops.filter((s) => s.type === 'laboratory').length > 0 && (
+          <section>
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-lg font-semibold text-gray-800">Featured Laboratories</h2>
               <button
-                key={i}
                 onClick={() => setLocation('/lab')}
-                className="flex-shrink-0 w-48 bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition text-left"
+                className="text-blue-600 text-sm font-medium hover:underline"
               >
-                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-3">
-                  <Beaker className="w-6 h-6 text-purple-600" />
-                </div>
-                <h3 className="font-medium text-gray-800 mb-1">MediTest Labs</h3>
-                <div className="flex items-center space-x-1 text-sm text-yellow-500 mb-2">
-                  <Star className="w-4 h-4 fill-current" />
-                  <span>4.9</span>
-                </div>
-                <span className="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded-full">
-                  Home Collection
-                </span>
+                View All
               </button>
-            ))}
-          </div>
-        </section>
+            </div>
+            <div className="flex space-x-4 overflow-x-auto pb-2 scrollbar-hide">
+              {shops.filter((s) => s.type === 'laboratory').slice(0, 6).map((shop) => (
+                <button
+                  key={shop._id}
+                  onClick={() => setLocation(`/vendor-marketplace/${shop._id}/laboratory`)}
+                  className="flex-shrink-0 w-48 bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition text-left"
+                >
+                  <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-3">
+                    <Beaker className="w-6 h-6 text-purple-600" />
+                  </div>
+                  <h3 className="font-medium text-gray-800 mb-1 truncate">{shop.businessName}</h3>
+                  <div className="flex items-center space-x-1 text-sm text-yellow-500 mb-2">
+                    <Star className="w-4 h-4 fill-current" />
+                    <span>{shop.rating?.toFixed?.(1) || 'New'}</span>
+                  </div>
+                  {shop.city && (
+                    <span className="text-xs text-gray-500">{shop.city}</span>
+                  )}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* View Toggle */}
         <div className="flex items-center justify-between">
@@ -343,14 +394,37 @@ export default function Marketplace() {
             <p className="text-gray-500">No products found</p>
           </div>
         ) : (
-          <div
-            className={
-              viewMode === 'grid'
-                ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
-                : 'space-y-3'
-            }
-          >
-            {filteredItems.map((item) => {
+          <div className="space-y-6">
+            {vendorGroups.map((group) => (
+              <div key={group.key}>
+                <div className="flex items-center justify-between mb-3">
+                  <div>
+                    <h3 className="text-base font-semibold text-gray-800">
+                      {group.vendor?.businessName || 'Shop'}
+                    </h3>
+                    <p className="text-xs text-gray-500 capitalize">
+                      {group.vendor?.type || 'store'}
+                      {group.vendor?.city ? ` · ${group.vendor.city}` : ''}
+                      {group.vendor?.rating ? ` · ★ ${Number(group.vendor.rating).toFixed(1)}` : ''}
+                    </p>
+                  </div>
+                  {group.vendor?._id && (
+                    <button
+                      onClick={() => setLocation(`/vendor-marketplace/${group.vendor._id}/${group.vendor.type || 'pharmacy'}`)}
+                      className="text-blue-600 text-sm font-medium hover:underline"
+                    >
+                      Visit shop
+                    </button>
+                  )}
+                </div>
+                <div
+                  className={
+                    viewMode === 'grid'
+                      ? 'grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4'
+                      : 'space-y-3'
+                  }
+                >
+            {group.items.map((item) => {
               const discount = item.mrp && item.price
                 ? Math.round(((item.mrp - item.price) / item.mrp) * 100)
                 : 0;
@@ -391,14 +465,25 @@ export default function Marketplace() {
                         <h3 className="text-sm font-medium text-gray-800 line-clamp-2 mb-1">
                           {item.name}
                         </h3>
-                        <p className="text-xs text-gray-500 mb-2 line-clamp-1">
+                        <p className="text-xs text-gray-500 mb-1 line-clamp-1">
                           {item.genericName || item.category}
                         </p>
+                        {item.vendorId?.businessName && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLocation(`/vendor-marketplace/${item.vendorId._id}/${item.vendorId.type || 'pharmacy'}`);
+                            }}
+                            className="text-[11px] text-blue-500 font-medium truncate block mb-1 hover:underline"
+                          >
+                            {item.vendorId.businessName}
+                          </button>
+                        )}
                         <div className="flex items-center justify-between">
                           <div>
-                            <span className="text-lg font-bold text-gray-800">${item.price}</span>
+                            <span className="text-lg font-bold text-gray-800">PKR {item.price}</span>
                             {hasDiscount && (
-                              <span className="text-xs text-gray-400 line-through ml-1">${item.mrp}</span>
+                              <span className="text-xs text-gray-400 line-through ml-1">PKR {item.mrp}</span>
                             )}
                           </div>
                           <button
@@ -438,12 +523,23 @@ export default function Marketplace() {
                       </div>
                       <div className="flex-1 ml-4">
                         <h3 className="text-sm font-medium text-gray-800">{item.name}</h3>
-                        <p className="text-xs text-gray-500 mb-2">{item.genericName || item.category}</p>
+                        <p className="text-xs text-gray-500">{item.genericName || item.category}</p>
+                        {item.vendorId?.businessName && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setLocation(`/vendor-marketplace/${item.vendorId._id}/${item.vendorId.type || 'pharmacy'}`);
+                            }}
+                            className="text-[11px] text-blue-500 font-medium hover:underline"
+                          >
+                            {item.vendorId.businessName}
+                          </button>
+                        )}
                         <div className="flex items-center space-x-2">
-                          <span className="text-lg font-bold text-gray-800">${item.price}</span>
+                          <span className="text-lg font-bold text-gray-800">PKR {item.price}</span>
                           {hasDiscount && (
                             <>
-                              <span className="text-sm text-gray-400 line-through">${item.mrp}</span>
+                              <span className="text-sm text-gray-400 line-through">PKR {item.mrp}</span>
                               <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
                                 {discount}% OFF
                               </span>
@@ -475,6 +571,9 @@ export default function Marketplace() {
                 </div>
               );
             })}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </main>
@@ -500,9 +599,9 @@ export default function Marketplace() {
             >
               <ShoppingCart className="w-5 h-5" />
               <span className="text-xs">Cart</span>
-              {token && (
+              {cartCount > 0 && (
                 <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                  3
+                  {cartCount}
                 </span>
               )}
             </button>
@@ -524,14 +623,7 @@ export default function Marketplace() {
 function ProductDetail({ product, onBack, onAddToCart }) {
   const { token } = useAuth();
   const [, setLocation] = useLocation();
-  const [selectedPackage, setSelectedPackage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-
-  const packageOptions = [
-    { quantity: 100, price: product.price },
-    { quantity: 150, price: Math.round(product.price * 1.5) },
-    { quantity: 300, price: Math.round(product.price * 2.5) },
-  ];
 
   const discount = product.mrp && product.price
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
@@ -544,8 +636,8 @@ function ProductDetail({ product, onBack, onAddToCart }) {
       productId: product._id,
       name: product.name,
       quantity,
-      unitPrice: packageOptions[selectedPackage].price,
-      totalPrice: packageOptions[selectedPackage].price * quantity,
+      unitPrice: product.price,
+      totalPrice: product.price * quantity,
       prescriptionRequired: product.requiresPrescription || false,
     });
   };
@@ -607,33 +699,10 @@ function ProductDetail({ product, onBack, onAddToCart }) {
           </div>
 
           <div className="flex items-center space-x-3">
-            <span className="text-3xl font-bold text-gray-800">${packageOptions[selectedPackage].price}</span>
+            <span className="text-3xl font-bold text-gray-800">PKR {product.price}</span>
             {product.mrp && (
-              <span className="text-lg text-gray-400 line-through">${product.mrp}</span>
+              <span className="text-lg text-gray-400 line-through">PKR {product.mrp}</span>
             )}
-          </div>
-
-          {/* Package Size Options */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">Package size</h3>
-            <div className="space-y-2">
-              {packageOptions.map((option, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedPackage(index)}
-                  className={`w-full p-4 rounded-xl border-2 transition ${
-                    selectedPackage === index
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-gray-800">{option.quantity} pellets</span>
-                    <span className="font-bold text-gray-800">${option.price}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Quantity Selector */}
@@ -685,8 +754,16 @@ function ProductDetail({ product, onBack, onAddToCart }) {
             </div>
             <div className="flex items-center space-x-1 text-yellow-500">
               <Star className="w-4 h-4 fill-current" />
-              <span className="text-sm font-medium">{product.vendorId?.rating || 4.5}</span>
+              <span className="text-sm font-medium">{product.vendorId?.rating || 'New'}</span>
             </div>
+            {product.vendorId?._id && (
+              <button
+                onClick={() => setLocation(`/vendor-marketplace/${product.vendorId._id}/${product.vendorId.type || 'pharmacy'}`)}
+                className="text-xs font-semibold text-blue-600 hover:underline whitespace-nowrap"
+              >
+                Visit shop
+              </button>
+            )}
           </div>
 
           {/* Features */}

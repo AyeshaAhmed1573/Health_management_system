@@ -29,6 +29,7 @@
     "multer": "^2.2.0",
     "nodemailer": "^9.0.4",
     "nodemon": "^3.1.14",
-    "socket.io": "^4.8.4"
+    "socket.io": "^4.8.4",
+    "stripe": "^23.4.0"
   }
 }

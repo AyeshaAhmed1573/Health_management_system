@@ -1954,7 +1954,7 @@ function AdminDashboard() {
                     )}
                     {selectedEntity.hospital.consultationFee && (
                       <p style={{ margin: 0, color: C.text, fontWeight: 600 }}>
-                        Consultation Fee: ${selectedEntity.hospital.consultationFee}
+                        Consultation Fee: PKR {selectedEntity.hospital.consultationFee}
                       </p>
                     )}
                   </div>
@@ -1994,7 +1994,7 @@ function AdminDashboard() {
                     )}
                     {selectedEntity.clinic.consultationFee && (
                       <p style={{ margin: 0, color: C.text, fontWeight: 600 }}>
-                        Consultation Fee: ${selectedEntity.clinic.consultationFee}
+                        Consultation Fee: PKR {selectedEntity.clinic.consultationFee}
                       </p>
                     )}
                   </div>

@@ -63,8 +63,7 @@ const cartItemSchema = new mongoose.Schema(
     scheduledTime: {
       type: String,
     },
-  },
-  { _id: false }
+  }
 );
 
 const cartSchema = new mongoose.Schema(

@@ -186,8 +186,8 @@ export default function Cart() {
                     </button>
                   </div>
                   <div className="text-right">
-                    <div className="font-bold text-gray-800">${item.totalPrice.toFixed(2)}</div>
-                    <div className="text-sm text-gray-500">${item.unitPrice.toFixed(2)} each</div>
+                    <div className="font-bold text-gray-800">PKR {item.totalPrice.toFixed(2)}</div>
+                    <div className="text-sm text-gray-500">PKR {item.unitPrice.toFixed(2)} each</div>
                   </div>
                   <button
                     onClick={() => removeItemMutation.mutate(item._id)}
@@ -205,19 +205,19 @@ export default function Cart() {
               <div className="space-y-2">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span>
-                  <span>${(cart?.subtotal || 0).toFixed(2)}</span>
+                  <span>PKR {(cart?.subtotal || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Delivery Fee</span>
-                  <span>${(cart?.deliveryFee || 0).toFixed(2)}</span>
+                  <span>PKR {(cart?.deliveryFee || 0).toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Home Collection Fee</span>
-                  <span>${(cart?.homeCollectionFee || 0).toFixed(2)}</span>
+                  <span>PKR {(cart?.homeCollectionFee || 0).toFixed(2)}</span>
                 </div>
                 <div className="border-t pt-2 flex justify-between text-lg font-bold text-gray-800">
                   <span>Total</span>
-                  <span>${(cart?.totalAmount || 0).toFixed(2)}</span>
+                  <span>PKR {(cart?.totalAmount || 0).toFixed(2)}</span>
                 </div>
               </div>
             </div>
@@ -230,7 +230,7 @@ export default function Cart() {
                   <Truck className="w-5 h-5 text-blue-600" />
                   <div>
                     <p className="text-sm font-medium text-gray-800">Free Delivery</p>
-                    <p className="text-xs text-gray-500">On orders above $50</p>
+                    <p className="text-xs text-gray-500">On orders above PKR 50</p>
                   </div>
                 </div>
                 <div className="flex items-center space-x-3 p-3 bg-green-50 rounded-xl">
@@ -290,7 +290,7 @@ export default function Cart() {
               className="flex-1 py-3 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition flex items-center justify-center space-x-2"
             >
               <span>Proceed to Checkout</span>
-              <span className="bg-white/20 px-2 py-0.5 rounded-full text-sm">${(cart?.totalAmount || 0).toFixed(2)}</span>
+              <span className="bg-white/20 px-2 py-0.5 rounded-full text-sm">PKR {(cart?.totalAmount || 0).toFixed(2)}</span>
             </button>
           </div>
         </div>

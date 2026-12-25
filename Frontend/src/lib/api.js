@@ -427,6 +427,7 @@ export const prescriptionsApi = {
 // Payments
 export const paymentsApi = {
   createIntent: (kind, refId, method) => request('POST', '/payments/intent', { kind, refId, method }),
+  verifySession: (sessionId) => request('POST', '/payments/verify-session', { sessionId }),
   confirmSandbox: (id) => request('POST', `/payments/${id}/confirm`),
   history: (params = {}) => request('GET', `/payments/history?${new URLSearchParams(params)}`),
   get: (id) => request('GET', `/payments/${id}`),

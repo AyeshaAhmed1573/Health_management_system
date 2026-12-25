@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/lib/authContext';
 import { useLocation, useParams } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
+import { confirmVendorSwitch } from '@/lib/cartGuard';
 import {
   Search, Bell, ShoppingCart, User, Heart, Tag, Star,
   Clock, Truck, ShieldCheck, Percent, ChevronRight,
@@ -36,6 +37,7 @@ export default function VendorMarketplace() {
   const [, setLocation] = useLocation();
   const { vendorId, vendorType } = useParams();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [activeCategory, setActiveCategory] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState('grid');
@@ -43,6 +45,20 @@ export default function VendorMarketplace() {
 
   const isPharmacy = vendorType === 'pharmacy';
   const categories = CATEGORIES[vendorType] || CATEGORIES.pharmacy;
+
+  const { data: cartData } = useQuery({
+    queryKey: ['cart'],
+    queryFn: async () => {
+      if (!token) return null;
+      const response = await fetch('http://localhost:3000/api/marketplace/cart', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch cart');
+      return response.json();
+    },
+    enabled: !!token,
+  });
+  const cartCount = (cartData?.data?.items || []).reduce((sum, i) => sum + (i.quantity || 1), 0);
 
   // Fetch vendor info
   const { data: vendorData, isLoading: vendorLoading } = useQuery({
@@ -94,6 +110,7 @@ export default function VendorMarketplace() {
       // Callers pass a ready-made cart payload; just normalize vendorId (it may
       // arrive as a populated object or a plain id) and post it as-is.
       const payload = { ...item, vendorId: item.vendorId?._id || item.vendorId };
+      if (!(await confirmVendorSwitch(token, payload.vendorId))) return;
       const response = await fetch('http://localhost:3000/api/marketplace/cart', {
         method: 'POST',
         headers: {
@@ -110,6 +127,7 @@ export default function VendorMarketplace() {
         title: 'Added to Cart',
         description: 'Item has been added to your cart',
       });
+      queryClient.invalidateQueries({ queryKey: ['cart'] });
     } catch (error) {
       toast({
         title: 'Error',
@@ -161,9 +179,11 @@ export default function VendorMarketplace() {
                 className="p-2 hover:bg-gray-100 rounded-full relative"
               >
                 <ShoppingCart className="w-5 h-5 text-gray-600" />
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                  {token ? '3' : '0'}
-                </span>
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">
+                    {cartCount}
+                  </span>
+                )}
               </button>
               <button className="p-2 hover:bg-gray-100 rounded-full">
                 <Bell className="w-5 h-5 text-gray-600" />
@@ -305,7 +325,7 @@ export default function VendorMarketplace() {
             </div>
             <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-2xl p-6 text-white relative overflow-hidden">
               <div className="relative z-10">
-                <h3 className="text-xl font-bold mb-2">Free Delivery on Orders Above $50</h3>
+                <h3 className="text-xl font-bold mb-2">Free Delivery on Orders Above PKR 50</h3>
                 <p className="text-sm opacity-90 mb-3">Get your medicines delivered to your doorstep</p>
                 <button className="bg-white text-green-600 px-4 py-2 rounded-full text-sm font-semibold hover:bg-green-50 transition">
                   Shop Now
@@ -414,9 +434,9 @@ export default function VendorMarketplace() {
                         )}
                         <div className="flex items-center justify-between">
                           <div>
-                            <span className="text-lg font-bold text-gray-800">${item.price}</span>
+                            <span className="text-lg font-bold text-gray-800">PKR {item.price}</span>
                             {hasDiscount && (
-                              <span className="text-xs text-gray-400 line-through ml-1">${item.mrp}</span>
+                              <span className="text-xs text-gray-400 line-through ml-1">PKR {item.mrp}</span>
                             )}
                           </div>
                           <button
@@ -470,10 +490,10 @@ export default function VendorMarketplace() {
                           </p>
                         )}
                         <div className="flex items-center space-x-2">
-                          <span className="text-lg font-bold text-gray-800">${item.price}</span>
+                          <span className="text-lg font-bold text-gray-800">PKR {item.price}</span>
                           {hasDiscount && (
                             <>
-                              <span className="text-sm text-gray-400 line-through">${item.mrp}</span>
+                              <span className="text-sm text-gray-400 line-through">PKR {item.mrp}</span>
                               <span className="text-xs bg-red-100 text-red-600 px-2 py-0.5 rounded-full">
                                 {discount}% OFF
                               </span>
@@ -537,9 +557,9 @@ export default function VendorMarketplace() {
             >
               <ShoppingCart className="w-5 h-5" />
               <span className="text-xs">Cart</span>
-              {token && (
+              {cartCount > 0 && (
                 <span className="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">
-                  3
+                  {cartCount}
                 </span>
               )}
             </button>
@@ -561,14 +581,7 @@ export default function VendorMarketplace() {
 function ProductDetail({ product, vendor, onBack, onAddToCart }) {
   const { token } = useAuth();
   const [, setLocation] = useLocation();
-  const [selectedPackage, setSelectedPackage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-
-  const packageOptions = [
-    { quantity: 100, price: product.price },
-    { quantity: 150, price: Math.round(product.price * 1.5) },
-    { quantity: 300, price: Math.round(product.price * 2.5) },
-  ];
 
   const discount = product.mrp && product.price
     ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
@@ -581,8 +594,8 @@ function ProductDetail({ product, vendor, onBack, onAddToCart }) {
       productId: product._id,
       name: product.name,
       quantity,
-      unitPrice: packageOptions[selectedPackage].price,
-      totalPrice: packageOptions[selectedPackage].price * quantity,
+      unitPrice: product.price,
+      totalPrice: product.price * quantity,
       prescriptionRequired: product.requiresPrescription || false,
     });
   };
@@ -644,33 +657,10 @@ function ProductDetail({ product, vendor, onBack, onAddToCart }) {
           </div>
 
           <div className="flex items-center space-x-3">
-            <span className="text-3xl font-bold text-gray-800">${packageOptions[selectedPackage].price}</span>
+            <span className="text-3xl font-bold text-gray-800">PKR {product.price}</span>
             {product.mrp && (
-              <span className="text-lg text-gray-400 line-through">${product.mrp}</span>
+              <span className="text-lg text-gray-400 line-through">PKR {product.mrp}</span>
             )}
-          </div>
-
-          {/* Package Size Options */}
-          <div>
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">Package size</h3>
-            <div className="space-y-2">
-              {packageOptions.map((option, index) => (
-                <button
-                  key={index}
-                  onClick={() => setSelectedPackage(index)}
-                  className={`w-full p-4 rounded-xl border-2 transition ${
-                    selectedPackage === index
-                      ? 'border-blue-500 bg-blue-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                  }`}
-                >
-                  <div className="flex justify-between items-center">
-                    <span className="font-medium text-gray-800">{option.quantity} pellets</span>
-                    <span className="font-bold text-gray-800">${option.price}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
           </div>
 
           {/* Quantity Selector */}

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Product from '../Models/Product.model.js';
 import LabTest from '../Models/LabTest.model.js';
 import LabPackage from '../Models/LabPackage.model.js';
@@ -33,7 +34,7 @@ export async function browseProducts(filters = {}, page = 1, limit = 20) {
 
   const [products, total] = await Promise.all([
     Product.find(query)
-      .populate('vendorId', 'businessName city rating')
+      .populate('vendorId', 'businessName city rating type')
       .sort({ rating: -1, price: 1 })
       .skip(skip)
       .limit(limit),
@@ -54,7 +55,7 @@ export async function browseProducts(filters = {}, page = 1, limit = 20) {
 // Get product details with vendor info
 export async function getProductDetails(productId) {
   const product = await Product.findOne({ _id: productId, isActive: true })
-    .populate('vendorId', 'businessName city rating address contactInfo operatingHours');
+    .populate('vendorId', 'businessName city rating type address contactInfo operatingHours');
 
   if (!product) {
     throw new Error('Product not found');
@@ -87,7 +88,7 @@ export async function browseLabTests(filters = {}, page = 1, limit = 20) {
 
   const [tests, total] = await Promise.all([
     LabTest.find(query)
-      .populate('vendorId', 'businessName city rating address contactInfo operatingHours')
+      .populate('vendorId', 'businessName city rating type address contactInfo operatingHours')
       .sort({ rating: -1, price: 1 })
       .skip(skip)
       .limit(limit),
@@ -125,7 +126,7 @@ export async function browseLabPackages(filters = {}, page = 1, limit = 20) {
 
   const [packages, total] = await Promise.all([
     LabPackage.find(query)
-      .populate('vendorId', 'businessName city rating address contactInfo operatingHours')
+      .populate('vendorId', 'businessName city rating type address contactInfo operatingHours')
       .populate('tests.testId')
       .sort({ rating: -1, price: 1 })
       .skip(skip)
@@ -147,7 +148,18 @@ export async function browseLabPackages(filters = {}, page = 1, limit = 20) {
 // Get cart for user
 export async function getCart(userId) {
   const cart = await Cart.findOne({ userId }).populate('items.productId items.labTestId items.labPackageId items.prescriptionId');
-  if (cart) return cart;
+  if (cart) {
+    // Carts created before items had _id need them back so update/remove by id works
+    let healed = false;
+    cart.items.forEach((item) => {
+      if (!item._id) {
+        item._id = new mongoose.Types.ObjectId();
+        healed = true;
+      }
+    });
+    if (healed) await cart.save();
+    return cart;
+  }
   try {
     return await Cart.create({ userId, items: [], subtotal: 0, deliveryFee: 0, totalAmount: 0 });
   } catch (err) {

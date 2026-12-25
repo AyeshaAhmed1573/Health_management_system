@@ -4,7 +4,7 @@ import LabBooking from '../Models/LabBooking.model.js';
 import MedicineOrder from '../Models/MedicineOrder.model.js';
 import Order from '../Models/Order.model.js';
 import { getUserId, isAdmin } from '../utils/access.js';
-import { createCharge, mockConfirmAllowed, verifyWebhook, refundCharge } from '../Services/paymentService.js';
+import { createCharge, mockConfirmAllowed, verifyWebhook, refundCharge, constructStripeEvent, retrieveCheckoutSession } from '../Services/paymentService.js';
 import { notify } from '../Services/notificationService.js';
 import { createAuditLog } from '../Services/auditLogService.js';
 
@@ -96,9 +96,41 @@ export async function confirmMockPayment(req, res) {
   }
 }
 
+// POST /api/payments/verify-session { sessionId } - Stripe return-URL fallback when no webhook is configured
+export async function verifySessionPayment(req, res) {
+  try {
+    if ((process.env.PAYMENT_PROVIDER || 'mock') !== 'stripe') return fail(res, 400, 'Session verification is only available with the Stripe provider');
+    const { sessionId } = req.body;
+    if (!sessionId) return fail(res, 400, 'sessionId is required');
+    const tx = await Transaction.findOne({ providerRef: sessionId });
+    if (!tx || String(tx.userId) !== getUserId(req)) return fail(res, 404, 'Transaction not found');
+    if (tx.status !== 'pending') return res.json({ success: true, transaction: tx, paid: tx.status === 'succeeded' });
+    const session = await retrieveCheckoutSession(sessionId);
+    if (session.payment_status === 'paid') {
+      await settle(tx, 'succeeded');
+      await audit(req, 'payment_succeeded', tx);
+    }
+    res.json({ success: true, transaction: tx, paid: session.payment_status === 'paid' });
+  } catch (err) {
+    fail(res, 500, err.message);
+  }
+}
+
 // POST /api/payments/webhook - called by the gateway, authenticated by HMAC signature
 export async function paymentWebhook(req, res) {
   try {
+    if ((process.env.PAYMENT_PROVIDER || 'mock') === 'stripe') {
+      const event = constructStripeEvent(req.rawBody, req.get('stripe-signature'));
+      if (event.type === 'checkout.session.completed') {
+        const session = event.data.object;
+        const tx = await Transaction.findOne({ providerRef: session.id });
+        if (tx && tx.status === 'pending') {
+          await settle(tx, 'succeeded');
+          await audit(null, 'payment_succeeded', tx);
+        }
+      }
+      return res.json({ received: true });
+    }
     if (!verifyWebhook(req.rawBody, req.get('x-signature'))) return fail(res, 401, 'Invalid signature');
     const { transactionId, status, providerRef, failureReason } = req.body;
     const tx = await Transaction.findById(transactionId);

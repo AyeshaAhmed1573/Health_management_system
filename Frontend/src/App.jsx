@@ -104,6 +104,7 @@ import Payments from "@/pages/Payments";
 
 import Security from "@/pages/Security";
 import VendorOrders from "@/pages/VendorOrders";
+import PaymentReturn from "@/pages/PaymentReturn";
 
 
 
@@ -177,6 +178,7 @@ function Router() {
         <Route path="/cart" component={Cart} />
         <Route path="/checkout" component={Checkout} />
         <Route path="/my-orders" component={MyOrders} />
+        <Route path="/payment/return" component={PaymentReturn} />
         <Route path="/pharmacy/orders">
           {() => user ? (user.role === 'pharmacy' ? <VendorOrders kind="pharmacy" /> : <NotFound />) : <PharmacyLogin />}
         </Route>

@@ -23,7 +23,12 @@ export default function PayButton({ kind, refId, amount, paid, onPaid, label = "
   const pay = async () => {
     setBusy(true);
     try {
-      const { transaction } = await paymentsApi.createIntent(kind, refId);
+      const { transaction, checkout } = await paymentsApi.createIntent(kind, refId);
+      if (checkout?.url) {
+        // Real gateway (e.g. Stripe): redirect to the hosted checkout page.
+        window.location.href = checkout.url;
+        return;
+      }
       try {
         // Sandbox (mock provider): confirm immediately. With a real gateway the server rejects this
         // call and the customer is sent to the gateway's checkout instead.

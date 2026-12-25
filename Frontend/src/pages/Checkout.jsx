@@ -227,21 +227,21 @@ export default function Checkout() {
                   <div className="font-medium">{item.name}</div>
                   <div className="text-sm text-gray-600">Qty: {item.quantity}</div>
                 </div>
-                <div className="font-bold">${item.totalPrice}</div>
+                <div className="font-bold">PKR {item.totalPrice}</div>
               </div>
             ))}
             <div className="border-t pt-4 space-y-2">
               <div className="flex justify-between">
                 <span>Subtotal</span>
-                <span>${cart.subtotal}</span>
+                <span>PKR {cart.subtotal}</span>
               </div>
               <div className="flex justify-between">
                 <span>Delivery Fee</span>
-                <span>${cart.deliveryFee}</span>
+                <span>PKR {cart.deliveryFee}</span>
               </div>
               <div className="flex justify-between text-xl font-bold">
                 <span>Total</span>
-                <span>${cart.totalAmount}</span>
+                <span>PKR {cart.totalAmount}</span>
               </div>
             </div>
           </CardContent>
