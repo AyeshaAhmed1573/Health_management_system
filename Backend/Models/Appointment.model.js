@@ -40,6 +40,15 @@ const appointmentSchema = new mongoose.Schema(
     reminder24hSent: { type: Boolean, default: false },
     reminder1hSent: { type: Boolean, default: false },
     consultationNotes: { type: String },          // doctor fills after appointment
+    videoCallStatus: {
+      type: String,
+      enum: ['not-started', 'active', 'ended', 'expired'],
+      default: 'not-started',
+    },
+    videoCallRoomId: { type: String },            // unique room ID for WebRTC signaling
+    videoCallStartedAt: { type: Date },
+    videoCallEndedAt: { type: Date },
+    videoCallDuration: { type: Number },          // duration in seconds
     conversationId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'AppointmentConversation',
