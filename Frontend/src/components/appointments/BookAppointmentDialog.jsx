@@ -8,7 +8,11 @@ import { useProfiles } from "@/hooks/use-profiles";
 import { appointmentsApi } from "@/lib/api";
 import { X, Calendar } from "lucide-react";
 
-const todayStr = () => new Date().toISOString().slice(0, 10);
+const todayStr = () => {
+  const parts = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+  const get = (type) => parts.find((part) => part.type === type)?.value;
+  return `${get("year")}-${get("month")}-${get("day")}`;
+};
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 /** Book an appointment for yourself or a dependent. Slots come from the doctor's availability. */
@@ -22,7 +26,7 @@ export default function BookAppointmentDialog({ doctor, onClose }) {
   const [type, setType] = useState("in_person");
   const [date, setDate] = useState(todayStr());
   const [slots, setSlots] = useState([]);
-  const [slot, setSlot] = useState("");
+  const [selectedSlot, setSelectedSlot] = useState(null);
   const [reason, setReason] = useState("");
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [slotError, setSlotError] = useState("");
@@ -34,7 +38,7 @@ export default function BookAppointmentDialog({ doctor, onClose }) {
     if (!date) return;
     let cancelled = false;
     setLoadingSlots(true);
-    setSlot("");
+    setSelectedSlot(null);
     appointmentsApi.availability(doctor._id, date)
       .then((d) => { if (!cancelled) { setSlots(d.slots || []); setSlotError(""); } })
       .catch((e) => { if (!cancelled) { setSlots([]); setSlotError(e.message); } })
@@ -47,7 +51,7 @@ export default function BookAppointmentDialog({ doctor, onClose }) {
   const submit = async () => {
     setBusy(true);
     try {
-      await appointmentsApi.book({ profileId, doctorId: doctor._id, slotTime: slot, type, reason });
+      await appointmentsApi.book({ profileId, doctorId: doctor._id, slotTime: selectedSlot?.slotTime, type, reason });
       toast({ title: "Request sent", description: "The doctor will confirm your appointment shortly." });
       onClose();
       navigate("/appointments");
@@ -99,16 +103,21 @@ export default function BookAppointmentDialog({ doctor, onClose }) {
             </label>
 
             <div>
-              <p className="text-sm font-semibold mb-2">Available times</p>
+              <p className="text-sm font-semibold mb-2">Appointment times</p>
               {loadingSlots ? <p className="text-sm text-muted-foreground">Checking availability…</p>
                 : slotError ? <p className="text-sm text-red-600">{slotError}</p>
-                : slots.length === 0 ? <p className="text-sm text-muted-foreground">No free slots on this day. Try another date.</p>
+                : slots.length === 0 ? <p className="text-sm text-muted-foreground">The doctor is not available on this day. Try another date.</p>
                 : (
                   <div className="flex flex-wrap gap-2">
-                    {slots.map((s) => (
-                      <button key={s} type="button" onClick={() => setSlot(s)}
-                        className={`rounded-lg border px-3 py-1.5 text-sm ${slot === s ? "border-primary bg-primary text-white" : "hover:bg-secondary"}`}>{fmtTime(s)}</button>
-                    ))}
+                    {slots.map((s) => {
+                      const selected = selectedSlot?.slotTime === s.slotTime;
+                      const label = s.available ? "Available" : s.reason === "booked" ? "Already booked" : "Unavailable";
+                      return (
+                        <button key={s.slotTime} type="button" disabled={!s.available} title={label}
+                          onClick={() => setSelectedSlot(s)}
+                          className={`rounded-lg border px-3 py-1.5 text-sm ${selected ? "border-primary bg-primary text-white" : s.available ? "hover:bg-secondary" : "cursor-not-allowed opacity-50"}`}>{fmtTime(s.slotTime)}</button>
+                      );
+                    })}
                   </div>
                 )}
             </div>
@@ -122,7 +131,7 @@ export default function BookAppointmentDialog({ doctor, onClose }) {
               This platform provides appointments with licensed doctors; it does not diagnose or prescribe by itself.
             </p>
 
-            <Button onClick={submit} disabled={!slot || !profileId || busy} className="w-full rounded-xl py-6">
+            <Button onClick={submit} disabled={!selectedSlot?.available || !profileId || busy} className="w-full rounded-xl py-6">
               <Calendar className="w-4 h-4 mr-2" />
               {busy ? "Booking…" : `Request appointment${fee ? ` · PKR ${fee}` : ""}`}
             </Button>
