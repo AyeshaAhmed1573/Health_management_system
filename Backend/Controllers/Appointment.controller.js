@@ -29,6 +29,27 @@ function slotIsOffered(doctor, slotTime) {
   });
 }
 
+function slotDurationFor(doctor, slotTime) {
+  const { day } = localParts(slotTime);
+  return effectiveSlots(doctor).find((s) => s.day === day)?.slotDurationMinutes || 30;
+}
+
+async function hasOverlappingAppointment(doctorId, slotTime, durationMinutes) {
+  const start = new Date(slotTime).getTime();
+  const end = start + durationMinutes * 60 * 1000;
+  return Appointment.exists({
+    doctorId,
+    status: { $in: ['pending', 'confirmed'] },
+    slotTime: { $lt: new Date(end) },
+    $expr: {
+      $gt: [
+        { $add: ['$slotTime', { $multiply: [{ $ifNull: ['$durationMinutes', 30] }, 60000] }] },
+        new Date(start),
+      ],
+    },
+  });
+}
+
 // POST /api/appointments  - book for yourself or a dependent (SRS 4.2 / 4.5)
 export async function bookAppointment(req, res) {
   try {
@@ -46,7 +67,11 @@ export async function bookAppointment(req, res) {
     if (!doctor || doctor.verificationStatus !== 'verified') return fail(res, 404, 'Doctor not available');
     if (!slotIsOffered(doctor, when)) return fail(res, 400, 'This time is outside the doctor\'s available slots');
 
-    const step = effectiveSlots(doctor).find((s) => s.day === localParts(when).day)?.slotDurationMinutes || 30;
+    const step = slotDurationFor(doctor, when);
+    if (await hasOverlappingAppointment(doctorId, when, step)) {
+      return fail(res, 409, 'The doctor is unavailable during that time. Please choose another slot.');
+    }
+
     let appointment;
     try {
       appointment = await Appointment.create({
@@ -90,21 +115,47 @@ export async function getDoctorAvailability(req, res) {
 
     const day = weekdayOf(date);
     const candidates = [];
+    const durations = new Map();
     for (const s of effectiveSlots(doctor).filter((x) => x.day === day)) {
       const step = s.slotDurationMinutes || 30;
       for (let m = toMinutes(s.startTime); m + step <= toMinutes(s.endTime); m += step) {
         const hh = String(Math.floor(m / 60)).padStart(2, '0'), mm = String(m % 60).padStart(2, '0');
-        candidates.push(zonedDateTime(date, `${hh}:${mm}`));
+        const slot = zonedDateTime(date, `${hh}:${mm}`);
+        candidates.push(slot);
+        durations.set(slot.getTime(), step);
       }
     }
-    const taken = new Set(
-      (await Appointment.find({ doctorId: doctor._id, slotTime: { $in: candidates }, status: { $in: ['pending', 'confirmed'] } })
-        .select('slotTime')).map((a) => a.slotTime.getTime())
-    );
+    if (!candidates.length) return res.json({ success: true, date, slots: [] });
+    const first = new Date(Math.min(...candidates.map((c) => c.getTime())));
+    const last = new Date(Math.max(...candidates.map((c) => c.getTime())) + Math.max(...durations.values()) * 60 * 1000);
+    const active = await Appointment.find({
+      doctorId: doctor._id,
+      status: { $in: ['pending', 'confirmed'] },
+      slotTime: { $lt: last },
+      $expr: {
+        $gt: [
+          { $add: ['$slotTime', { $multiply: [{ $ifNull: ['$durationMinutes', 30] }, 60000] }] },
+          first,
+        ],
+      },
+    }).select('slotTime durationMinutes');
+    const taken = new Set();
+    for (const candidate of candidates) {
+      const start = candidate.getTime();
+      const end = start + (durations.get(start) || 30) * 60 * 1000;
+      if (active.some((a) => a.slotTime.getTime() < end && a.slotTime.getTime() + (a.durationMinutes || 30) * 60 * 1000 > start)) {
+        taken.add(start);
+      }
+    }
     const now = Date.now();
     res.json({
       success: true, date,
-      slots: candidates.filter((c) => c.getTime() > now && !taken.has(c.getTime())).map((c) => c.toISOString()),
+      slots: candidates.map((c) => {
+        const slotTime = c.toISOString();
+        if (c.getTime() <= now) return { slotTime, available: false, reason: 'past' };
+        if (taken.has(c.getTime())) return { slotTime, available: false, reason: 'booked' };
+        return { slotTime, available: true };
+      }),
     });
   } catch (err) {
     fail(res, 500, err.message);
