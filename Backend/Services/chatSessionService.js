@@ -1,6 +1,6 @@
 import ChatSession from '../Models/chatSessions.js';
 
-export const createSession = async (userId, title = 'Health Chat') => {
+export const createSession = async (userId, title = 'Intelli Health Chat') => {
   const session = new ChatSession({ userId, title, messages: [] });
   await session.save();
   return session;
@@ -36,6 +36,6 @@ export const deleteSession = (sessionId, userId) =>
 export const clearSessionMessages = (sessionId, userId) =>
   ChatSession.findOneAndUpdate(
     { _id: sessionId, isActive: true },
-    { $set: { messages: [], totalMessages: 0, title: 'Health Chat' } },
+    { $set: { messages: [], totalMessages: 0, title: 'Intelli Health Chat' } },
     { new: true }
   );

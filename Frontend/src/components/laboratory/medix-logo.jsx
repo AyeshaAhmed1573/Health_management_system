@@ -16,7 +16,7 @@ export function MedixLogo({ className = "" }) {
           strokeLinecap="round"
         />
       </svg>
-      <span className="text-2xl font-semibold text-[#2F3A40]">Medix</span>
+      <span className="text-2xl font-semibold text-[#2F3A40]">Intelli Health</span>
     </div>
   );
 }

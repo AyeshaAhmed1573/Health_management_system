@@ -91,7 +91,7 @@ export default function Navbar() {
 
               <div>
 
-                <h1 className="font-display font-bold text-xl leading-none tracking-tight">IntelliHealth</h1>
+                <h1 className="font-display font-bold text-xl leading-none tracking-tight">Intelli Health</h1>
 
                 <p className="text-[10px] text-muted-foreground uppercase font-semibold tracking-wider">Platform</p>
 

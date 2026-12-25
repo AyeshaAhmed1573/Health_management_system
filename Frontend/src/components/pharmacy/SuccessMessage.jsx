@@ -39,7 +39,7 @@ export function SuccessMessage() {
               />
             </svg>
           </div>
-          <h1 style={{ color: '#2F3A40' }}>Medix Healthcare Platform</h1>
+          <h1 style={{ color: '#2F3A40' }}>Intelli Health</h1>
         </div>
 
         {/* Success Card */}

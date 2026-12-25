@@ -117,12 +117,9 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    const shouldReturnHome = ['doctor', 'patient'].includes(user?.role);
     disconnectSocket();
     clearSession();
-    setToken(null);
-    setUser(null);
-    if (shouldReturnHome) window.location.href = '/';
+    window.location.href = '/';
   };
 
   const value = {

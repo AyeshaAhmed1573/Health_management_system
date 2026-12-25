@@ -90,7 +90,7 @@ export function Signup() {
                   <UserCircle className="w-8 h-8 text-[#6FB3B5]" />
                 </div>
                 <h2 className="text-3xl text-[#2F3A40] mb-2">Create Account</h2>
-                <p className="text-[#7A8A92]">Join our healthcare platform today</p>
+                <p className="text-[#7A8A92]">Join Intelli Health today</p>
               </div>
 
               {/* Progress Indicator */}
@@ -253,17 +253,6 @@ export function Signup() {
                 </Button>
               </form>
 
-              <div className="mt-6 text-center">
-                <p className="text-[#7A8A92]">
-                  Already have an account?{" "}
-                  <button
-                    onClick={() => navigate("/login")}
-                    className="text-[#6FB3B5] hover:underline"
-                  >
-                    Login
-                  </button>
-                </p>
-              </div>
             </div>
           ) : (
             <div className="bg-white rounded-2xl shadow-lg p-8">

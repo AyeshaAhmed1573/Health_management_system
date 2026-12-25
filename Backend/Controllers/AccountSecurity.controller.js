@@ -32,7 +32,7 @@ export async function forgotPassword(req, res) {
       const base = process.env.FRONTEND_URL || 'http://localhost:5173';
       const link = `${base}/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
       await sendMail({
-        to: user.email, subject: 'Reset your Vitalis password',
+        to: user.email, subject: 'Reset your Intelli Health password',
         text: `Use this link within 30 minutes to reset your password:\n${link}\n\nIf you didn't ask for this, ignore this email.`,
       });
       await audit(req, user._id, 'password_reset_requested');
@@ -91,7 +91,7 @@ export async function issueTwoFactorCode(user) {
   user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000);
   user.twoFactorAttempts = 0;
   await user.save();
-  await sendMail({ to: user.email, subject: 'Your Vitalis verification code', text: `Your code is ${code}. It expires in 10 minutes.` });
+  await sendMail({ to: user.email, subject: 'Your Intelli Health verification code', text: `Your code is ${code}. It expires in 10 minutes.` });
 }
 
 async function checkCode(user, code) {

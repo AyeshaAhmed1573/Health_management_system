@@ -1,16 +1,7 @@
-import { AuthProvider, useAuth } from "./auth.jsx";
-import LoginPage from "./LoginPage.jsx";
 import Dashboard from "@/imports/pasted_text/mock-data.jsx";
 
-function Root() {
-  const { user } = useAuth();
-  return user ? <Dashboard currentUser={user} /> : <LoginPage />;
-}
+const currentUser = { id: "admin1", name: "Admin User 1", role: "admin" };
 
 export default function App() {
-  return (
-    <AuthProvider>
-      <Root />
-    </AuthProvider>
-  );
+  return <Dashboard currentUser={currentUser} />;
 }

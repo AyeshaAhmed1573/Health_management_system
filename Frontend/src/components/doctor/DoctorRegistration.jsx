@@ -230,7 +230,7 @@ export function DoctorRegistration() {
 
           <h1 className="text-5xl font-bold tracking-tight" style={{ color: '#6FB3B5' }}>
 
-            Medix
+            Intelli Health
 
           </h1>
 

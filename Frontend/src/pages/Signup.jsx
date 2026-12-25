@@ -170,7 +170,7 @@ export default function Signup() {
                   <UserCircle className="w-8 h-8 text-[#6FB3B5]" />
                 </div>
                 <h2 className="text-3xl text-[#2F3A40] mb-2">Create Account</h2>
-                <p className="text-[#7A8A92]">Complete your profile to join our healthcare platform</p>
+                <p className="text-[#7A8A92]">Complete your profile to join Intelli Health</p>
               </div>
 
               <div className="flex items-center justify-center mb-8">
@@ -375,7 +375,7 @@ export default function Signup() {
               </div>
               <h2 className="text-3xl text-[#2F3A40] mb-3">Account Created Successfully!</h2>
               <p className="text-[#7A8A92] mb-8">
-                Welcome to Vitalis Healthcare. Your account has been created and your email has been verified.
+                Welcome to Intelli Health. Your account has been created and your email has been verified.
               </p>
               <Button
                 onClick={() => navigate("/patient-login")}

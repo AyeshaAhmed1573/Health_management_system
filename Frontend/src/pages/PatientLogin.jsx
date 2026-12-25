@@ -79,7 +79,7 @@ export default function PatientLogin() {
           </div>
           <div>
             <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: -0.3 }}>
-              Vitalis
+              Intelli Health
             </p>
             <p style={{ margin: 0, fontSize: 12, color: C.muted, fontWeight: 600 }}>
               Patient Portal
@@ -112,7 +112,7 @@ export default function PatientLogin() {
                 type="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setFieldErrors((prev) => ({ ...prev, email: '' })); }}
-                placeholder="patient@vitalis.com"
+                placeholder="patient@intellihealth.com"
                 style={{
                   width: '100%',
                   padding: '11px 14px',

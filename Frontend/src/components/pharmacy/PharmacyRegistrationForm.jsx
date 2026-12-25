@@ -443,7 +443,7 @@ export function PharmacyRegistrationForm() {
 
           </div>
 
-          <h1 style={{ color: '#2F3A40' }}>Medix Healthcare Platform</h1>
+          <h1 style={{ color: '#2F3A40' }}>Intelli Health</h1>
 
           <p style={{ color: '#7A8A92' }}>Pharmacy Registration</p>
 

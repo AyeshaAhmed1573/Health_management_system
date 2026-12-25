@@ -16,7 +16,7 @@ const chatSessionSchema = new mongoose.Schema(
       required: true,
       index: true,
     },
-    title:         { type: String, default: 'Health Chat', trim: true },
+    title:         { type: String, default: 'Intelli Health Chat', trim: true },
     messages:      [messageSchema],
     isActive:      { type: Boolean, default: true },
     totalMessages: { type: Number, default: 0 },

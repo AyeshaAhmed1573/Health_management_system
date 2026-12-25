@@ -6,7 +6,7 @@
  */
 export function buildReportAnalysisPrompt(category, reportText) {
   return `
-You are MedAssist AI, an expert medical report analysis system.
+You are Intelli Health AI, an expert medical report analysis system.
 Analyze the following medical report text belonging to category "${category}".
 
 REPORT TEXT:

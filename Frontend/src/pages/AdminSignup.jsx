@@ -128,7 +128,7 @@ export default function AdminSignup() {
           </div>
           <div>
             <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: -0.3 }}>
-              Vitalis
+              Intelli Health
             </p>
             <p style={{ margin: 0, fontSize: 12, color: C.muted, fontWeight: 600 }}>
               Admin Registration
@@ -189,7 +189,7 @@ export default function AdminSignup() {
                 value={formData.email}
                 onChange={handleChange}
                 onBlur={handleBlur}
-                placeholder="admin@vitalis.com"
+                placeholder="admin@intellihealth.com"
                 style={{
                   width: '100%',
                   padding: '11px 14px',

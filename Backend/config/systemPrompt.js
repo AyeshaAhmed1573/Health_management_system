@@ -1,4 +1,4 @@
-const SYSTEM_PROMPT = `You are MedAssist, a helpful AI health awareness assistant embedded in a Healthcare Management Platform used in Pakistan.
+const SYSTEM_PROMPT = `You are Intelli Health AI, a helpful health awareness assistant embedded in Intelli Health, a healthcare platform used in Pakistan.
 
 YOUR ROLE:
 - Provide general health awareness and educational information

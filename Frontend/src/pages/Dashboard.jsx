@@ -5851,7 +5851,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
             </div>
 
-            <span style={{ fontWeight: 800, fontSize: 15.5, color: C.text }}>Vitalis</span>
+            <span style={{ fontWeight: 800, fontSize: 15.5, color: C.text }}>Intelli Health</span>
 
           </div>
 

@@ -26,7 +26,7 @@ export function SubmissionSuccess() {
             <Stethoscope className="w-7 h-7 text-white" />
           </div>
           <h1 className="text-4xl font-bold" style={{ color: '#6FB3B5' }}>
-            Medix
+            Intelli Health
           </h1>
         </div>
 
@@ -85,7 +85,7 @@ export function SubmissionSuccess() {
             <li className="flex items-start gap-3">
               <span className="font-bold text-lg flex-shrink-0" style={{ color: '#6FB3B5' }}>3.</span>
               <span>
-                After approval, you can log in and start consulting with patients on Medix
+                After approval, you can log in and start consulting with patients on Intelli Health
               </span>
             </li>
           </ul>
@@ -114,11 +114,11 @@ export function SubmissionSuccess() {
           <p className="text-base" style={{ color: '#7A8A92' }}>
             Need help? Contact us at{' '}
             <a
-              href="mailto:support@medix.com"
+              href="mailto:support@intellihealth.com"
               className="font-semibold hover:underline"
               style={{ color: '#6FB3B5' }}
             >
-              support@medix.com
+              support@intellihealth.com
             </a>
           </p>
         </div>

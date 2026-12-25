@@ -38,7 +38,7 @@ export function Dashboard() {
   const [selectedProfile, setSelectedProfile] = useState(mockProfiles[0]);
 
   const handleLogout = () => {
-    navigate("/login");
+    navigate("/");
   };
 
   const handleAddProfile = () => {
@@ -56,8 +56,8 @@ export function Dashboard() {
                 <Heart className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl text-[#2F3A40]">HealthCare Platform</h1>
-                <p className="text-sm text-[#7A8A92]">Family Health Management</p>
+                <h1 className="text-xl text-[#2F3A40]">Intelli Health</h1>
+                <p className="text-sm text-[#7A8A92]">Family Health, Simplified</p>
               </div>
             </div>
 

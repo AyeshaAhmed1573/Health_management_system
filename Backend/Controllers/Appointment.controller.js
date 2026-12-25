@@ -251,7 +251,7 @@ export async function updateAppointmentStatus(req, res) {
       if (appt.paymentStatus === 'paid') appt.paymentStatus = 'refunded'; // actual refund: POST /api/payments/:id/refund
     }
     if (status === 'confirmed' && appt.type === 'online' && !appt.meetingLink) {
-      appt.meetingLink = `https://meet.jit.si/vitalis-${crypto.randomBytes(8).toString('hex')}`;
+      appt.meetingLink = `https://meet.jit.si/intellihealth-${crypto.randomBytes(8).toString('hex')}`;
     }
     appt.status = status;
     await appt.save();
