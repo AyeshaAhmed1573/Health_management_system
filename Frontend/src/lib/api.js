@@ -438,3 +438,10 @@ export const pharmaciesApi = {
     return data.pharmacies || [];
   },
 };
+
+// Video Calls
+export const videoCallApi = {
+  start: (appointmentId) => request('POST', `/video-calls/${appointmentId}/start`),
+  end: (appointmentId) => request('POST', `/video-calls/${appointmentId}/end`),
+  getStatus: (appointmentId) => request('GET', `/video-calls/${appointmentId}/status`),
+};

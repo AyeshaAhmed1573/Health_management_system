@@ -2,13 +2,15 @@ import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { appointmentsApi } from "@/lib/api";
+import { appointmentsApi, videoCallApi } from "@/lib/api";
 import StatusBadge from "@/components/appointments/StatusBadge";
 import AppointmentChatDialog from "@/components/appointments/AppointmentChatDialog";
 import PrescriptionForm from "@/components/appointments/PrescriptionForm";
 import AvailabilityEditor from "@/components/appointments/AvailabilityEditor";
 import { getSocket } from "@/lib/socket";
-import { Stethoscope, Video, MessageCircle } from "lucide-react";
+import { getStoredToken } from "@/lib/session";
+import VideoCall from "@/components/video-call/VideoCall";
+import { Stethoscope, Video, MessageCircle, Clock } from "lucide-react";
 
 const FILTERS = ["all", "pending", "confirmed", "completed"];
 const fmt = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
@@ -22,6 +24,8 @@ export default function DoctorAppointments() {
   const [rxFor, setRxFor] = useState(null);
   const [notes, setNotes] = useState({});
   const [chatFor, setChatFor] = useState(null);
+  const [videoCall, setVideoCall] = useState(null);
+  const [callStatuses, setCallStatuses] = useState({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,6 +55,56 @@ export default function DoctorAppointments() {
     try { await fn(); toast({ title: okMsg }); load(); }
     catch (e) { toast({ title: "Action failed", description: e.message, variant: "destructive" }); }
   };
+
+  const startVideoCall = async (appointmentId) => {
+    try {
+      const result = await videoCallApi.start(appointmentId);
+      setVideoCall({ appointmentId, roomId: result.roomId });
+      toast({ title: "Video call started" });
+    } catch (e) {
+      toast({ title: "Could not start video call", description: e.message, variant: "destructive" });
+    }
+  };
+
+  const endVideoCall = async () => {
+    if (videoCall) {
+      try {
+        await videoCallApi.end(videoCall.appointmentId);
+      } catch (e) {
+        console.error("Error ending call:", e);
+      }
+    }
+    setVideoCall(null);
+    load();
+  };
+
+  const checkCallStatus = async (appointmentId) => {
+    try {
+      const status = await videoCallApi.getStatus(appointmentId);
+      setCallStatuses(prev => ({ ...prev, [appointmentId]: status }));
+    } catch (e) {
+      console.error("Error checking call status:", e);
+    }
+  };
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      items.forEach(a => {
+        if (a.type === 'online' && ['confirmed', 'completed'].includes(a.status)) {
+          checkCallStatus(a._id);
+        }
+      });
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [items]);
+
+  useEffect(() => {
+    items.forEach(a => {
+      if (a.type === 'online' && ['confirmed', 'completed'].includes(a.status)) {
+        checkCallStatus(a._id);
+      }
+    });
+  }, [items]);
 
   return (
     <div>
@@ -101,7 +155,43 @@ export default function DoctorAppointments() {
                       <Button size="sm" variant="outline" className="rounded-xl" onClick={() => { const r = window.prompt("Reason for declining (optional)") ; if (r !== null) act(() => appointmentsApi.setStatus(a._id, "cancelled", r), "Appointment declined"); }}>Decline</Button>
                     </>)}
                     {a.status === "confirmed" && (<>
-                      {a.type === "online" && a.meetingLink && <a href={a.meetingLink} target="_blank" rel="noopener noreferrer"><Button size="sm" className="rounded-xl gap-1.5"><Video className="w-4 h-4" /> Start call</Button></a>}
+                      {a.type === "online" && a.meetingLink && <a href={a.meetingLink} target="_blank" rel="noopener noreferrer"><Button size="sm" className="rounded-xl gap-1.5"><Video className="w-4 h-4" /> Start call (old)</Button></a>}
+                      {a.type === "online" && (
+                        (() => {
+                          const status = callStatuses[a._id];
+                          const canStart = status?.canStartCall;
+                          const secondsUntil = status?.secondsUntilAvailable;
+                          const isActive = status?.videoCallStatus === 'active';
+
+                          if (isActive) {
+                            return (
+                              <Button size="sm" className="rounded-xl gap-1.5 bg-green-600 hover:bg-green-700" onClick={() => startVideoCall(a._id)}>
+                                <Video className="w-4 h-4" /> Rejoin video call
+                              </Button>
+                            );
+                          }
+
+                          if (canStart) {
+                            return (
+                              <Button size="sm" className="rounded-xl gap-1.5" onClick={() => startVideoCall(a._id)}>
+                                <Video className="w-4 h-4" /> Start video call
+                              </Button>
+                            );
+                          }
+
+                          if (secondsUntil > 0) {
+                            const mins = Math.floor(secondsUntil / 60);
+                            const secs = secondsUntil % 60;
+                            return (
+                              <Button size="sm" variant="outline" className="rounded-xl gap-1.5" disabled>
+                                <Clock className="w-4 h-4" /> Available in {mins}:{secs.toString().padStart(2, '0')}
+                              </Button>
+                            );
+                          }
+
+                          return null;
+                        })()
+                      )}
                       <Button size="sm" className="rounded-xl" onClick={() => act(() => appointmentsApi.setStatus(a._id, "completed"), "Marked completed")}>Mark completed</Button>
                       <Button size="sm" variant="outline" className="rounded-xl" onClick={() => act(() => appointmentsApi.setStatus(a._id, "no_show"), "Marked no-show")}>No-show</Button>
                     </>)}
@@ -123,6 +213,14 @@ export default function DoctorAppointments() {
       </div>
       {rxFor && <PrescriptionForm appointment={rxFor} onClose={() => setRxFor(null)} onSaved={load} />}
       <AppointmentChatDialog appointment={chatFor} open={Boolean(chatFor)} onOpenChange={(nextOpen) => { if (!nextOpen) setChatFor(null); }} />
+      {videoCall && (
+        <VideoCall
+          appointmentId={videoCall.appointmentId}
+          roomId={videoCall.roomId}
+          token={getStoredToken()}
+          onEndCall={endVideoCall}
+        />
+      )}
     </div>
   );
 }
