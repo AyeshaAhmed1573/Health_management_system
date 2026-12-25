@@ -949,7 +949,7 @@ export default function HealthcarePlatform({ currentUser }) {
             <div style={{ width: 34, height: 34, borderRadius: 10, background: C.primary, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <HeartPulse size={18} color="#fff" />
             </div>
-            <span style={{ fontWeight: 800, fontSize: 15.5, color: C.text }}>Vitalis</span>
+            <span style={{ fontWeight: 800, fontSize: 15.5, color: C.text }}>Intelli Health</span>
           </div>
 
           {/* Single nav item — user's own role only */}

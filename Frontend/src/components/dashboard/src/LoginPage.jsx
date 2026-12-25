@@ -80,10 +80,10 @@ export default function LoginPage() {
           </div>
           <div>
             <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: -0.3 }}>
-              Vitalis
+              Intelli Health
             </p>
             <p style={{ margin: 0, fontSize: 12, color: C.muted, fontWeight: 600 }}>
-              Intelligent Healthcare Platform
+              AI Health Assistant
             </p>
           </div>
         </div>

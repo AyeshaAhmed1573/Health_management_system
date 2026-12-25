@@ -92,7 +92,7 @@ const createEmailTemplate = (otp) => {
     <body>
       <div class="container">
         <div class="header">
-          <div class="logo">Vitalis Healthcare</div>
+          <div class="logo">Intelli Health</div>
         </div>
         <h1 class="title">Verify Your Email</h1>
         <p class="subtitle">Thank you for signing up. Please use the following OTP to verify your email address.</p>
@@ -174,7 +174,7 @@ export const sendOTP = async (req, res) => {
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
-      subject: 'Verify Your Email - Vitalis Healthcare',
+      subject: 'Verify Your Email - Intelli Health',
       html: createEmailTemplate(otp),
     };
 

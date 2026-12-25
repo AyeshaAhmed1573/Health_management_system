@@ -166,7 +166,7 @@ export function AccountSetup({ formData, updateFormData, error, loading, onField
                 <span style={{ color: '#6FB3B5', cursor: 'pointer' }}>
                   Privacy Policy
                 </span>{' '}
-                of the Medix Healthcare Platform
+                of Intelli Health
               </p>
             </div>
           </div>

@@ -50,7 +50,7 @@ export function ChatCenter({ onNavigate }) {
 
         <div className="relative">
           <p className="text-sm font-medium mb-1" style={{ color: "rgba(255,255,255,0.75)" }}>Good Morning 👋</p>
-          <h1 className="text-2xl lg:text-3xl font-bold text-white mb-1">Healthcare Chat Center</h1>
+          <h1 className="text-2xl lg:text-3xl font-bold text-white mb-1">Intelli Health Chat Center</h1>
           <p className="text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>Your AI-powered health companion — always here for you</p>
         </div>
 

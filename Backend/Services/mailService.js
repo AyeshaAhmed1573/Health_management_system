@@ -18,7 +18,7 @@ export async function sendMail({ to, subject, text, html }) {
     return false;
   }
   try {
-    await t.sendMail({ from: `"Vitalis Healthcare" <${process.env.EMAIL_USER}>`, to, subject, text, html });
+    await t.sendMail({ from: `"Intelli Health" <${process.env.EMAIL_USER}>`, to, subject, text, html });
     return true;
   } catch (err) {
     console.error('sendMail failed:', err.message);

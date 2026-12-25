@@ -44,8 +44,8 @@ export function Layout({ screen, onNavigate, children, rightPanel, rightPanelTit
             <Heart size={18} color="white" fill="white" />
           </div>
           <div>
-            <p className="text-sm font-bold text-foreground leading-none">HealthChat</p>
-            <p className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>AI Healthcare Hub</p>
+            <p className="text-sm font-bold text-foreground leading-none">Intelli Health</p>
+            <p className="text-xs mt-0.5" style={{ color: "var(--muted-foreground)" }}>AI Health Assistant</p>
           </div>
           <button className="ml-auto lg:hidden p-1" onClick={() => setSidebarOpen(false)}>
             <X size={18} style={{ color: "var(--muted-foreground)" }} />
@@ -94,7 +94,7 @@ export function Layout({ screen, onNavigate, children, rightPanel, rightPanelTit
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground truncate">Alex Johnson</p>
-              <p className="text-xs truncate" style={{ color: "var(--muted-foreground)" }}>alex@healthcare.com</p>
+              <p className="text-xs truncate" style={{ color: "var(--muted-foreground)" }}>alex@intellihealth.com</p>
             </div>
             <Settings size={15} style={{ color: "var(--muted-foreground)" }} />
           </div>
@@ -113,7 +113,7 @@ export function Layout({ screen, onNavigate, children, rightPanel, rightPanelTit
           </button>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs font-medium" style={{ color: "var(--muted-foreground)" }}>Healthcare Hub</span>
+            <span className="text-xs font-medium" style={{ color: "var(--muted-foreground)" }}>Intelli Health</span>
             <ChevronRight size={12} style={{ color: "var(--muted-foreground)" }} />
             <span className="text-xs font-semibold" style={{ color: "var(--primary)" }}>{activeItem.label}</span>
           </div>

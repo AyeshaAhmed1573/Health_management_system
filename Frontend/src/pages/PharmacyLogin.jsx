@@ -78,7 +78,7 @@ export default function PharmacyLogin() {
           </div>
           <div>
             <p style={{ margin: 0, fontSize: 20, fontWeight: 800, color: C.text, letterSpacing: -0.3 }}>
-              Vitalis
+              Intelli Health
             </p>
             <p style={{ margin: 0, fontSize: 12, color: C.muted, fontWeight: 600 }}>
               Pharmacy Portal
@@ -111,7 +111,7 @@ export default function PharmacyLogin() {
                 type="email"
                 value={email}
                 onChange={(e) => { setEmail(e.target.value); setFieldErrors((prev) => ({ ...prev, email: '' })); }}
-                placeholder="pharmacy@vitalis.com"
+                placeholder="pharmacy@intellihealth.com"
                 style={{
                   width: '100%',
                   padding: '11px 14px',
