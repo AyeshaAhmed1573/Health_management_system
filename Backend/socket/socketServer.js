@@ -12,6 +12,7 @@ import {
 const sid = (value) => (value?._id ? String(value._id) : String(value));
 const chatRoom = (conversationId) => `appointment-chat:${conversationId}`;
 const userRoom = (userId) => `user:${userId}`;
+const videoCallRoom = (roomId) => `video-call:${roomId}`;
 
 let io = null;
 const onlineUsers = new Set();
@@ -182,6 +183,156 @@ export function initSocket(server) {
         await getConversationAccess(conversationId, userId);
         const result = await markConversationRead(conversationId, userId);
         emitChatRead(result);
+        ack?.({ success: true });
+      } catch (err) {
+        ack?.({ success: false, error: err.message });
+      }
+    });
+
+    // Video Call WebRTC Signaling
+    socket.on('video-call:join', async ({ roomId, appointmentId } = {}, ack) => {
+      try {
+        if (!roomId || !appointmentId) {
+          return ack?.({ success: false, error: 'roomId and appointmentId are required' });
+        }
+
+        // Verify user has access to this appointment
+        const appointment = await Appointment.findById(appointmentId);
+        if (!appointment) {
+          return ack?.({ success: false, error: 'Appointment not found' });
+        }
+
+        const doctor = await Doctor.findOne({ userId }).select('_id');
+        const isDoctor = doctor && String(doctor._id) === String(appointment.doctorId);
+        const isOwner = String(appointment.userId) === userId;
+
+        if (!isDoctor && !isOwner) {
+          return ack?.({ success: false, error: 'Not authorized to join this video call' });
+        }
+
+        // Verify appointment is online type
+        if (appointment.type !== 'online') {
+          return ack?.({ success: false, error: 'Video calls are only for online appointments' });
+        }
+
+        // Verify video call is active
+        if (appointment.videoCallStatus !== 'active') {
+          return ack?.({ success: false, error: 'Video call is not active' });
+        }
+
+        // Verify room ID matches
+        if (appointment.videoCallRoomId !== roomId) {
+          return ack?.({ success: false, error: 'Invalid room ID' });
+        }
+
+        socket.join(videoCallRoom(roomId));
+        const room = io.sockets.adapter.rooms.get(videoCallRoom(roomId));
+        const participantCount = room ? room.size : 0;
+
+        // Notify others in the room
+        socket.to(videoCallRoom(roomId)).emit('video-call:participant-joined', {
+          userId,
+          socketId: socket.id,
+          participantCount,
+        });
+
+        ack?.({
+          success: true,
+          roomId,
+          participantCount,
+          role: isDoctor ? 'doctor' : 'patient',
+        });
+      } catch (err) {
+        ack?.({ success: false, error: err.message });
+      }
+    });
+
+    socket.on('video-call:leave', ({ roomId } = {}) => {
+      if (roomId) {
+        socket.leave(videoCallRoom(roomId));
+        socket.to(videoCallRoom(roomId)).emit('video-call:participant-left', {
+          userId,
+          socketId: socket.id,
+        });
+      }
+    });
+
+    socket.on('video-call:signal', ({ roomId, signal, to } = {}, ack) => {
+      try {
+        if (!roomId || !signal) {
+          return ack?.({ success: false, error: 'roomId and signal are required' });
+        }
+
+        // Forward the signal to the target user in the room
+        if (to) {
+          socket.to(videoCallRoom(roomId)).emit('video-call:signal', {
+            signal,
+            from: userId,
+            fromSocketId: socket.id,
+          });
+        } else {
+          // Broadcast to all others in the room
+          socket.to(videoCallRoom(roomId)).emit('video-call:signal', {
+            signal,
+            from: userId,
+            fromSocketId: socket.id,
+          });
+        }
+
+        ack?.({ success: true });
+      } catch (err) {
+        ack?.({ success: false, error: err.message });
+      }
+    });
+
+    socket.on('video-call:offer', ({ roomId, offer, to } = {}, ack) => {
+      try {
+        if (!roomId || !offer) {
+          return ack?.({ success: false, error: 'roomId and offer are required' });
+        }
+
+        socket.to(videoCallRoom(roomId)).emit('video-call:offer', {
+          offer,
+          from: userId,
+          fromSocketId: socket.id,
+        });
+
+        ack?.({ success: true });
+      } catch (err) {
+        ack?.({ success: false, error: err.message });
+      }
+    });
+
+    socket.on('video-call:answer', ({ roomId, answer, to } = {}, ack) => {
+      try {
+        if (!roomId || !answer) {
+          return ack?.({ success: false, error: 'roomId and answer are required' });
+        }
+
+        socket.to(videoCallRoom(roomId)).emit('video-call:answer', {
+          answer,
+          from: userId,
+          fromSocketId: socket.id,
+        });
+
+        ack?.({ success: true });
+      } catch (err) {
+        ack?.({ success: false, error: err.message });
+      }
+    });
+
+    socket.on('video-call:ice-candidate', ({ roomId, candidate, to } = {}, ack) => {
+      try {
+        if (!roomId || !candidate) {
+          return ack?.({ success: false, error: 'roomId and candidate are required' });
+        }
+
+        socket.to(videoCallRoom(roomId)).emit('video-call:ice-candidate', {
+          candidate,
+          from: userId,
+          fromSocketId: socket.id,
+        });
+
         ack?.({ success: true });
       } catch (err) {
         ack?.({ success: false, error: err.message });
