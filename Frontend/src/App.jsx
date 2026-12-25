@@ -88,8 +88,6 @@ import AdminSignup from "@/pages/AdminSignup";
 
 import Dashboard from "@/pages/Dashboard";
 
-import DashboardLogin from "@/pages/DashboardLogin";
-
 import ForgotPassword from "@/pages/ForgotPassword";
 
 import ResetPassword from "@/pages/ResetPassword";
@@ -213,19 +211,19 @@ function Router() {
 
         {/* Dashboard routes - protected, redirect to login if not authenticated, and check role */}
         <Route path="/admin/dashboard">
-          {() => user ? (user.role === 'admin' ? <Dashboard currentUser={user} /> : <NotFound />) : <DashboardLogin />}
+          {() => user ? (user.role === 'admin' ? <Dashboard currentUser={user} /> : <NotFound />) : <AdminLogin />}
         </Route>
         <Route path="/patient/dashboard">
-          {() => user ? (user.role === 'patient' ? <Dashboard currentUser={user} /> : <NotFound />) : <DashboardLogin />}
+          {() => user ? (user.role === 'patient' ? <Dashboard currentUser={user} /> : <NotFound />) : <PatientLogin />}
         </Route>
         <Route path="/doctor/dashboard">
-          {() => user ? (user.role === 'doctor' ? <Dashboard currentUser={user} /> : <NotFound />) : <DashboardLogin />}
+          {() => user ? (user.role === 'doctor' ? <Dashboard currentUser={user} /> : <NotFound />) : <DoctorLogin />}
         </Route>
         <Route path="/lab/dashboard">
-          {() => user ? (user.role === 'laboratory' ? <Dashboard currentUser={user} /> : <NotFound />) : <DashboardLogin />}
+          {() => user ? (user.role === 'laboratory' ? <Dashboard currentUser={user} /> : <NotFound />) : <LaboratoryLogin />}
         </Route>
         <Route path="/pharmacy/dashboard">
-          {() => user ? (user.role === 'pharmacy' ? <Dashboard currentUser={user} /> : <NotFound />) : <DashboardLogin />}
+          {() => user ? (user.role === 'pharmacy' ? <Dashboard currentUser={user} /> : <NotFound />) : <PharmacyLogin />}
         </Route>
 
         <Route component={NotFound} />

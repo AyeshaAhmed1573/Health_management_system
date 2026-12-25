@@ -38,7 +38,7 @@ export function Dashboard() {
   const [selectedProfile, setSelectedProfile] = useState(mockProfiles[0]);
 
   const handleLogout = () => {
-    navigate("/login");
+    navigate("/");
   };
 
   const handleAddProfile = () => {

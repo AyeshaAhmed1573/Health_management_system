@@ -253,17 +253,6 @@ export function Signup() {
                 </Button>
               </form>
 
-              <div className="mt-6 text-center">
-                <p className="text-[#7A8A92]">
-                  Already have an account?{" "}
-                  <button
-                    onClick={() => navigate("/login")}
-                    className="text-[#6FB3B5] hover:underline"
-                  >
-                    Login
-                  </button>
-                </p>
-              </div>
             </div>
           ) : (
             <div className="bg-white rounded-2xl shadow-lg p-8">
