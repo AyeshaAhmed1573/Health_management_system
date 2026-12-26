@@ -108,7 +108,7 @@ export async function register(req, res) {
         await ProfileModel.create({
           ...buildProfile(role, user._id, req.body),
           documents: documentsFrom(req.files),
-          ...(role === 'doctor' && req.files?.profileImage?.[0] ? { profileImageUrl: req.files.profileImage[0].filename } : {}),
+          ...(role === 'doctor' && req.files?.profileImage?.[0] ? { profileImageUrl: `/uploads/doctor-photos/${req.files.profileImage[0].filename}` } : {}),
           verificationStatus: 'pending',
         });
       } catch (profileErr) {

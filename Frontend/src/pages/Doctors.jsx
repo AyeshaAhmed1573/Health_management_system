@@ -5,6 +5,10 @@ import { useState, useEffect } from "react";
 import { doctorService } from "@/services/apiService";
 import BookAppointmentDialog from "@/components/appointments/BookAppointmentDialog";
 
+const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:3000/api").replace(/\/api\/?$/, "");
+const FALLBACK_PHOTO = "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80";
+const photoUrl = (u) => (u ? (u.startsWith("data:") || u.startsWith("http") ? u : `${API_ORIGIN}${u}`) : FALLBACK_PHOTO);
+
 export default function Doctors() {
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -85,7 +89,7 @@ export default function Doctors() {
               >
                 <div className="h-48 overflow-hidden relative bg-secondary">
                   <img
-                    src={doc.profileImageUrl || "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80"}
+                    src={photoUrl(doc.profileImageUrl)}
                     alt={doc.userId?.name || "Doctor"}
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
@@ -126,7 +130,7 @@ export default function Doctors() {
             <div className="relative">
               <div className="h-48 overflow-hidden bg-secondary">
                 <img
-                  src={selectedDoctor.profileImageUrl || "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=800&q=80"}
+                  src={photoUrl(selectedDoctor.profileImageUrl)}
                   alt={selectedDoctor.userId?.name || "Doctor"}
                   className="w-full h-full object-cover object-top"
                 />
@@ -266,9 +270,7 @@ export default function Doctors() {
                 <Button onClick={() => { setBookingDoctor(selectedDoctor); setSelectedDoctor(null); }} className="flex-1 bg-primary text-white hover:bg-primary/90 rounded-xl">
                   <Calendar className="w-4 h-4 mr-2" /> Book Appointment
                 </Button>
-                <Button variant="outline" className="flex-1 rounded-xl">
-                  <Phone className="w-4 h-4 mr-2" /> Call Now
-                </Button>
+                
               </div>
             </div>
           </div>

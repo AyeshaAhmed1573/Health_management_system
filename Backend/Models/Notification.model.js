@@ -26,6 +26,7 @@ const notificationSchema = new mongoose.Schema(
         'payment_received',
         'security',
         'report_analyzed',
+        'verification',
         'general',
       ],
       required: true,

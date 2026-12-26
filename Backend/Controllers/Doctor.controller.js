@@ -133,6 +133,14 @@ export async function getAllDoctors(req, res) {
       .populate('userId', 'name email phone')
       .sort({ createdAt: -1 });
 
+    // Legacy records store a bare filename; the file now lives in the public doctor-photos dir
+    doctors.forEach((d) => {
+      const u = d.profileImageUrl;
+      if (typeof u === 'string' && u && !u.startsWith('/') && !u.startsWith('data:') && !u.startsWith('http')) {
+        d.profileImageUrl = `/uploads/doctor-photos/${u}`;
+      }
+    });
+
     res.status(200).json({ doctors });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });
@@ -158,9 +166,14 @@ export async function getDoctorByUserId(req, res) {
   try {
     const doctor = await Doctor.findOne({ userId: req.params.userId })
       .populate('userId', 'name email phone');
-    
+
     if (!doctor) return res.status(404).json({ message: 'Doctor profile not found' });
-    
+
+    const u = doctor.profileImageUrl;
+    if (typeof u === 'string' && u && !u.startsWith('/') && !u.startsWith('data:') && !u.startsWith('http')) {
+      doctor.profileImageUrl = `/uploads/doctor-photos/${u}`;
+    }
+
     res.status(200).json({ doctor });
   } catch (err) {
     res.status(500).json({ message: 'Server error', error: err.message });

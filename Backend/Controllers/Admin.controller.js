@@ -5,6 +5,7 @@ import User from '../Models/User.model.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { isStrongPassword } from '../utils/validators.js';
+import { notify } from '../Services/notificationService.js';
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -277,6 +278,11 @@ export async function approveDoctor(req, res) {
 
     // Also update user verification status
     await User.findByIdAndUpdate(doctor.userId, { isVerified: true });
+    await notify(doctor.userId._id || doctor.userId, {
+      type: 'verification', title: 'Doctor account approved',
+      message: `Congratulations ${doctor.userId?.name || ''}, your doctor account has been verified. You can now receive appointments.`,
+      email: true,
+    });
 
     res.status(200).json({
       message: 'Doctor approved successfully',
@@ -302,6 +308,11 @@ export async function rejectDoctor(req, res) {
     ).populate('userId', 'name email phone role');
 
     if (!doctor) return res.status(404).json({ message: 'Doctor not found' });
+    await notify(doctor.userId._id || doctor.userId, {
+      type: 'verification', title: 'Doctor account declined',
+      message: `Your doctor account application was declined.${verificationNote ? ` Reason: ${verificationNote}` : ''}`,
+      email: true,
+    });
 
     res.status(200).json({
       message: 'Doctor rejected successfully',
@@ -330,6 +341,11 @@ export async function approveLaboratory(req, res) {
 
     // Also update user verification status
     await User.findByIdAndUpdate(laboratory.userId, { isVerified: true });
+    await notify(laboratory.userId._id || laboratory.userId, {
+      type: 'verification', title: 'Laboratory account approved',
+      message: `Congratulations ${laboratory.userId?.name || ''}, your laboratory account has been verified. You can now list tests and receive bookings.`,
+      email: true,
+    });
 
     res.status(200).json({
       message: 'Laboratory approved successfully',
@@ -355,6 +371,11 @@ export async function rejectLaboratory(req, res) {
     ).populate('userId', 'name email phone role');
 
     if (!laboratory) return res.status(404).json({ message: 'Laboratory not found' });
+    await notify(laboratory.userId._id || laboratory.userId, {
+      type: 'verification', title: 'Laboratory account declined',
+      message: `Your laboratory account application was declined.${verificationNote ? ` Reason: ${verificationNote}` : ''}`,
+      email: true,
+    });
 
     res.status(200).json({
       message: 'Laboratory rejected successfully',
@@ -383,6 +404,11 @@ export async function approvePharmacy(req, res) {
 
     // Also update user verification status
     await User.findByIdAndUpdate(pharmacy.userId, { isVerified: true });
+    await notify(pharmacy.userId._id || pharmacy.userId, {
+      type: 'verification', title: 'Pharmacy account approved',
+      message: `Congratulations ${pharmacy.userId?.name || ''}, your pharmacy account has been verified. You can now list products and receive orders.`,
+      email: true,
+    });
 
     res.status(200).json({
       message: 'Pharmacy approved successfully',
@@ -408,6 +434,11 @@ export async function rejectPharmacy(req, res) {
     ).populate('userId', 'name email phone role');
 
     if (!pharmacy) return res.status(404).json({ message: 'Pharmacy not found' });
+    await notify(pharmacy.userId._id || pharmacy.userId, {
+      type: 'verification', title: 'Pharmacy account declined',
+      message: `Your pharmacy account application was declined.${verificationNote ? ` Reason: ${verificationNote}` : ''}`,
+      email: true,
+    });
 
     res.status(200).json({
       message: 'Pharmacy rejected successfully',

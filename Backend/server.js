@@ -51,6 +51,7 @@ const uploadDirs = [
   'public/uploads/prescriptions',
   'public/uploads/reports',
   'public/uploads/doctor-documents',
+  'public/uploads/doctor-photos',
 ];
 for (const dir of uploadDirs) {
   try {
@@ -76,7 +77,7 @@ app.use(urlencoded({ extended: true, limit: '10mb' }));
 
 // Only non-sensitive public assets are served statically. Patient reports, prescriptions,
 // licenses and doctor ID documents must never be world-readable (SRS 5.1).
-for (const dir of ['logos', 'products']) {
+for (const dir of ['logos', 'products', 'doctor-photos']) {
   app.use(`/uploads/${dir}`, express.static(path.join(__dirname, 'public', 'uploads', dir)));
 }
 

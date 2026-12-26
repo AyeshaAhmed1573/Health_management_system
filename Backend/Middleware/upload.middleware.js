@@ -19,6 +19,8 @@ const storage = multer.diskStorage({
       cb(null, path.join(__dirname, '../public/uploads/prescriptions'));
     } else if (file.fieldname === 'report') {
       cb(null, path.join(__dirname, '../public/uploads/reports'));
+    } else if (file.fieldname === 'profileImage') {
+      cb(null, path.join(__dirname, '../public/uploads/doctor-photos'));
     } else {
       cb(null, path.join(__dirname, '../public/uploads'));
     }
@@ -127,7 +129,10 @@ export function handleUploadError(err, req, res, next) {
 // Stored on disk under public/uploads/doctor-documents - a folder that is NOT served
 // statically; admins view the files through GET /api/admin/files/doctor-documents/:name.
 const registrationStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, path.join(__dirname, '../public/uploads/doctor-documents')),
+  destination: (req, file, cb) => cb(null, path.join(
+    __dirname,
+    file.fieldname === 'profileImage' ? '../public/uploads/doctor-photos' : '../public/uploads/doctor-documents'
+  )),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '');
     cb(null, `${file.fieldname}-${Date.now()}-${Math.round(Math.random() * 1e9)}${ext}`);
