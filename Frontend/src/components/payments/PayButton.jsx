@@ -6,7 +6,7 @@ import { CreditCard, CheckCircle2 } from "lucide-react";
 import { friendlyError } from '../../lib/errors';
 
 /**
- * Pays for an appointment / lab booking / pharmacy order.
+ * Pays for an appointment / lab booking / pharmacy order via Stripe Checkout.
  * The amount is computed by the server from the item itself - the client never sends it.
  */
 export default function PayButton({ kind, refId, amount, paid, onPaid, label = "Pay now" }) {
@@ -26,7 +26,7 @@ export default function PayButton({ kind, refId, amount, paid, onPaid, label = "
     try {
       const { transaction, checkout } = await paymentsApi.createIntent(kind, refId);
       if (checkout?.url) {
-        // Real gateway (e.g. Stripe): redirect to the hosted checkout page.
+        // Stripe: redirect to the hosted checkout page.
         window.location.href = checkout.url;
         return;
       }
@@ -38,7 +38,7 @@ export default function PayButton({ kind, refId, amount, paid, onPaid, label = "
         onPaid?.();
       } catch (err) {
         if (err.status === 403) {
-          toast({ title: "Payment started", description: "Complete the payment in the gateway window.", });
+          toast({ title: "Payment started", description: "Complete the payment in the gateway window." });
         } else {
           throw err;
         }

@@ -15,6 +15,16 @@ import { friendlyError } from '../lib/errors';
 const FILTERS = ["all", "pending", "confirmed", "completed", "cancelled"];
 const fmt = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
+// Chat and video calls only open from the appointment's scheduled time until end of that day
+const apptWindowOpen = (a) => {
+  const t = new Date(a.slotTime).getTime();
+  if (Number.isNaN(t)) return false;
+  const end = new Date(t);
+  end.setHours(23, 59, 59, 999);
+  const n = Date.now();
+  return n >= t && n <= end.getTime();
+};
+
 export default function Appointments() {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
@@ -131,7 +141,7 @@ export default function Appointments() {
                       <p className="text-sm text-muted-foreground">For {a.profileId?.name} · {fmt(a.slotTime)}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      {a.chat && (
+                      {a.chat && apptWindowOpen(a) && (
                         <button
                           type="button"
                           onClick={() => setChatFor(a)}
@@ -157,10 +167,10 @@ export default function Appointments() {
                   </div>
                   {a.consultationNotes && <p className="text-sm rounded-xl bg-secondary p-3"><b>Doctor's notes:</b> {a.consultationNotes}</p>}
                   <div className="flex flex-wrap items-center gap-3">
-                    {a.status === "confirmed" && a.type === "online" && a.meetingLink && (
+                    {a.status === "confirmed" && a.type === "online" && a.meetingLink && apptWindowOpen(a) && (
                       <a href={a.meetingLink} target="_blank" rel="noopener noreferrer"><Button size="sm" className="rounded-xl gap-1.5"><Video className="w-4 h-4" /> Join video call (old)</Button></a>
                     )}
-                    {a.type === "online" && ['confirmed', 'completed'].includes(a.status) && (
+                    {a.type === "online" && ['confirmed', 'completed'].includes(a.status) && apptWindowOpen(a) && (
                       (() => {
                         const status = callStatuses[a._id];
                         const canStart = status?.canStartCall;
@@ -196,7 +206,10 @@ export default function Appointments() {
                         return null;
                       })()
                     )}
-                    {a.fee > 0 && a.status !== "cancelled" && (
+                    {a.fee > 0 && a.status !== "cancelled" && a.paymentStatus !== "paid" && !["confirmed", "completed"].includes(a.status) && (
+                      <span className="text-xs text-gray-500 self-center">Pay after doctor confirms</span>
+                    )}
+                    {a.fee > 0 && ["confirmed", "completed"].includes(a.status) && (
                       <PayButton kind="appointment" refId={a._id} amount={a.fee} paid={a.paymentStatus === "paid"} onPaid={load} />
                     )}
                     {["pending", "confirmed"].includes(a.status) && (

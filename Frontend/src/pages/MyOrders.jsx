@@ -18,7 +18,6 @@ export default function MyOrders() {
       if (!response.ok) throw new Error('Failed to fetch orders');
       return response.json();
     },
-    enabled: !!token,
   });
 
   if (isLoading) {
@@ -34,12 +33,18 @@ export default function MyOrders() {
       {orders.length === 0 ? (
         <Card>
           <CardContent className="text-center py-12">
-            <p className="text-muted-foreground">No orders yet</p>
+            <p className="text-gray-600">No orders yet</p>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-4">
-          {orders.map((order) => (
+          {orders.map((order) => {
+            const payable = (order.subOrders || []).some((so) =>
+              so.vendorType === "laboratory"
+                ? so.bookingStatus && so.bookingStatus !== "cancelled"
+                : ["verified", "packed", "shipped", "delivered"].includes(so.orderStatus)
+            );
+            return (
             <Card key={order._id}>
               <CardContent className="p-6">
                 <div className="flex justify-between items-center mb-4">
@@ -48,7 +53,7 @@ export default function MyOrders() {
                     <Badge variant={order.status === 'completed' ? 'default' : 'secondary'}>
                       {order.status}
                     </Badge>
-                    {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && (
+                    {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && payable && (
                       <PayButton
                         kind="marketplace_order"
                         refId={order._id}
@@ -58,9 +63,12 @@ export default function MyOrders() {
                         onPaid={refetch}
                       />
                     )}
+                    {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && !payable && (
+                      <span className="text-xs text-gray-500">Pay after vendor accepts</span>
+                    )}
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground mb-4">
+                <p className="text-sm text-gray-600 mb-4">
                   Placed on {new Date(order.createdAt).toLocaleDateString()}
                 </p>
                 <div className="space-y-4">
@@ -70,7 +78,7 @@ export default function MyOrders() {
                       <div className="flex justify-between items-center">
                         <div>
                           <div className="font-semibold">{subOrder.vendorName}</div>
-                          <div className="text-sm text-muted-foreground">{subOrder.vendorType}</div>
+                          <div className="text-sm text-gray-600">{subOrder.vendorType}</div>
                         </div>
                         <Badge variant="outline">
                           {subOrder.orderStatus || subOrder.bookingStatus}
@@ -84,22 +92,6 @@ export default function MyOrders() {
                           </div>
                         ))}
                       </div>
-                      {(subOrder.customerName || subOrder.customerPhone || subOrder.deliveryAddress?.street) && (
-                        <div className="text-sm text-muted-foreground space-y-0.5 pt-1">
-                          {(subOrder.customerName || subOrder.customerPhone) && (
-                            <p>
-                              Deliver to: {subOrder.customerName}
-                              {subOrder.customerPhone ? ` · ${subOrder.customerPhone}` : ""}
-                            </p>
-                          )}
-                          {subOrder.deliveryAddress?.street && (
-                            <p>
-                              {[subOrder.deliveryAddress.street, subOrder.deliveryAddress.city, subOrder.deliveryAddress.province, subOrder.deliveryAddress.postalCode]
-                                .filter(Boolean).join(", ")}
-                            </p>
-                          )}
-                        </div>
-                      )}
                       <div className="flex justify-between font-semibold pt-2 border-t">
                         <span>Subtotal</span>
                         <span>PKR {subOrder.totalAmount}</span>
@@ -113,7 +105,8 @@ export default function MyOrders() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

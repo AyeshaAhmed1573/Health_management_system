@@ -429,7 +429,10 @@ export const prescriptionsApi = {
   create: (payload) => request('POST', '/prescriptions', payload),
   byProfile: (profileId) => request('GET', `/prescriptions/profile/${profileId}`),
   get: (id) => request('GET', `/prescriptions/${id}`),
-  shareWithPharmacy: (id, pharmacyId) => request('POST', `/prescriptions/${id}/share`, { pharmacyId, consent: true }),
+  shareWithPharmacy: (id, pharmacyId, deliveryInfo) => request('POST', `/prescriptions/${id}/share`, { pharmacyId, consent: true, deliveryInfo }),
+  respond: (id, action, note, serviceFee) => request('POST', `/prescriptions/${id}/respond`, { action, note, serviceFee }),
+  setPaymentMethod: (id, pharmacyId, method) => request('POST', `/prescriptions/${id}/payment-method`, { pharmacyId, method }),
+  payOnline: (id, pharmacyId) => request('POST', `/prescriptions/${id}/pay`, { pharmacyId }),
   sharedWithMe: () => request('GET', '/prescriptions/shared-with-me'),
 };
 
@@ -438,6 +441,9 @@ export const paymentsApi = {
   createIntent: (kind, refId, method) => request('POST', '/payments/intent', { kind, refId, method }),
   verifySession: (sessionId) => request('POST', '/payments/verify-session', { sessionId }),
   confirmSandbox: (id) => request('POST', `/payments/${id}/confirm`),
+  bankTransfer: (kind, refId) => request('POST', '/payments/bank-transfer', { kind, refId }),
+  submitBankReference: (id, reference) => request('POST', `/payments/${id}/bank-reference`, { reference }),
+  vendorConfirm: (kind, refId) => request('POST', '/payments/vendor-confirm', { kind, refId }),
   history: (params = {}) => request('GET', `/payments/history?${new URLSearchParams(params)}`),
   get: (id) => request('GET', `/payments/${id}`),
 };

@@ -57,6 +57,23 @@ const prescriptionSchema = new mongoose.Schema(
         pharmacyId: { type: mongoose.Schema.Types.ObjectId, ref: 'Pharmacy', required: true },
         sharedAt: { type: Date, default: Date.now },
         consentGivenBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+        // Pharmacy accept/reject response
+        status: { type: String, enum: ['pending', 'accepted', 'rejected'], default: 'pending' },
+        respondedAt: { type: Date },
+        responseNote: { type: String, trim: true },
+        serviceFee: { type: Number, min: 0, default: 0 }, // PKR fee charged for this prescription
+        paymentMethod: { type: String, enum: ['cod', 'online'], default: null },
+        paymentStatus: { type: String, enum: ['unpaid', 'paid'], default: 'unpaid' },
+        paidAt: { type: Date },
+        // Delivery contact the patient provides for this pharmacy (like a marketplace order)
+        deliveryInfo: {
+          recipientName: { type: String, trim: true },
+          phone: { type: String, trim: true },
+          street: { type: String, trim: true },
+          city: { type: String, trim: true },
+          province: { type: String, trim: true },
+          postalCode: { type: String, trim: true },
+        },
         _id: false,
       },
     ],

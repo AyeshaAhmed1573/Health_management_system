@@ -145,19 +145,11 @@ const subOrderSchema = new mongoose.Schema(
     },
     // Delivery/Collection details
     deliveryAddress: {
+      recipientName: { type: String, trim: true },
       street: String,
       city: String,
       province: String,
       postalCode: String,
-    },
-    // Customer contact captured at checkout (optional so older orders still load)
-    customerName: {
-      type: String,
-      trim: true,
-    },
-    customerPhone: {
-      type: String,
-      trim: true,
     },
     homeCollection: {
       type: Boolean,

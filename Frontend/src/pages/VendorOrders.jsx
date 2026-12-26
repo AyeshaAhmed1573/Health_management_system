@@ -3,8 +3,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/authContext";
-import { Pill, FlaskConical, MapPin, CalendarDays, Phone, User } from "lucide-react";
-import { friendlyError } from '../lib/errors';
+import { Pill, FlaskConical, MapPin, CalendarDays } from "lucide-react";
 
 const API_BASE = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
@@ -66,7 +65,7 @@ export default function VendorOrders({ kind }) {
       setOrders(data.data?.orders || []);
       setError("");
     } catch (e) {
-      setError(friendlyError(e));
+      setError(e.message);
     } finally {
       setLoading(false);
     }
@@ -92,7 +91,7 @@ export default function VendorOrders({ kind }) {
       toast({ title: "Status updated", description: `Order marked as ${statusLabel(status)}.` });
       load();
     } catch (e) {
-      toast({ title: "Update failed", description: friendlyError(e), variant: "destructive" });
+      toast({ title: "Update failed", description: e.message, variant: "destructive" });
     } finally {
       setBusyKey(null);
     }
@@ -116,7 +115,7 @@ export default function VendorOrders({ kind }) {
       toast({ title: approved ? "Prescription verified" : "Prescription rejected" });
       load();
     } catch (e) {
-      toast({ title: "Update failed", description: friendlyError(e), variant: "destructive" });
+      toast({ title: "Update failed", description: e.message, variant: "destructive" });
     } finally {
       setBusyKey(null);
     }
@@ -145,7 +144,7 @@ export default function VendorOrders({ kind }) {
         {loading ? (
           <p className="py-12 text-center text-muted-foreground">Loading…</p>
         ) : error ? (
-          <p className="py-12 text-center text-destructive">{error}</p>
+          <p className="py-12 text-center text-red-600">{error}</p>
         ) : orders.length === 0 ? (
           <p className="py-12 text-center text-muted-foreground">No orders yet.</p>
         ) : (
@@ -155,15 +154,14 @@ export default function VendorOrders({ kind }) {
                 const status = so[cfg.statusField];
                 const busy = busyKey?.startsWith(`${order._id}:${so._id}`);
                 const addr = so.deliveryAddress?.street ? so.deliveryAddress : (so.collectionAddress || so.deliveryAddress || {});
-                const addrText = [addr.street, addr.city, addr.province, addr.postalCode].filter(Boolean).join(", ");
+                const addrText = [addr.recipientName, addr.street, addr.city, addr.province, addr.postalCode].filter(Boolean).join(", ");
                 return (
                   <div key={so._id} className="rounded-2xl border bg-card p-5 flex flex-col gap-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-bold">{order.orderNumber}</p>
                         <p className="text-sm text-muted-foreground">
-                          <User className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />
-                          {so.customerName || order.userId?.name || "Customer"}
+                          {order.userId?.name || "Customer"}
                           {order.profileId?.name ? ` · for ${order.profileId.name}` : ""}
                           {" · "}{new Date(order.createdAt).toLocaleDateString()}
                         </p>
@@ -192,11 +190,6 @@ export default function VendorOrders({ kind }) {
                     <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                       {addrText && (
                         <span className="inline-flex items-center gap-1"><MapPin className="w-4 h-4" />{addrText}</span>
-                      )}
-                      {kind === "pharmacy" && (so.customerPhone || order.userId?.phone) && (
-                        <span className="inline-flex items-center gap-1">
-                          <Phone className="w-4 h-4" />{so.customerPhone || order.userId?.phone}
-                        </span>
                       )}
                       {so.scheduledDate && (
                         <span className="inline-flex items-center gap-1">

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { protect, restrictTo } from '../Middleware/Auth.middleware.js';
 import {
   createPaymentIntent, confirmMockPayment, paymentWebhook, verifySessionPayment, getTransactionHistory, getTransaction, refundTransaction,
+  createBankTransfer, submitBankReference, vendorConfirmPayment,
 } from '../Controllers/Payment.controller.js';
 
 const router = Router();
@@ -11,6 +12,9 @@ router.post('/webhook', paymentWebhook);
 
 router.use(protect);
 router.post('/intent', createPaymentIntent);
+router.post('/bank-transfer', createBankTransfer);
+router.post('/vendor-confirm', vendorConfirmPayment);
+router.post('/:id/bank-reference', submitBankReference);
 router.post('/verify-session', verifySessionPayment);
 router.get('/history', getTransactionHistory);
 router.post('/:id/confirm', confirmMockPayment);
