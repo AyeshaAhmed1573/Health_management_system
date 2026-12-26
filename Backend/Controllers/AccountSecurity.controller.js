@@ -7,6 +7,7 @@ import { notify } from '../Services/notificationService.js';
 import { createAuditLog } from '../Services/auditLogService.js';
 import { getUserId } from '../utils/access.js';
 import { isStrongPassword } from '../utils/validators.js';
+import { serverError } from '../utils/httpError.js';
 
 const sha256 = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');
 const safeEq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -30,7 +31,7 @@ export async function forgotPassword(req, res) {
       user.resetPasswordExpiry = new Date(Date.now() + 30 * 60 * 1000);
       await user.save();
       const base = process.env.FRONTEND_URL || 'http://localhost:5173';
-      const link = `${base}/reset-password?token=${token}&email=${encodeURIComponent(user.email)}`;
+      const link = `${base}/reset-password?token=${token}&email=${encodeURIComponent(user.email)}&role=${encodeURIComponent(user.role || '')}`;
       await sendMail({
         to: user.email, subject: 'Reset your Intelli Health password',
         text: `Use this link within 30 minutes to reset your password:\n${link}\n\nIf you didn't ask for this, ignore this email.`,
@@ -112,7 +113,7 @@ export async function startEnableTwoFactor(req, res) {
     await issueTwoFactorCode(user);
     res.json({ success: true, message: 'Verification code sent to your email' });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -126,7 +127,7 @@ export async function confirmEnableTwoFactor(req, res) {
     await audit(req, user._id, 'two_factor_changed');
     res.json({ success: true, message: 'Two-factor authentication enabled' });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -140,7 +141,7 @@ export async function disableTwoFactor(req, res) {
     await audit(req, user._id, 'two_factor_changed');
     res.json({ success: true, message: 'Two-factor authentication disabled' });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    serverError(res, err);
   }
 }
 

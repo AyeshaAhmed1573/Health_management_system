@@ -2,7 +2,9 @@ import { Link, useLocation } from "wouter";
 
 import { useAuth } from "@/hooks/use-auth";
 
-import { HeartPulse, UserCircle, LogOut, Menu, Activity, Pill, Bot, Users, MessageSquare, FileText, LayoutDashboard, CalendarCheck, ShieldCheck } from "lucide-react";
+import { HeartPulse, UserCircle, Menu, Activity, Pill, Bot, Users, MessageSquare, FileText, LayoutDashboard, CalendarCheck, ShieldCheck } from "lucide-react";
+
+import LogoutButton from "@/components/ui/LogoutButton";
 
 import { Button } from "@/components/ui/button";
 
@@ -152,9 +154,7 @@ export default function Navbar() {
             {isAuthenticated && user ? (
 
               <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => logout()} title="Log out">
-                  <LogOut className="h-5 w-5" />
-                </Button>
+                <LogoutButton variant="icon" />
 
                 <DropdownMenu>
 
@@ -194,13 +194,7 @@ export default function Navbar() {
 
                   <DropdownMenuSeparator />
 
-                  <DropdownMenuItem onClick={() => logout()} className="text-destructive cursor-pointer focus:bg-destructive/10">
-
-                    <LogOut className="mr-2 h-4 w-4" />
-
-                    <span>Log out</span>
-
-                  </DropdownMenuItem>
+                  <LogoutButton variant="menu" />
 
                 </DropdownMenuContent>
 
@@ -323,7 +317,7 @@ export default function Navbar() {
 
                     >
 
-                      {isAuthenticated ? "Log Out" : "Log In"}
+                      {isAuthenticated ? "Log out" : "Log In"}
 
                     </Button>
 

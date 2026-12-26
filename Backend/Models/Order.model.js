@@ -150,6 +150,15 @@ const subOrderSchema = new mongoose.Schema(
       province: String,
       postalCode: String,
     },
+    // Customer contact captured at checkout (optional so older orders still load)
+    customerName: {
+      type: String,
+      trim: true,
+    },
+    customerPhone: {
+      type: String,
+      trim: true,
+    },
     homeCollection: {
       type: Boolean,
       default: false,

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Activity, Heart, Scale, Droplet, Calculator } from 'lucide-react';
 import { healthReadingsApi } from '@/lib/api';
+import { friendlyError } from '../../lib/errors';
 
 const COLORS = {
   primary: '#6FB3B5',
@@ -89,7 +90,7 @@ export default function AddHealthReadingModal({ isOpen, onClose, profileId, onAd
         throw new Error(result.message || 'Failed to add reading');
       }
     } catch (err) {
-      setError(err.message);
+      setError(friendlyError(err));
     } finally {
       setLoading(false);
     }

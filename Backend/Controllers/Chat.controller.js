@@ -1,5 +1,6 @@
 import Conversation from '../Models/Conversation.model.js';
 import Message from '../Models/Message.model.js';
+import { serverError } from '../utils/httpError.js';
 
 // CREATE CONVERSATION
 export async function createConversation(req, res) {
@@ -21,7 +22,7 @@ export async function createConversation(req, res) {
       conversation,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -40,7 +41,7 @@ export async function getUserConversations(req, res) {
 
     res.status(200).json({ conversations });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -65,7 +66,7 @@ export async function getConversation(req, res) {
 
     res.status(200).json({ conversation, messages });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -98,7 +99,7 @@ export async function saveMessage(req, res) {
       message: newMessage,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -128,7 +129,7 @@ export async function updateConversation(req, res) {
       conversation,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -148,6 +149,6 @@ export async function deleteConversation(req, res) {
 
     res.status(200).json({ message: 'Conversation deleted successfully' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

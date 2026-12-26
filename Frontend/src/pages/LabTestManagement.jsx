@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
+import { friendlyError } from '../lib/errors';
 
 const SAMPLE_TYPES = ['blood', 'urine', 'stool', 'swab', 'tissue', 'saliva', 'other'];
 
@@ -41,7 +42,7 @@ export default function LabTestManagement() {
       if (!res.ok || !data.success) throw new Error(data.error || data.message || 'Could not load tests');
       setTests(data.data.tests || []);
     } catch (e) {
-      setError(e.message);
+      setError(friendlyError(e));
     } finally {
       setLoading(false);
     }
@@ -90,7 +91,7 @@ export default function LabTestManagement() {
       reset();
       load();
     } catch (err) {
-      alert(err.message);
+      alert(friendlyError(err));
     } finally {
       setSaving(false);
     }
@@ -103,7 +104,7 @@ export default function LabTestManagement() {
       const data = await res.json();
       if (!res.ok || !data.success) throw new Error(data.error || data.message || 'Could not delete');
       load();
-    } catch (err) { alert(err.message); }
+    } catch (err) { alert(friendlyError(err)); }
   };
 
   return (
@@ -154,7 +155,7 @@ export default function LabTestManagement() {
       )}
 
       {loading ? <p className="text-muted-foreground">Loading…</p>
-        : error ? <p className="text-red-600">{error}</p>
+        : error ? <p className="text-destructive">{error}</p>
         : tests.length === 0 ? <p className="text-muted-foreground">No tests yet. Click "Add Test" to publish your first one — patients will see it on your laboratory profile.</p>
         : (
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">

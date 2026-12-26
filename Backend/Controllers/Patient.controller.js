@@ -1,6 +1,7 @@
 import PatientProfile from '../Models/PatientProfile.model.js';
 import { authorizeProfileAccess, getUserId, isAdmin } from '../utils/access.js';
 import { createAuditLog } from '../Services/auditLogService.js';
+import { serverError } from '../utils/httpError.js';
 
 const POPULATE = ['userId', 'name email phone'];
 const deny = (res, a) => res.status(a.status).json({ message: a.reason });
@@ -54,7 +55,7 @@ export async function createPatientProfile(req, res) {
     await audit(req, 'profile_created', patientProfile._id, { newState: { relationship: rel } });
     res.status(201).json({ message: 'Patient profile created successfully', patientProfile });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -76,7 +77,7 @@ export async function getAllPatientProfiles(req, res) {
       .sort({ createdAt: -1 });
     res.status(200).json({ patientProfiles });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -89,7 +90,7 @@ export async function getPatientProfileById(req, res) {
     await audit(req, 'profile_viewed', patientProfile._id, { reason: access.relation });
     res.status(200).json({ patientProfile });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -107,7 +108,7 @@ export async function getPatientProfileByUserId(req, res) {
     }
     res.status(200).json({ patientProfiles });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -125,7 +126,7 @@ export async function updatePatientProfile(req, res) {
     const patientProfile = await access.profile.populate(...POPULATE);
     res.status(200).json({ message: 'Patient profile updated successfully', patientProfile });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -155,7 +156,7 @@ const listEndpoint = ({ field, bodyKey, label, add }) => async (req, res) => {
       patientProfile,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 };
 
@@ -176,6 +177,6 @@ export async function deletePatientProfile(req, res) {
     await audit(req, 'profile_deleted', access.profile._id);
     res.status(200).json({ message: 'Patient profile deleted successfully' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

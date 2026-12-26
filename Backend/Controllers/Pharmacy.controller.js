@@ -1,5 +1,6 @@
 import Pharmacy from '../Models/Pharmacy.model.js';
 import User from '../Models/User.model.js';
+import { serverError } from '../utils/httpError.js';
 
 // CREATE PHARMACY PROFILE
 export async function createPharmacyProfile(req, res) {
@@ -51,7 +52,7 @@ export async function createPharmacyProfile(req, res) {
       pharmacy,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -70,7 +71,7 @@ export async function getAllPharmacies(req, res) {
 
     res.status(200).json({ pharmacies });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -84,7 +85,7 @@ export async function getPharmacyById(req, res) {
     
     res.status(200).json({ pharmacy });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -98,7 +99,7 @@ export async function getPharmacyByUserId(req, res) {
     
     res.status(200).json({ pharmacy });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -138,7 +139,7 @@ export async function updatePharmacyProfile(req, res) {
       pharmacy,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -169,7 +170,7 @@ export async function addDeliveryArea(req, res) {
       pharmacy: updatedPharmacy,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -196,7 +197,7 @@ export async function removeDeliveryArea(req, res) {
       pharmacy: updatedPharmacy,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -222,7 +223,7 @@ export async function verifyPharmacy(req, res) {
       pharmacy,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -252,7 +253,7 @@ export async function updatePharmacyRating(req, res) {
       pharmacy,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -264,6 +265,6 @@ export async function deletePharmacy(req, res) {
 
     res.status(200).json({ message: 'Pharmacy profile deleted successfully' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

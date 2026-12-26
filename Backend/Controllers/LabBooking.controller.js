@@ -5,6 +5,7 @@ import {
   uploadReport,
   getBookingStatistics,
 } from '../Services/labBookingService.js';
+import { clientError } from '../utils/httpError.js';
 
 export async function getLabBookingsController(req, res) {
   try {
@@ -22,10 +23,7 @@ export async function getLabBookingsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -39,10 +37,7 @@ export async function getLabBookingByIdController(req, res) {
       data: booking,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -66,10 +61,7 @@ export async function updateBookingStatusController(req, res) {
       message: 'Booking status updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -92,10 +84,7 @@ export async function uploadReportController(req, res) {
       message: 'Report uploaded successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -109,9 +98,6 @@ export async function getBookingStatisticsController(req, res) {
       data: statistics,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }

@@ -2,6 +2,7 @@ import Doctor from '../Models/Doctor.model.js';
 import User from '../Models/User.model.js';
 import multer from 'multer';
 import { emitDoctorDashboardRefresh } from '../socket/socketServer.js';
+import { serverError } from '../utils/httpError.js';
 
 // Configure multer for file uploads
 const storage = multer.memoryStorage();
@@ -64,7 +65,7 @@ export async function registerDoctor(req, res) {
     });
   } catch (err) {
     console.error('Doctor registration error:', err);
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -116,7 +117,7 @@ export async function createDoctorProfile(req, res) {
       doctor,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -135,7 +136,7 @@ export async function getAllDoctors(req, res) {
 
     res.status(200).json({ doctors });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -149,7 +150,7 @@ export async function getDoctorById(req, res) {
     
     res.status(200).json({ doctor });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -163,7 +164,7 @@ export async function getDoctorByUserId(req, res) {
     
     res.status(200).json({ doctor });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -226,7 +227,7 @@ export async function updateDoctorProfile(req, res) {
       doctor,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -248,7 +249,7 @@ export async function updateAvailableSlots(req, res) {
       doctor,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -274,7 +275,7 @@ export async function verifyDoctor(req, res) {
       doctor,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -306,7 +307,7 @@ export async function updateDoctorRating(req, res) {
       doctor,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -318,7 +319,7 @@ export async function deleteDoctor(req, res) {
 
     res.status(200).json({ message: 'Doctor profile deleted successfully' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -336,6 +337,6 @@ export async function getDoctorsBySpecialization(req, res) {
 
     res.status(200).json({ doctors });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

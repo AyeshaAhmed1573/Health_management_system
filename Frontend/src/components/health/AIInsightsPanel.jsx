@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { API_BASE, getStoredToken } from "@/lib/session";
 import { Sparkles, RefreshCw, CheckCircle2, AlertTriangle, Lightbulb } from "lucide-react";
+import { friendlyError } from '../../lib/errors';
 
 const COLORS = { text: "#2F3A40", muted: "#7A8A92", primary: "#6FB3B5", primaryDark: "#4E8C8E", secondary: "#DCE8EE", card: "#FFFFFF" };
 
@@ -33,7 +34,7 @@ export default function AIInsightsPanel({ profileId, refreshKey }) {
       if (!res.ok) throw new Error(data.error || "Could not load insights");
       setState({ loading: false, error: "", data });
     } catch (e) {
-      setState({ loading: false, error: e.message, data: null });
+      setState({ loading: false, error: friendlyError(e, 'Could not load AI insights'), data: null });
     }
   }, [profileId]);
 

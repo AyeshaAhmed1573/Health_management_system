@@ -6,6 +6,7 @@ import { MessageCircle, Send } from "lucide-react";
 import { appointmentChatApi } from "@/lib/api";
 import { useAuth } from "@/lib/authContext";
 import { getSocket } from "@/lib/socket";
+import { friendlyError } from '../../lib/errors';
 
 const sid = (value) => String(value?._id || value || "");
 const messageId = (message) => String(message?._id || message?.id || "");
@@ -72,7 +73,7 @@ export default function AppointmentChatDialog({ appointment, open, onOpenChange 
       setMessages([]);
       setOtherParticipant(null);
       setCanSend(false);
-      setError(err.message || "Could not load chat");
+      setError(friendlyError(err, 'Could not load chat'));
     } finally {
       setLoading(false);
     }
@@ -223,7 +224,7 @@ export default function AppointmentChatDialog({ appointment, open, onOpenChange 
           setDraft("");
           if (response.message) setMessages((prev) => upsertMessage(prev, response.message));
         } else {
-          setError(response?.error || "Message failed to send");
+          setError(friendlyError(response?.error, 'Message failed to send'));
         }
       });
       return;
@@ -234,7 +235,7 @@ export default function AppointmentChatDialog({ appointment, open, onOpenChange 
       setDraft("");
       if (data.message) setMessages((prev) => upsertMessage(prev, data.message));
     } catch (err) {
-      setError(err.message || "Message failed to send");
+      setError(friendlyError(err, 'Message failed to send'));
     } finally {
       setSending(false);
     }

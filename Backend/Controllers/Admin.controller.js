@@ -5,6 +5,7 @@ import User from '../Models/User.model.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { isStrongPassword } from '../utils/validators.js';
+import { serverError } from '../utils/httpError.js';
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -54,7 +55,7 @@ export async function adminSignup(req, res) {
       user: { id: user._id, name: user.name, email: user.email, role: user.role },
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -121,7 +122,7 @@ export async function getAllPendingApprovals(req, res) {
       totalPending: pendingDoctors.length + pendingLaboratories.length + pendingPharmacies.length
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -188,7 +189,7 @@ export async function getAllApprovedEntities(req, res) {
       totalApproved: approvedDoctors.length + approvedLaboratories.length + approvedPharmacies.length
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -255,7 +256,7 @@ export async function getAllRejectedEntities(req, res) {
       totalRejected: rejectedDoctors.length + rejectedLaboratories.length + rejectedPharmacies.length
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -283,7 +284,7 @@ export async function approveDoctor(req, res) {
       doctor
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -308,7 +309,7 @@ export async function rejectDoctor(req, res) {
       doctor
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -336,7 +337,7 @@ export async function approveLaboratory(req, res) {
       laboratory
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -361,7 +362,7 @@ export async function rejectLaboratory(req, res) {
       laboratory
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -389,7 +390,7 @@ export async function approvePharmacy(req, res) {
       pharmacy
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -414,7 +415,7 @@ export async function rejectPharmacy(req, res) {
       pharmacy
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -454,6 +455,6 @@ export async function getAdminDashboardStats(req, res) {
       }
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

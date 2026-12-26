@@ -8,6 +8,7 @@ import { issueTwoFactorCode } from './AccountSecurity.controller.js';
 import { createAuditLog } from '../Services/auditLogService.js';
 import { DEFAULT_SLOTS } from '../utils/availability.js';
 import { isStrongPassword } from '../utils/validators.js';
+import { serverError } from '../utils/httpError.js';
 
 // Roles that need admin approval -> their profile model.
 const PROFILE_MODELS = {
@@ -138,7 +139,7 @@ export async function register(req, res) {
       requiresApproval: false,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -197,7 +198,7 @@ export async function login(req, res) {
       },
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -208,7 +209,7 @@ export async function getMe(req, res) {
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.status(200).json({ user });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -228,7 +229,7 @@ export async function getPendingUsers(req, res) {
 
     res.status(200).json({ pendingUsers });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -254,7 +255,7 @@ export async function approveUser(req, res) {
       user: { id: user._id, name: user.name, email: user.email, role: user.role, isVerified: user.isVerified },
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -278,6 +279,6 @@ export async function rejectUser(req, res) {
 
     res.status(200).json({ message: 'User rejected' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

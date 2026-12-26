@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { appointmentsApi } from "@/lib/api";
 import { Clock } from "lucide-react";
+import { friendlyError } from '../../lib/errors';
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const blank = () => Object.fromEntries(DAYS.map((d) => [d, { on: false, startTime: "09:00", endTime: "17:00", slotDurationMinutes: 30 }]));
@@ -22,7 +23,7 @@ export default function AvailabilityEditor() {
       d.availableSlots.forEach((s) => { w[s.day] = { on: true, startTime: s.startTime, endTime: s.endTime, slotDurationMinutes: s.slotDurationMinutes || 30 }; });
       setWeek(w);
       setIsDefault(d.isDefault);
-    }).catch((e) => toast({ title: "Could not load hours", description: e.message, variant: "destructive" }));
+    }).catch((e) => toast({ title: "Could not load hours", description: friendlyError(e), variant: "destructive" }));
   }, [open, toast]);
 
   const set = (day, k, v) => setWeek((w) => ({ ...w, [day]: { ...w[day], [k]: v } }));
@@ -35,7 +36,7 @@ export default function AvailabilityEditor() {
       setIsDefault(false);
       toast({ title: "Availability saved" });
     } catch (e) {
-      toast({ title: "Could not save", description: e.message, variant: "destructive" });
+      toast({ title: "Could not save", description: friendlyError(e), variant: "destructive" });
     } finally { setBusy(false); }
   };
 

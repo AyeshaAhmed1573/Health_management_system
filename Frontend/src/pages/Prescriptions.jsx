@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfiles } from "@/hooks/use-profiles";
 import { prescriptionsApi, pharmaciesApi } from "@/lib/api";
 import { Pill, Send } from "lucide-react";
+import { friendlyError } from '../lib/errors';
 
 const fmtDate = (iso) => new Date(iso).toLocaleDateString([], { dateStyle: "medium" });
 
@@ -44,7 +45,7 @@ export default function Prescriptions() {
     try {
       const d = isPharmacy ? await prescriptionsApi.sharedWithMe() : profileId ? await prescriptionsApi.byProfile(profileId) : { prescriptions: [] };
       setItems(d.prescriptions || []);
-    } catch (e) { setError(e.message); }
+    } catch (e) { setError(friendlyError(e)); }
     finally { setLoading(false); }
   };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [profileId, isPharmacy]);
@@ -54,7 +55,7 @@ export default function Prescriptions() {
     if (!pharmacyId) return;
     if (!window.confirm("Share this prescription with the selected pharmacy? They will be able to see the medicines.")) return;
     try { await prescriptionsApi.shareWithPharmacy(rx._id, pharmacyId); toast({ title: "Prescription sent to pharmacy" }); load(); }
-    catch (e) { toast({ title: "Could not share", description: e.message, variant: "destructive" }); }
+    catch (e) { toast({ title: "Could not share", description: friendlyError(e), variant: "destructive" }); }
   };
 
   return (

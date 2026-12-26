@@ -191,7 +191,7 @@ export const sendOTP = async (req, res) => {
     
     res.status(500).json({
       success: false,
-      error: `Failed to send OTP: ${error.message}`,
+      error: 'Failed to send the OTP email. Please try again later.',
     });
   }
 };

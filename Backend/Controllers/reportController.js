@@ -8,6 +8,7 @@ import PatientProfile from '../Models/PatientProfile.model.js';
 import HealthReading from '../Models/HealthReading.model.js';
 import { analyzeReportFile, loadReportFile, buildHealthInsights } from '../Services/reportFileAnalysis.js';
 import { emitProfileDashboardRefresh } from '../socket/socketServer.js';
+import { serverError } from '../utils/httpError.js';
 
 // Reads the stored file with Gemini and returns fields to merge into a report; never throws.
 async function aiFieldsFromFile(source, category, title) {
@@ -270,7 +271,7 @@ export async function uploadReport(req, res) {
     }
   } catch (error) {
     console.error('Error uploading report:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -308,7 +309,7 @@ export async function getReportFolders(req, res) {
     res.status(200).json(foldersMap);
   } catch (error) {
     console.error('Error fetching report folders:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -322,7 +323,7 @@ export async function getReportsByCategory(req, res) {
     res.status(200).json(reports);
   } catch (error) {
     console.error('Error fetching reports by category:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -356,7 +357,7 @@ export async function getComparisonDataController(req, res) {
     });
   } catch (error) {
     console.error('Error getting comparison data:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -373,7 +374,7 @@ export async function getReportById(req, res) {
     res.status(200).json(report);
   } catch (error) {
     console.error('Error fetching report by ID:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -401,7 +402,7 @@ export async function deleteReport(req, res) {
     });
   } catch (error) {
     console.error('Error deleting report:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -458,7 +459,7 @@ export async function reanalyzeReport(req, res) {
     });
   } catch (error) {
     console.error('Error re-analyzing report:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -490,7 +491,7 @@ export async function updateReportValues(req, res) {
     });
   } catch (error) {
     console.error('Error updating report values:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -510,7 +511,7 @@ export async function getReportsByTestType(req, res) {
     res.status(200).json(reports);
   } catch (error) {
     console.error('Error fetching reports by test type:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -612,7 +613,7 @@ export async function getComparisonByTestType(req, res) {
     });
   } catch (error) {
     console.error('Error getting comparison data:', error);
-    res.status(500).json({ success: false, error: error.message });
+    serverError(res, error);
   }
 }
 
@@ -701,7 +702,7 @@ export async function getHealthInsights(req, res) {
     res.json({ success: true, insights, basedOn: { reports: reports.length, readings: readings.length }, generatedAt: new Date() });
   } catch (error) {
     const status = error.code === 'NO_KEY' ? 503 : 502;
-    res.status(status).json({ success: false, error: error.code === 'NO_KEY' ? 'AI is not configured on the server (GEMINI_API_KEY).' : `AI insights are unavailable right now: ${error.message}` });
+    res.status(status).json({ success: false, error: 'AI insights are unavailable right now. Please try again later.' });
   }
 }
 

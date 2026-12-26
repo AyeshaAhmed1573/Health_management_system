@@ -3,8 +3,12 @@ import Appointment from '../Models/Appointment.model.js';
 import Doctor from '../Models/Doctor.model.js';
 import { getUserId, isAdmin } from '../utils/access.js';
 import { createAuditLog } from '../Services/auditLogService.js';
+import { serverError } from '../utils/httpError.js';
 
-const fail = (res, status, error) => res.status(status).json({ success: false, error });
+const fail = (res, status, error) =>
+  status >= 500
+    ? serverError(res, error, 'request')
+    : res.status(status).json({ success: false, error });
 
 // Time window: 2 minutes before to 30 minutes after appointment
 const CALL_WINDOW_BEFORE_MINUTES = 2;
@@ -110,7 +114,7 @@ export async function startVideoCall(req, res) {
       videoCallStatus: appt.videoCallStatus,
     });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -157,7 +161,7 @@ export async function endVideoCall(req, res) {
       durationSeconds,
     });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -195,6 +199,6 @@ export async function getVideoCallStatus(req, res) {
       slotTime: appt.slotTime,
     });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }

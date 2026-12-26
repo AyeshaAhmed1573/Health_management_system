@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Plus, Trash2, Save, AlertCircle } from 'lucide-react';
 import { reportsApi } from '@/lib/api';
+import { friendlyError } from '../../lib/errors';
 
 const COLORS = {
   primary: '#6FB3B5',
@@ -54,7 +55,7 @@ export default function ReportValueEditor({ report, onClose }) {
       onClose();
     } catch (err) {
       console.error('Failed to update values:', err);
-      setError(err.message || 'Failed to update values');
+      setError(friendlyError(err, 'Failed to update values'));
     } finally {
       setSaving(false);
     }

@@ -4,6 +4,7 @@ import {
   getRecentOrders,
   getRecentReviews,
 } from '../Services/dashboardService.js';
+import { clientError } from '../utils/httpError.js';
 
 // Get vendor dashboard overview
 export async function getVendorDashboardController(req, res) {
@@ -16,10 +17,7 @@ export async function getVendorDashboardController(req, res) {
       data: dashboard,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -35,10 +33,7 @@ export async function getSalesChartDataController(req, res) {
       data,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -54,10 +49,7 @@ export async function getRecentOrdersController(req, res) {
       data: orders,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -72,9 +64,6 @@ export async function getRecentReviewsController(req, res) {
       data: reviews,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }

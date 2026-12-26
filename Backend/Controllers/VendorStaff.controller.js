@@ -7,6 +7,7 @@ import {
   removeStaff,
   loginStaff,
 } from '../Services/vendorStaffService.js';
+import { clientError } from '../utils/httpError.js';
 
 // Invite staff member
 export async function inviteStaffController(req, res) {
@@ -34,10 +35,7 @@ export async function inviteStaffController(req, res) {
       message: 'Staff member invited successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -52,10 +50,7 @@ export async function getVendorStaffController(req, res) {
       data: staff,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -70,10 +65,7 @@ export async function getStaffByIdController(req, res) {
       data: staff,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -91,10 +83,7 @@ export async function updateStaffPermissionsController(req, res) {
       message: 'Staff permissions updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -112,10 +101,7 @@ export async function updateStaffStatusController(req, res) {
       message: 'Staff status updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -131,10 +117,7 @@ export async function removeStaffController(req, res) {
       message: 'Staff member removed successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -174,9 +157,6 @@ export async function loginStaffController(req, res) {
       message: 'Login successful',
     });
   } catch (error) {
-    res.status(401).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 401);
   }
 }

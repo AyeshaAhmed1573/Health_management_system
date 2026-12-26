@@ -11,6 +11,7 @@ import { getSocket } from "@/lib/socket";
 import { getStoredToken } from "@/lib/session";
 import VideoCall from "@/components/video-call/VideoCall";
 import { Stethoscope, Video, MessageCircle, Clock } from "lucide-react";
+import { friendlyError } from '../lib/errors';
 
 const FILTERS = ["all", "pending", "confirmed", "completed"];
 const fmt = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
@@ -34,7 +35,7 @@ export default function DoctorAppointments() {
       setItems(d.appointments || []);
       setNotes(Object.fromEntries((d.appointments || []).map((a) => [a._id, a.consultationNotes || ""])));
       setError("");
-    } catch (e) { setError(e.message); }
+    } catch (e) { setError(friendlyError(e)); }
     finally { setLoading(false); }
   }, [filter]);
   useEffect(() => { load(); }, [load]);
@@ -53,7 +54,7 @@ export default function DoctorAppointments() {
 
   const act = async (fn, okMsg) => {
     try { await fn(); toast({ title: okMsg }); load(); }
-    catch (e) { toast({ title: "Action failed", description: e.message, variant: "destructive" }); }
+    catch (e) { toast({ title: "Action failed", description: friendlyError(e), variant: "destructive" }); }
   };
 
   const startVideoCall = async (appointmentId) => {
@@ -62,7 +63,7 @@ export default function DoctorAppointments() {
       setVideoCall({ appointmentId, roomId: result.roomId });
       toast({ title: "Video call started" });
     } catch (e) {
-      toast({ title: "Could not start video call", description: e.message, variant: "destructive" });
+      toast({ title: "Could not start video call", description: friendlyError(e), variant: "destructive" });
     }
   };
 

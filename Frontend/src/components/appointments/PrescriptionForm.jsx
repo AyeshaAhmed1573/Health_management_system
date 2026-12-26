@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { prescriptionsApi } from "@/lib/api";
 import { X, Plus, Trash2 } from "lucide-react";
+import { friendlyError } from '../../lib/errors';
 
 const blank = () => ({ name: "", dosage: "", frequency: "", durationDays: "", instructions: "", reminderTimes: "" });
 
@@ -34,7 +35,7 @@ export default function PrescriptionForm({ appointment, onClose, onSaved }) {
       toast({ title: "Prescription issued" });
       onSaved?.();
       onClose();
-    } catch (e) { toast({ title: "Could not save", description: e.message, variant: "destructive" }); }
+    } catch (e) { toast({ title: "Could not save", description: friendlyError(e), variant: "destructive" }); }
     finally { setBusy(false); }
   };
 

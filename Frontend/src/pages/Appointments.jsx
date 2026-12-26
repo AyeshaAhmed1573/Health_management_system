@@ -10,6 +10,7 @@ import { getSocket } from "@/lib/socket";
 import { getStoredToken } from "@/lib/session";
 import VideoCall from "@/components/video-call/VideoCall";
 import { CalendarCheck, Video, MapPin, MessageCircle, Clock } from "lucide-react";
+import { friendlyError } from '../lib/errors';
 
 const FILTERS = ["all", "pending", "confirmed", "completed", "cancelled"];
 const fmt = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
@@ -30,7 +31,7 @@ export default function Appointments() {
       const d = await appointmentsApi.mine(filter === "all" ? {} : { status: filter });
       setItems(d.appointments || []);
       setError("");
-    } catch (e) { setError(e.message); }
+    } catch (e) { setError(friendlyError(e)); }
     finally { setLoading(false); }
   }, [filter]);
   useEffect(() => { load(); }, [load]);
@@ -50,7 +51,7 @@ export default function Appointments() {
   const cancel = async (a) => {
     if (!window.confirm("Cancel this appointment?")) return;
     try { await appointmentsApi.setStatus(a._id, "cancelled", "Cancelled by patient"); toast({ title: "Appointment cancelled" }); load(); }
-    catch (e) { toast({ title: "Could not cancel", description: e.message, variant: "destructive" }); }
+    catch (e) { toast({ title: "Could not cancel", description: friendlyError(e), variant: "destructive" }); }
   };
 
   const startVideoCall = async (appointmentId) => {
@@ -59,7 +60,7 @@ export default function Appointments() {
       setVideoCall({ appointmentId, roomId: result.roomId });
       toast({ title: "Video call started" });
     } catch (e) {
-      toast({ title: "Could not start video call", description: e.message, variant: "destructive" });
+      toast({ title: "Could not start video call", description: friendlyError(e), variant: "destructive" });
     }
   };
 

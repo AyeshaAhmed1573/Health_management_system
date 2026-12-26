@@ -18,6 +18,7 @@ import {
   getUserOrders,
   getOrderById,
 } from '../Services/patientMarketplaceService.js';
+import { clientError } from '../utils/httpError.js';
 
 // Product browsing
 export async function browseProductsController(req, res) {
@@ -35,10 +36,7 @@ export async function browseProductsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -52,10 +50,7 @@ export async function getProductDetailsController(req, res) {
       data: product,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -75,10 +70,7 @@ export async function browseLabTestsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -98,10 +90,7 @@ export async function browseLabPackagesController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -115,10 +104,7 @@ export async function getCartController(req, res) {
       data: cart,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -132,7 +118,7 @@ export async function getPharmacyProductsController(req, res) {
       : [];
     res.status(200).json({ success: true, data: { products } });
   } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
+    clientError(res, error, 400);
   }
 }
 
@@ -146,7 +132,7 @@ export async function getLaboratoryTestsController(req, res) {
       : [];
     res.status(200).json({ success: true, data: { tests } });
   } catch (error) {
-    res.status(400).json({ success: false, error: error.message });
+    clientError(res, error, 400);
   }
 }
 
@@ -160,10 +146,7 @@ export async function addToCartController(req, res) {
       message: 'Item added to cart',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -178,10 +161,7 @@ export async function updateCartItemController(req, res) {
       message: 'Cart item updated',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -196,10 +176,7 @@ export async function removeFromCartController(req, res) {
       message: 'Item removed from cart',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -213,10 +190,7 @@ export async function clearCartController(req, res) {
       message: 'Cart cleared',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -232,10 +206,7 @@ export async function checkoutController(req, res) {
       message: 'Order placed successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -256,10 +227,7 @@ export async function getUserOrdersController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -273,9 +241,6 @@ export async function getOrderByIdController(req, res) {
       data: order,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }

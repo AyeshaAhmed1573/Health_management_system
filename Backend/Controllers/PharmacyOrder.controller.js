@@ -5,6 +5,7 @@ import {
   verifyPrescription,
   getOrderStatistics,
 } from '../Services/pharmacyOrderService.js';
+import { clientError } from '../utils/httpError.js';
 
 // Get pharmacy orders
 export async function getPharmacyOrdersController(req, res) {
@@ -23,10 +24,7 @@ export async function getPharmacyOrdersController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -41,10 +39,7 @@ export async function getPharmacyOrderByIdController(req, res) {
       data: order,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -69,10 +64,7 @@ export async function updateOrderStatusController(req, res) {
       message: 'Order status updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -97,10 +89,7 @@ export async function verifyPrescriptionController(req, res) {
       message: approved ? 'Prescription verified successfully' : 'Prescription rejected',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -115,9 +104,6 @@ export async function getOrderStatisticsController(req, res) {
       data: statistics,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }

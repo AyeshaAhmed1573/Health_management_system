@@ -8,8 +8,12 @@ import { createAuditLog } from '../Services/auditLogService.js';
 import { effectiveSlots, validateSlots } from '../utils/availability.js';
 import { attachChatInfo, ensureAppointmentConversation } from '../Services/appointmentChatService.js';
 import { emitDoctorDashboardRefresh } from '../socket/socketServer.js';
+import { serverError } from '../utils/httpError.js';
 
-const fail = (res, status, error) => res.status(status).json({ success: false, error });
+const fail = (res, status, error) =>
+  status >= 500
+    ? serverError(res, error, 'request')
+    : res.status(status).json({ success: false, error });
 const audit = (req, action, appt, extra = {}) =>
   createAuditLog({
     userId: getUserId(req), action, entityType: 'Appointment', entityId: appt._id,
@@ -101,7 +105,7 @@ export async function bookAppointment(req, res) {
     emitDoctorDashboardRefresh(doctor.userId);
     res.status(201).json({ success: true, appointment });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -158,7 +162,7 @@ export async function getDoctorAvailability(req, res) {
       }),
     });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -178,7 +182,7 @@ export async function getMyAppointments(req, res) {
     );
     res.json({ success: true, appointments });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -198,7 +202,7 @@ export async function getDoctorAppointments(req, res) {
     );
     res.json({ success: true, appointments });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -221,7 +225,7 @@ export async function getAppointment(req, res) {
     if (r.error) return fail(res, r.status, r.error);
     res.json({ success: true, appointment: await populateAppt(Appointment.findById(r.appt._id)) });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -281,7 +285,7 @@ export async function updateAppointmentStatus(req, res) {
     await audit(req, 'appointment_status_changed', appt, { previousState: { status: previous }, newState: { status }, reason });
     res.json({ success: true, appointment: appt });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -296,7 +300,7 @@ export async function saveConsultationNotes(req, res) {
     await r.appt.save();
     res.json({ success: true, appointment: r.appt });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -307,7 +311,7 @@ export async function getMyAvailability(req, res) {
     if (!doctor) return fail(res, 404, 'Doctor profile not found');
     res.json({ success: true, availableSlots: effectiveSlots(doctor), isDefault: !doctor.availableSlots?.length });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -320,6 +324,6 @@ export async function setMyAvailability(req, res) {
     if (!doctor) return fail(res, 404, 'Doctor profile not found');
     res.json({ success: true, availableSlots: doctor.availableSlots });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }

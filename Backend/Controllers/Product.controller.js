@@ -12,6 +12,7 @@ import {
   getProductCategories,
 } from '../Services/productService.js';
 import { validateProductData, formatValidationErrors } from '../utils/validators.js';
+import { clientError } from '../utils/httpError.js';
 
 // Create product
 export async function createProductController(req, res) {
@@ -43,10 +44,7 @@ export async function createProductController(req, res) {
       message: 'Product created successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -67,10 +65,7 @@ export async function getVendorProductsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -85,10 +80,7 @@ export async function getProductByIdController(req, res) {
       data: product,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -104,10 +96,7 @@ export async function updateProductController(req, res) {
       message: 'Product updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -123,10 +112,7 @@ export async function deleteProductController(req, res) {
       message: 'Product deleted successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -144,10 +130,7 @@ export async function updateStockController(req, res) {
       message: 'Stock updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -161,10 +144,7 @@ export async function getLowStockProductsController(req, res) {
       data: products,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -178,10 +158,7 @@ export async function getNearExpiryProductsController(req, res) {
       data: products,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -195,10 +172,7 @@ export async function getOutOfStockProductsController(req, res) {
       data: products,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -212,10 +186,7 @@ export async function getInventorySummaryController(req, res) {
       data: summary,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -229,9 +200,6 @@ export async function getProductCategoriesController(req, res) {
       data: categories,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }

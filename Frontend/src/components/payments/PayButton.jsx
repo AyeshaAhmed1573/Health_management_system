@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { paymentsApi } from "@/lib/api";
 import { CreditCard, CheckCircle2 } from "lucide-react";
+import { friendlyError } from '../../lib/errors';
 
 /**
  * Pays for an appointment / lab booking / pharmacy order.
@@ -43,7 +44,7 @@ export default function PayButton({ kind, refId, amount, paid, onPaid, label = "
         }
       }
     } catch (err) {
-      toast({ title: "Payment failed", description: err.message, variant: "destructive" });
+      toast({ title: "Payment failed", description: friendlyError(err), variant: "destructive" });
     } finally {
       setBusy(false);
     }

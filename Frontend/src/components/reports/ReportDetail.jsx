@@ -23,6 +23,7 @@ import {
   Calendar,
   ShieldAlert,
 } from "lucide-react";
+import { friendlyError } from '../../lib/errors';
 
 export default function ReportDetail({ reportId, open, onOpenChange, onCompare }) {
   const queryClient = useQueryClient();
@@ -61,7 +62,7 @@ export default function ReportDetail({ reportId, open, onOpenChange, onCompare }
     onError: (err) => {
       toast({
         title: "Error",
-        description: err.message || "Failed to re-analyze report",
+        description: friendlyError(err, "Failed to re-analyze report"),
         variant: "destructive",
       });
     },
@@ -159,7 +160,7 @@ export default function ReportDetail({ reportId, open, onOpenChange, onCompare }
                       onClick={() =>
                         /^(https?:|data:)/i.test(report.fileUrl)
                           ? window.open(report.fileUrl, "_blank")
-                          : openProtectedFile(`/api/reports/${report._id || report.id}/file`).catch((e) => alert(e.message))
+                          : openProtectedFile(`/api/reports/${report._id || report.id}/file`).catch((e) => alert(friendlyError(e)))
                       }
                       variant="outline"
                       size="sm"
