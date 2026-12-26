@@ -66,7 +66,6 @@ export function ContactDetails({ formData, updateFormData, errors = {}, onFieldB
               backgroundColor: '#FFFFFF',
             }}
              placeholder="02134940737"
-             maxLength={11}
           />
           {errors.contactPhone && (
             <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
@@ -91,7 +90,6 @@ export function ContactDetails({ formData, updateFormData, errors = {}, onFieldB
               backgroundColor: '#FFFFFF',
             }}
             placeholder="02134940737"
-            maxLength={11}
           />
           {errors.alternatePhone && (
             <p className="text-sm mt-2" style={{ color: '#d4183d' }}>
@@ -207,7 +205,6 @@ export function ContactDetails({ formData, updateFormData, errors = {}, onFieldB
               backgroundColor: '#FFFFFF',
             }}
             placeholder="0300xxxxxxx"
-            maxLength={11}
           />
           {errors.emergencyContact && (
             <p className="text-sm mt-2" style={{ color: '#d4183d' }}>

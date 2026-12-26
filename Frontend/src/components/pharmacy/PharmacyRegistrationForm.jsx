@@ -13,7 +13,7 @@ import { AccountSetup } from './AccountSetup';
 import { SuccessMessage } from './SuccessMessage';
 
 import { useAuth } from '@/lib/authContext';
-import { validateEmail, validatePassword, validatePhone, validateLandline, validateLicense } from '@/lib/validators';
+import { validateEmail, validatePassword, validatePhone, validateAnyPhone, validateLicense } from '@/lib/validators';
 import { useFieldValidation } from '@/hooks/use-field-validation';
 
 
@@ -108,9 +108,9 @@ export function PharmacyRegistrationForm() {
 
     contactEmail: validateEmail,
 
-    contactPhone: validateLandline,
+    contactPhone: (value) => validateAnyPhone(value),
 
-    alternatePhone: (value) => (value ? validateLandline(value) : ''),
+    alternatePhone: (value) => (value ? validateAnyPhone(value) : ''),
 
     emergencyContact: validatePhone,
 
@@ -335,7 +335,7 @@ export function PharmacyRegistrationForm() {
 
     setFormData(next);
 
-    if (RULES[field]) {
+    if (RULES[field] && !['contactPhone','alternatePhone','emergencyContact'].includes(field)) {
 
       validateField(field, value, next);
 

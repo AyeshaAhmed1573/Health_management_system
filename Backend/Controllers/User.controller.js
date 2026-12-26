@@ -1,5 +1,6 @@
 import User from '../Models/User.model.js';
 import { serverError } from '../utils/httpError.js';
+import { normalizePkPhone } from '../utils/validators.js';
 
 // GET ALL USERS (admin only)
 export async function getAllUsers(req, res) {
@@ -28,7 +29,7 @@ export async function updateUser(req, res) {
     const { name, phone } = req.body;
     const user = await User.findByIdAndUpdate(
       req.params.id,
-      { name, phone },
+      { name, phone: normalizePkPhone(phone) },
       { new: true }
     ).select('-passwordHash');
     if (!user) return res.status(404).json({ message: 'User not found' });

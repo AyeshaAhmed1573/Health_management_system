@@ -21,11 +21,11 @@ export function validateEmail(email) {
   return "";
 }
 
-// Pakistani mobile number: 03XXXXXXXXX (11 digits) or +92 3XX XXXXXXX.
-// Spaces and dashes are allowed.
+// Pakistani mobile number: 03XXXXXXXXX, +92XXXXXXXXXXX or +92 XXX XXXXXXX.
+// Spaces, dashes and brackets are allowed while typing.
 export function validatePhone(phone) {
   if (!phone) return "Phone number is required";
-  const cleaned = phone.replace(/[\s-]/g, "");
+  const cleaned = phone.replace(/[\s\-()]/g, "");
   if (!/^(\+92|0)3\d{9}$/.test(cleaned))
     return "Enter a valid Pakistani mobile number (e.g. +92 300 1234567)";
   return "";
@@ -33,7 +33,7 @@ export function validatePhone(phone) {
 
 // Converts 03001234567 to +923001234567 (use only if one stored format is wanted)
 export function normalizePhone(phone) {
-  const cleaned = phone.replace(/[\s-]/g, "");
+  const cleaned = phone.replace(/[\s\-()]/g, "");
   return cleaned.startsWith("0") ? "+92" + cleaned.slice(1) : cleaned;
 }
 
@@ -41,7 +41,8 @@ export function normalizePhone(phone) {
 // Karachi example: 02134940737 (021 + 8 digits).
 export function validateLandline(phone) {
   if (!phone) return "Phone number is required";
-  if (!/^0[1-9]\d{8,9}$/.test(phone.trim()))
+  const cleaned = phone.replace(/[\s\-()]/g, "");
+  if (!/^0[1-9]\d{8,9}$/.test(cleaned))
     return "Enter a landline with area code (e.g. 02134940737)";
   return "";
 }

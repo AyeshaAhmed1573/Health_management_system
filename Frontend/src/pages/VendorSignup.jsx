@@ -81,7 +81,7 @@ export default function VendorSignup() {
     const next = { ...ownerData, [field]: value };
     setOwnerData(next);
     const key = field === 'email' ? 'ownerEmail' : field === 'phone' ? 'ownerPhone' : field === 'password' ? 'ownerPassword' : null;
-    if (key) validateField(key, value, mergedForm());
+    if (key && field !== 'phone') validateField(key, value, mergedForm());
   };
 
   const handleSubmit = async (e) => {
@@ -188,7 +188,6 @@ export default function VendorSignup() {
                   <Input
                     id="ownerPhone"
                     placeholder="0300xxxxxxx"
-                    maxLength={11}
                     value={ownerData.phone}
                     onChange={(e) => handleOwnerChange('phone', e.target.value)}
                     onBlur={() => validateField('ownerPhone', ownerData.phone, mergedForm())}
@@ -335,14 +334,12 @@ export default function VendorSignup() {
                   <Input
                     id="contactPhone"
                     placeholder="02134940737"
-                    maxLength={11}
                     value={vendorData.contactInfo.phone}
                     onChange={(e) => {
                       setVendorData({
                         ...vendorData,
                         contactInfo: { ...vendorData.contactInfo, phone: e.target.value }
                       });
-                      validateField('contactPhone', e.target.value, mergedForm());
                     }}
                     onBlur={() => validateField('contactPhone', vendorData.contactInfo.phone, mergedForm())}
                   />

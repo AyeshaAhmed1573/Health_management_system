@@ -64,7 +64,7 @@ export function ProfessionalDetailsForm({
       const next = { ...formData, ...data };
       updateFormData(data);
       Object.keys(data).forEach((field) => {
-        if (PRO_RULES[field]) validateField(field, next[field], next);
+        if (!['hospitalPhone','clinicPhone'].includes(field) && PRO_RULES[field]) validateField(field, next[field], next);
       });
     };
 
