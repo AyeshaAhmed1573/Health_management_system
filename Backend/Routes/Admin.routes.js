@@ -42,7 +42,7 @@ router.post('/signup', adminSignup);
 // Private uploads (licences, ID documents) are no longer public static files; admins fetch them here.
 const UPLOAD_ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'uploads');
 const PRIVATE_FOLDERS = new Set(['doctor-documents', 'licenses', 'prescriptions', 'reports']);
-router.get('/files/:folder/:filename', protect, restrictTo('admin'), (req, res) => {
+router.get('/files/:folder/:filename', protect, restrictTo('admin', 'super_admin'), (req, res) => {
   const { folder, filename } = req.params;
   if (!PRIVATE_FOLDERS.has(folder)) return res.status(404).json({ message: 'File not found' });
   const file = path.join(UPLOAD_ROOT, folder, path.basename(filename)); // basename blocks ../ traversal
@@ -50,44 +50,44 @@ router.get('/files/:folder/:filename', protect, restrictTo('admin'), (req, res) 
   res.sendFile(file);
 });
 
-router.get('/dashboard/stats', protect, restrictTo('admin'), getAdminDashboardStats);
-router.get('/approvals/pending', protect, restrictTo('admin'), getAllPendingApprovals);
-router.get('/approvals/approved', protect, restrictTo('admin'), getAllApprovedEntities);
-router.get('/approvals/rejected', protect, restrictTo('admin'), getAllRejectedEntities);
+router.get('/dashboard/stats', protect, restrictTo('admin', 'super_admin'), getAdminDashboardStats);
+router.get('/approvals/pending', protect, restrictTo('admin', 'super_admin'), getAllPendingApprovals);
+router.get('/approvals/approved', protect, restrictTo('admin', 'super_admin'), getAllApprovedEntities);
+router.get('/approvals/rejected', protect, restrictTo('admin', 'super_admin'), getAllRejectedEntities);
 
 // Doctor approval routes
-router.put('/doctors/:id/approve', protect, restrictTo('admin'), approveDoctor);
-router.put('/doctors/:id/reject', protect, restrictTo('admin'), rejectDoctor);
+router.put('/doctors/:id/approve', protect, restrictTo('admin', 'super_admin'), approveDoctor);
+router.put('/doctors/:id/reject', protect, restrictTo('admin', 'super_admin'), rejectDoctor);
 
 // Laboratory approval routes
-router.put('/laboratories/:id/approve', protect, restrictTo('admin'), approveLaboratory);
-router.put('/laboratories/:id/reject', protect, restrictTo('admin'), rejectLaboratory);
+router.put('/laboratories/:id/approve', protect, restrictTo('admin', 'super_admin'), approveLaboratory);
+router.put('/laboratories/:id/reject', protect, restrictTo('admin', 'super_admin'), rejectLaboratory);
 
 // Pharmacy approval routes
-router.put('/pharmacies/:id/approve', protect, restrictTo('admin'), approvePharmacy);
-router.put('/pharmacies/:id/reject', protect, restrictTo('admin'), rejectPharmacy);
+router.put('/pharmacies/:id/approve', protect, restrictTo('admin', 'super_admin'), approvePharmacy);
+router.put('/pharmacies/:id/reject', protect, restrictTo('admin', 'super_admin'), rejectPharmacy);
 
 // Super Admin routes for vendor marketplace
-router.get('/super/overview', protect, restrictTo('super_admin'), getPlatformOverviewController);
-router.get('/super/sales-chart', protect, restrictTo('super_admin'), getPlatformSalesChartController);
-router.get('/super/vendor-performance', protect, restrictTo('super_admin'), getVendorPerformanceController);
-router.get('/super/users', protect, restrictTo('super_admin'), getAllUsersController);
+router.get('/super/overview', protect, restrictTo('admin', 'super_admin'), getPlatformOverviewController);
+router.get('/super/sales-chart', protect, restrictTo('admin', 'super_admin'), getPlatformSalesChartController);
+router.get('/super/vendor-performance', protect, restrictTo('admin', 'super_admin'), getVendorPerformanceController);
+router.get('/super/users', protect, restrictTo('admin', 'super_admin'), getAllUsersController);
 
 // Commission management
-router.get('/super/commissions', protect, restrictTo('super_admin'), getCommissionSettingsController);
-router.post('/super/commissions', protect, restrictTo('super_admin'), createCommissionSettingController);
-router.put('/super/commissions/:commissionId', protect, restrictTo('super_admin'), updateCommissionSettingController);
-router.delete('/super/commissions/:commissionId', protect, restrictTo('super_admin'), deleteCommissionSettingController);
+router.get('/super/commissions', protect, restrictTo('admin', 'super_admin'), getCommissionSettingsController);
+router.post('/super/commissions', protect, restrictTo('admin', 'super_admin'), createCommissionSettingController);
+router.put('/super/commissions/:commissionId', protect, restrictTo('admin', 'super_admin'), updateCommissionSettingController);
+router.delete('/super/commissions/:commissionId', protect, restrictTo('admin', 'super_admin'), deleteCommissionSettingController);
 
 // Payout management
-router.get('/super/payouts/calculate', protect, restrictTo('super_admin'), calculatePayoutsController);
-router.post('/super/payouts', protect, restrictTo('super_admin'), createPayoutController);
-router.get('/super/payouts', protect, restrictTo('super_admin'), getPayoutsController);
-router.put('/super/payouts/:payoutId/status', protect, restrictTo('super_admin'), updatePayoutStatusController);
+router.get('/super/payouts/calculate', protect, restrictTo('admin', 'super_admin'), calculatePayoutsController);
+router.post('/super/payouts', protect, restrictTo('admin', 'super_admin'), createPayoutController);
+router.get('/super/payouts', protect, restrictTo('admin', 'super_admin'), getPayoutsController);
+router.put('/super/payouts/:payoutId/status', protect, restrictTo('admin', 'super_admin'), updatePayoutStatusController);
 
 // Catalog moderation
-router.put('/super/products/:productId/flag', protect, restrictTo('super_admin'), flagProductController);
-router.put('/super/lab-tests/:testId/flag', protect, restrictTo('super_admin'), flagLabTestController);
-router.put('/super/lab-packages/:packageId/flag', protect, restrictTo('super_admin'), flagLabPackageController);
+router.put('/super/products/:productId/flag', protect, restrictTo('admin', 'super_admin'), flagProductController);
+router.put('/super/lab-tests/:testId/flag', protect, restrictTo('admin', 'super_admin'), flagLabTestController);
+router.put('/super/lab-packages/:packageId/flag', protect, restrictTo('admin', 'super_admin'), flagLabPackageController);
 
 export default router;

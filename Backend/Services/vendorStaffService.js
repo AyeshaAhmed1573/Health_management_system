@@ -1,7 +1,7 @@
 import VendorStaff from '../Models/VendorStaff.model.js';
 import User from '../Models/User.model.js';
 import AuditLog from '../Models/AuditLog.model.js';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import { generateAccessToken, generateRefreshToken } from '../utils/auth.js';
 
 // Invite staff member

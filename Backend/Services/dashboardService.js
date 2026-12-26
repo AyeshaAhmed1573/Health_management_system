@@ -1,7 +1,11 @@
+import mongoose from 'mongoose';
 import Order from '../Models/Order.model.js';
 import Product from '../Models/Product.model.js';
 import Review from '../Models/Review.model.js';
 import Vendor from '../Models/Vendor.model.js';
+
+// aggregate() does not convert string IDs, so do it ourselves
+const toId = (id) => new mongoose.Types.ObjectId(id);
 
 // Money a vendor has actually earned: payment settled (online = paid via gateway,
 // COD = marked paid on delivery/report) and the sub-order not cancelled.
@@ -15,14 +19,16 @@ const earnedSubOrderMatch = (vendorId) => ({
 
 // Get vendor dashboard overview
 export async function getVendorDashboard(vendorId, vendorType) {
+  console.log('NEW DASHBOARD CODE'); // remove once confirmed
+  const id = toId(vendorId);
   const now = new Date();
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-  const startOfWeek = new Date(now);
-  startOfWeek.setDate(now.getDate() - now.getDay());
+  const startOfWeek = new Date(startOfToday);
+  startOfWeek.setDate(startOfToday.getDate() - startOfToday.getDay());
 
   const matchQuery = {
-    'subOrders.vendorId': vendorId,
+    'subOrders.vendorId': id,
     'subOrders.vendorType': vendorType,
   };
 
@@ -55,50 +61,51 @@ export async function getVendorDashboard(vendorId, vendorType) {
       createdAt: { $gte: startOfWeek },
     }),
     Order.countDocuments({
-      ...matchQuery,
-      $or: [
-        { 'subOrders.orderStatus': 'placed' },
-        { 'subOrders.orderStatus': 'verified' },
-        { 'subOrders.bookingStatus': 'booked' },
-        { 'subOrders.bookingStatus': 'sample_collected' },
-      ],
+      subOrders: {
+        $elemMatch: {
+          vendorId: id,
+          ...(vendorType === 'pharmacy'
+            ? { orderStatus: { $in: ['placed', 'verified'] } }
+            : { bookingStatus: { $in: ['booked', 'sample_collected'] } }),
+        },
+      },
     }),
     Order.aggregate([
       { $match: matchQuery },
       { $unwind: '$subOrders' },
-      { $match: earnedSubOrderMatch(vendorId) },
+      { $match: earnedSubOrderMatch(id) },
       { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Order.aggregate([
       { $match: { ...matchQuery, createdAt: { $gte: startOfMonth } } },
       { $unwind: '$subOrders' },
-      { $match: earnedSubOrderMatch(vendorId) },
+      { $match: earnedSubOrderMatch(id) },
       { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Order.aggregate([
       { $match: { ...matchQuery, createdAt: { $gte: startOfWeek } } },
       { $unwind: '$subOrders' },
-      { $match: earnedSubOrderMatch(vendorId) },
+      { $match: earnedSubOrderMatch(id) },
       { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Order.aggregate([
       { $match: matchQuery },
       { $unwind: '$subOrders' },
-      { $match: earnedSubOrderMatch(vendorId) },
+      { $match: earnedSubOrderMatch(id) },
       { $group: { _id: '$subOrders.paymentMethod', total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
-    Review.countDocuments({ vendorId }),
+    Review.countDocuments({ vendorId: id }),
     Review.aggregate([
-      { $match: { vendorId } },
+      { $match: { vendorId: id } },
       { $group: { _id: null, average: { $avg: '$rating' } } },
     ]),
     Product.countDocuments({
-      vendorId,
+      vendorId: id,
       isActive: true,
       $expr: { $lte: ['$stock', '$lowStockThreshold'] },
     }),
     Product.countDocuments({
-      vendorId,
+      vendorId: id,
       isActive: true,
       stock: 0,
     }),
@@ -135,9 +142,10 @@ export async function getSalesChartData(vendorId, vendorType, period = '30d') {
   const days = period === '7d' ? 7 : period === '30d' ? 30 : 90;
   const startDate = new Date();
   startDate.setDate(startDate.getDate() - days);
+  const id = toId(vendorId);
 
   const matchQuery = {
-    'subOrders.vendorId': vendorId,
+    'subOrders.vendorId': id,
     'subOrders.vendorType': vendorType,
     createdAt: { $gte: startDate },
   };
@@ -145,11 +153,11 @@ export async function getSalesChartData(vendorId, vendorType, period = '30d') {
   const data = await Order.aggregate([
     { $match: matchQuery },
     { $unwind: '$subOrders' },
-    { $match: earnedSubOrderMatch(vendorId) },
+    { $match: earnedSubOrderMatch(id) },
     {
       $group: {
         _id: {
-          $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
+          $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: 'Asia/Karachi' },
         },
         revenue: { $sum: '$subOrders.vendorEarnings' },
         orders: { $sum: 1 },

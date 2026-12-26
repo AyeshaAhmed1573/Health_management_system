@@ -3,7 +3,7 @@ import User from '../Models/User.model.js';
 import VendorStaff from '../Models/VendorStaff.model.js';
 import { generateAccessToken, generateRefreshToken } from '../utils/auth.js';
 import { createAuditLog } from './auditLogService.js';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 
 // Register a new vendor
 export async function registerVendor(vendorData, ownerData) {

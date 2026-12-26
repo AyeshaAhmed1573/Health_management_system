@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Eye, ArrowLeftRight, Trash2, ArrowLeft, Upload, Sparkles, Calendar, FileText, Check, AlertTriangle } from "lucide-react";
-import CompareReportsDialog from "@/components/reports/CompareReportsDialog";
+import { Eye, TrendingUp, Trash2, ArrowLeft, Upload, Sparkles, Calendar, FileText, Check, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useToast } from "@/hooks/use-toast";
@@ -22,7 +21,6 @@ export default function ReportList({ category, profileId, onBack, onUpload, onVi
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [deleteId, setDeleteId] = useState(null);
-  const [compareOpen, setCompareOpen] = useState(false);
 
   const { data: reports, isLoading, isError } = useQuery({
     queryKey: ["reports", "category", profileId, category],
@@ -102,18 +100,18 @@ export default function ReportList({ category, profileId, onBack, onUpload, onVi
             <TooltipTrigger asChild>
               <span>
                 <Button
-                  onClick={() => canCompare && setCompareOpen(true)}
+                  onClick={() => canCompare && onCompare(category)}
                   disabled={!canCompare}
                   variant="outline"
                   className="rounded-xl gap-2 border-primary/30 text-primary hover:bg-primary/10"
                 >
-                  <ArrowLeftRight className="w-4 h-4" /> Compare Reports
+                  <TrendingUp className="w-4 h-4" /> Compare Trends
                 </Button>
               </span>
             </TooltipTrigger>
             {!canCompare && (
               <TooltipContent>
-                <p>Upload at least 2 {category} reports to compare them side by side.</p>
+                <p>Upload at least 2 {category} reports to enable trend comparison graph.</p>
               </TooltipContent>
             )}
           </Tooltip>
@@ -224,13 +222,6 @@ export default function ReportList({ category, profileId, onBack, onUpload, onVi
           </Button>
         </div>
       )}
-
-      {/* Side-by-side report comparison */}
-      <CompareReportsDialog
-        reports={reports || []}
-        open={compareOpen}
-        onOpenChange={setCompareOpen}
-      />
 
       {/* Delete Confirmation Alert */}
       <AlertDialog open={Boolean(deleteId)} onOpenChange={(open) => !open && setDeleteId(null)}>
