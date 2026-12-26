@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useParams } from "wouter";
 import { useProfiles } from "@/hooks/use-profiles";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FileText, Upload, Folder, ArrowLeft, Users, Loader2, Plus } from "lucide-react";
@@ -18,6 +19,8 @@ import ReportDetail from "@/components/reports/ReportDetail";
 import ComparisonGraph from "@/components/reports/ComparisonGraph";
 
 export default function Reports() {
+  const params = useParams();
+  const folderParam = params.testType ? decodeURIComponent(params.testType) : null;
   const [view, setView] = useState("folders"); // 'folders' | 'list'
   const [selectedCategory, setSelectedCategory] = useState(null);
 
@@ -48,6 +51,14 @@ export default function Reports() {
     },
     enabled: Boolean(effectiveProfileId && effectiveProfileId !== "default-profile"),
   });
+
+  // Deep link: /reports/folder/:testType opens that folder's report list directly
+  useEffect(() => {
+    if (folderParam && folders && folders[folderParam] && view === "folders") {
+      setSelectedCategory(folderParam);
+      setView("list");
+    }
+  }, [folderParam, folders, view]);
 
   const handleSelectCategory = (category) => {
     setSelectedCategory(category);

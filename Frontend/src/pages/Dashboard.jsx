@@ -28,7 +28,7 @@ import {
 
 import { useAuth } from "@/lib/authContext";
 
-import { patientProfilesApi, healthReadingsApi, notificationsApi, reportsApi, doctorDashboardApi, paymentsApi } from "@/lib/api";
+import { patientProfilesApi, healthReadingsApi, notificationsApi, reportsApi, doctorDashboardApi, paymentsApi, prescriptionsApi, appointmentsApi } from "@/lib/api";
 
 import QuickActionUploadReport from "@/components/reports/QuickActionUploadReport";
 
