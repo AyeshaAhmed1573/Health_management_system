@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plus, Edit, Trash2, Search, Filter } from 'lucide-react';
+import { friendlyError } from '../lib/errors';
 
 export default function ProductManagement() {
   const { user, token } = useAuth();
@@ -127,7 +128,7 @@ export default function ProductManagement() {
         resetForm();
         fetchProducts();
       } else {
-        alert(data.error || 'Failed to save product');
+        alert(friendlyError(data.error, 'Failed to save product'));
       }
     } catch (error) {
       console.error('Failed to save product:', error);
@@ -156,7 +157,7 @@ export default function ProductManagement() {
         alert('Product deleted successfully');
         fetchProducts();
       } else {
-        alert(data.error || 'Failed to delete product');
+        alert(friendlyError(data.error, 'Failed to delete product'));
       }
     } catch (error) {
       console.error('Failed to delete product:', error);
@@ -234,7 +235,7 @@ export default function ProductManagement() {
           <div className="flex gap-4">
             <div className="flex-1">
               <div className="relative">
-                <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search products..."
                   value={searchTerm}
@@ -488,20 +489,20 @@ export default function ProductManagement() {
           {loading ? (
             <div className="text-center py-8">Loading products...</div>
           ) : products.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">
+            <div className="text-center py-8 text-muted-foreground">
               No products found. Click "Add Product" to get started.
             </div>
           ) : (
             <div className="space-y-4">
               {products.map((product) => (
-                <div key={product._id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-gray-50">
+                <div key={product._id} className="flex items-center justify-between p-4 border rounded-lg hover:bg-secondary">
                   <div className="flex-1">
                     <h3 className="font-semibold">{product.name}</h3>
-                    <p className="text-sm text-gray-600">{product.genericName || 'No generic name'}</p>
+                    <p className="text-sm text-muted-foreground">{product.genericName || 'No generic name'}</p>
                     <div className="flex gap-4 mt-2 text-sm">
-                      <span className="text-gray-500">Category: {product.category}</span>
-                      <span className="text-gray-500">Stock: {product.stock}</span>
-                      <span className="text-gray-500">Price: PKR {product.price}</span>
+                      <span className="text-muted-foreground">Category: {product.category}</span>
+                      <span className="text-muted-foreground">Stock: {product.stock}</span>
+                      <span className="text-muted-foreground">Price: PKR {product.price}</span>
                       {product.stock <= product.lowStockThreshold && (
                         <span className="text-orange-500 font-semibold">Low Stock!</span>
                       )}

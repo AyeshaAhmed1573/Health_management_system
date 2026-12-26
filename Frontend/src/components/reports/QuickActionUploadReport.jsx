@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { Upload, X, Calendar, FileText, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/lib/authContext';
 import { reportsApi } from '@/lib/api';
+import { friendlyError } from '../../lib/errors';
 
 const STANDARD_TEST_TYPES = [
   'CBC',
@@ -94,11 +95,11 @@ export default function QuickActionUploadReport({ isOpen, onClose, profileId, on
         onSuccess?.();
         handleClose();
       } else {
-        setError(result.message || 'Failed to upload report');
+        setError(friendlyError(result.message, 'Failed to upload report'));
       }
     } catch (err) {
       console.error('Upload error:', err);
-      setError(err.message || 'Failed to upload report');
+      setError(friendlyError(err, 'Failed to upload report'));
     } finally {
       setIsUploading(false);
     }

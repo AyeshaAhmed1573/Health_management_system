@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authApi } from "@/lib/api";
 import { KeyRound } from "lucide-react";
+import { friendlyError } from '../lib/errors';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -14,7 +15,7 @@ export default function ForgotPassword() {
     e.preventDefault();
     setBusy(true); setError("");
     try { await authApi.forgotPassword(email); setSent(true); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(friendlyError(err)); }
     finally { setBusy(false); }
   };
 

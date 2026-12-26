@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/authContext";
 import { confirmVendorSwitch } from "@/lib/cartGuard";
 import { API_BASE } from "@/lib/session";
 import { X, ShoppingCart, Pill, FlaskConical } from "lucide-react";
+import { friendlyError } from '../../lib/errors';
 
 /**
  * Shows everything one pharmacy sells (kind="product") or one laboratory offers (kind="lab_test"),
@@ -30,7 +31,7 @@ export default function CatalogDialog({ kind, providerId, providerName, onClose 
         if (!d.success) throw new Error(d.error || "Could not load the catalogue");
         setItems(isLab ? d.data.tests : d.data.products);
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => setError(friendlyError(e)))
       .finally(() => setLoading(false));
   }, [kind, providerId, isLab]);
 
@@ -55,7 +56,7 @@ export default function CatalogDialog({ kind, providerId, providerName, onClose 
       queryClient.invalidateQueries({ queryKey: ["cart"] });
       toast({ title: "Added to cart", description: item.name });
     } catch (e) {
-      toast({ title: "Error", description: e.message, variant: "destructive" });
+      toast({ title: "Error", description: friendlyError(e), variant: "destructive" });
     }
   };
 
@@ -73,7 +74,7 @@ export default function CatalogDialog({ kind, providerId, providerName, onClose 
         </div>
 
         {loading ? <p className="py-10 text-center text-muted-foreground">Loading…</p>
-          : error ? <p className="py-10 text-center text-red-600">{error}</p>
+          : error ? <p className="py-10 text-center text-destructive">{error}</p>
           : items.length === 0 ? <p className="py-10 text-center text-muted-foreground">{isLab ? "This laboratory hasn't listed any tests yet." : "This pharmacy hasn't listed any products yet."}</p>
           : (
             <div className="space-y-3">
@@ -92,7 +93,7 @@ export default function CatalogDialog({ kind, providerId, providerName, onClose 
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-primary">PKR {item.price}</p>
-                      {outOfStock && <p className="text-xs text-red-600">Out of stock</p>}
+                      {outOfStock && <p className="text-xs text-destructive">Out of stock</p>}
                     </div>
                     <Button size="sm" disabled={outOfStock} onClick={() => addToCart(item)} className="rounded-xl">
                       <ShoppingCart className="w-4 h-4" />

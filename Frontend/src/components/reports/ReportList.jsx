@@ -15,6 +15,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { friendlyError } from '../../lib/errors';
 
 export default function ReportList({ category, profileId, onBack, onUpload, onViewDetail, onCompare }) {
   const queryClient = useQueryClient();
@@ -54,7 +55,7 @@ export default function ReportList({ category, profileId, onBack, onUpload, onVi
     onError: (err) => {
       toast({
         title: "Error",
-        description: err.message || "Failed to delete report",
+        description: friendlyError(err, 'Failed to delete report'),
         variant: "destructive",
       });
     },

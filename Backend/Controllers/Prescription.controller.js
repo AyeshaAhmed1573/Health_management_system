@@ -10,8 +10,12 @@ import { authorizeProfileAccess, getUserId } from '../utils/access.js';
 import { notify } from '../Services/notificationService.js';
 import { createAuditLog } from '../Services/auditLogService.js';
 import { emitDoctorDashboardRefresh } from '../socket/socketServer.js';
+import { serverError } from '../utils/httpError.js';
 
-const fail = (res, status, error) => res.status(status).json({ success: false, error });
+const fail = (res, status, error) =>
+  status >= 500
+    ? serverError(res, error, 'request')
+    : res.status(status).json({ success: false, error });
 const audit = (req, action, rx, extra = {}) =>
   createAuditLog({ userId: getUserId(req), action, entityType: 'Prescription', entityId: rx._id, ipAddress: req.ip, userAgent: req.get('user-agent'), ...extra });
 
@@ -37,7 +41,13 @@ export async function createPrescription(req, res) {
     emitDoctorDashboardRefresh(getUserId(req));
     res.status(201).json({ success: true, prescription: rx });
   } catch (err) {
-    fail(res, err.name === 'ValidationError' ? 400 : 500, err.message);
+    fail(
+      res,
+      err.name === 'ValidationError' ? 400 : 500,
+      err.name === 'ValidationError'
+        ? 'Some prescription details are missing or invalid. Please check and try again.'
+        : err
+    );
   }
 }
 
@@ -52,7 +62,7 @@ export async function getProfilePrescriptions(req, res) {
       .sort({ issuedAt: -1 });
     res.json({ success: true, prescriptions });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -70,7 +80,7 @@ export async function getPrescription(req, res) {
     if (!allowed) return fail(res, 403, 'You do not have access to this prescription');
     res.json({ success: true, prescription: rx });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -104,7 +114,7 @@ export async function shareWithPharmacy(req, res) {
     ]);
     res.json({ success: true, prescription: rx });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -259,6 +269,6 @@ export async function getSharedWithPharmacy(req, res) {
     });
     res.json({ success: true, prescriptions: out });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }

@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useProfiles } from "@/hooks/use-profiles";
 import { appointmentsApi } from "@/lib/api";
 import { X, Calendar } from "lucide-react";
+import { friendlyError } from '../../lib/errors';
 
 const todayStr = () => {
   const parts = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
@@ -41,7 +42,7 @@ export default function BookAppointmentDialog({ doctor, onClose }) {
     setSelectedSlot(null);
     appointmentsApi.availability(doctor._id, date)
       .then((d) => { if (!cancelled) { setSlots(d.slots || []); setSlotError(""); } })
-      .catch((e) => { if (!cancelled) { setSlots([]); setSlotError(e.message); } })
+      .catch((e) => { if (!cancelled) { setSlots([]); setSlotError(friendlyError(e)); } })
       .finally(() => !cancelled && setLoadingSlots(false));
     return () => { cancelled = true; };
   }, [date, doctor._id]);
@@ -56,7 +57,7 @@ export default function BookAppointmentDialog({ doctor, onClose }) {
       onClose();
       navigate("/appointments");
     } catch (err) {
-      toast({ title: "Could not book", description: err.message, variant: "destructive" });
+      toast({ title: "Could not book", description: friendlyError(err), variant: "destructive" });
     } finally {
       setBusy(false);
     }

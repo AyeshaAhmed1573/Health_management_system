@@ -20,6 +20,7 @@ import {
 } from 'recharts';
 import { useAuth } from '@/lib/authContext';
 import { reportsApi, patientProfilesApi } from '@/lib/api';
+import { friendlyError } from '../lib/errors';
 
 const COLORS = {
   primary: '#6FB3B5',
@@ -84,7 +85,7 @@ export default function CompareAnalyzeView() {
       setComparisonData(data);
     } catch (error) {
       console.error('Failed to load comparison data:', error);
-      setError(error.message || 'Failed to load comparison data');
+      setError(friendlyError(error, 'Failed to load comparison data'));
     }
   };
 

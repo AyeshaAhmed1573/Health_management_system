@@ -25,6 +25,7 @@ import { UploadCloud, File, Sparkles, Loader2, Plus, UserCheck } from "lucide-re
 
 import * as pdfjsLib from "pdfjs-dist";
 import Tesseract from "tesseract.js";
+import { friendlyError } from '../../lib/errors';
 
 // Initialize pdfjs worker location
 pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.js`;
@@ -196,7 +197,7 @@ export default function ReportUpload({ open, onOpenChange, profiles, activeProfi
 
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || "Please create a patient profile first in Family Profiles.");
+      throw new Error(friendlyError(err.message, 'Please create a patient profile first in Family Profiles.'));
     }
 
     const data = await res.json();
@@ -283,7 +284,7 @@ export default function ReportUpload({ open, onOpenChange, profiles, activeProfi
       console.error("Upload failed:", err);
       toast({
         title: "Upload Failed",
-        description: err.message || "An error occurred while uploading the report.",
+        description: friendlyError(err, 'An error occurred while uploading the report.'),
         variant: "destructive",
       });
     } finally {

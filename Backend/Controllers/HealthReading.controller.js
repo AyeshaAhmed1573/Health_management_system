@@ -1,5 +1,6 @@
 import HealthReading from '../Models/HealthReading.model.js';
 import PatientProfile from '../Models/PatientProfile.model.js';
+import { serverError } from '../utils/httpError.js';
 
 // ADD HEALTH READING
 export async function addHealthReading(req, res) {
@@ -69,7 +70,7 @@ export async function addHealthReading(req, res) {
     });
   } catch (err) {
     console.error('Error adding health reading:', err);
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -93,7 +94,7 @@ export async function getHealthReadingsByProfile(req, res) {
 
     res.status(200).json({ readings });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -118,7 +119,7 @@ export async function getHealthReadingsByUser(req, res) {
 
     res.status(200).json({ readings });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -138,7 +139,7 @@ export async function getLatestReadings(req, res) {
 
     res.status(200).json({ latestReadings });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -201,7 +202,7 @@ export async function calculateEstimatedHbA1c(req, res) {
       disclaimer: 'This is an estimated HbA1c based on blood sugar readings. Consult a healthcare provider for accurate diagnosis.',
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -232,7 +233,7 @@ export async function getChartData(req, res) {
 
     res.status(200).json({ chartData });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -263,7 +264,7 @@ export async function updateHealthReading(req, res) {
       reading,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -275,7 +276,7 @@ export async function deleteHealthReading(req, res) {
 
     res.status(200).json({ message: 'Health reading deleted successfully' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -337,6 +338,6 @@ export async function calculateBMI(req, res) {
       height,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

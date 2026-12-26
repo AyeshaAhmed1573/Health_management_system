@@ -12,8 +12,12 @@ import { getUserId, isAdmin } from '../utils/access.js';
 import { createCharge, mockConfirmAllowed, verifyWebhook, refundCharge, constructStripeEvent, retrieveCheckoutSession } from '../Services/paymentService.js';
 import { notify } from '../Services/notificationService.js';
 import { createAuditLog } from '../Services/auditLogService.js';
+import { serverError } from '../utils/httpError.js';
 
-const fail = (res, status, error) => res.status(status).json({ success: false, error });
+const fail = (res, status, error) =>
+  status >= 500
+    ? serverError(res, error, 'request')
+    : res.status(status).json({ success: false, error });
 const audit = (req, action, tx, extra = {}) =>
   createAuditLog({ userId: req ? getUserId(req) : tx.userId, action, entityType: 'Transaction', entityId: tx._id, ipAddress: req?.ip, userAgent: req?.get?.('user-agent'), ...extra });
 
@@ -138,7 +142,7 @@ export async function createPaymentIntent(req, res) {
     await audit(req, 'payment_created', tx);
     res.status(201).json({ success: true, transaction: tx, checkout: charge.checkout });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -231,7 +235,7 @@ export async function confirmMockPayment(req, res) {
     await audit(req, 'payment_succeeded', tx);
     res.json({ success: true, transaction: tx });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -251,7 +255,7 @@ export async function verifySessionPayment(req, res) {
     }
     res.json({ success: true, transaction: tx, paid: session.payment_status === 'paid' });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -280,7 +284,7 @@ export async function paymentWebhook(req, res) {
     }
     res.json({ success: true }); // idempotent: repeats are acknowledged
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -293,7 +297,7 @@ export async function getTransactionHistory(req, res) {
     const transactions = await Transaction.find(filter).sort({ createdAt: -1 }).limit(200);
     res.json({ success: true, transactions });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -304,7 +308,7 @@ export async function getTransaction(req, res) {
     if (!tx || (String(tx.userId) !== getUserId(req) && !isAdmin(req.user))) return fail(res, 404, 'Transaction not found');
     res.json({ success: true, transaction: tx });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }
 
@@ -319,6 +323,6 @@ export async function refundTransaction(req, res) {
     await audit(req, 'payment_refunded', tx, { reason: req.body?.reason });
     res.json({ success: true, transaction: tx });
   } catch (err) {
-    fail(res, 500, err.message);
+    fail(res, 500, err);
   }
 }

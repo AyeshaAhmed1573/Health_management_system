@@ -1,5 +1,6 @@
 import { useAuth } from '@/lib/authContext';
 import { Card, CardContent } from '@/components/ui/card';
+import LogoutButton from '@/components/ui/LogoutButton';
 import { useQuery } from '@tanstack/react-query';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { useLocation } from 'wouter';
@@ -44,8 +45,11 @@ export default function VendorDashboard() {
     <div className="p-8 space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">Vendor Dashboard</h1>
-        <div className="text-sm text-gray-600">
-          Welcome, {user?.name}
+        <div className="flex items-center gap-4">
+          <div className="text-sm text-gray-600">
+            Welcome, {user?.name}
+          </div>
+          <LogoutButton />
         </div>
       </div>
 

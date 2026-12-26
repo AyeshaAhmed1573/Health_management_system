@@ -7,8 +7,12 @@ import {
   markConversationRead,
 } from '../Services/appointmentChatService.js';
 import { emitChatMessage, emitChatRead, isUserOnline } from '../socket/socketServer.js';
+import { serverError } from '../utils/httpError.js';
 
-const fail = (res, status, error) => res.status(status).json({ success: false, error });
+const fail = (res, status, error) =>
+  status >= 500
+    ? serverError(res, error, 'request')
+    : res.status(status).json({ success: false, error });
 const sid = (value) => (value?._id ? String(value._id) : String(value));
 
 export async function getAppointmentChat(req, res) {

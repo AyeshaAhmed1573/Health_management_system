@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { paymentsApi } from "@/lib/api";
 import { Receipt } from "lucide-react";
+import { friendlyError } from '../lib/errors';
 
 const LABELS = { appointment: "Doctor consultation", lab_booking: "Laboratory booking", pharmacy_order: "Pharmacy order", marketplace_order: "Marketplace order" };
 const COLORS = { succeeded: "bg-green-100 text-green-800", pending: "bg-amber-100 text-amber-800", failed: "bg-red-100 text-red-700", refunded: "bg-gray-200 text-gray-700" };
@@ -12,7 +13,7 @@ export default function Payments() {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    paymentsApi.history().then((d) => setRows(d.transactions || [])).catch((e) => setError(e.message)).finally(() => setLoading(false));
+    paymentsApi.history().then((d) => setRows(d.transactions || [])).catch((e) => setError(friendlyError(e))).finally(() => setLoading(false));
   }, []);
 
   const total = rows.filter((r) => r.status === "succeeded").reduce((s, r) => s + r.amount, 0);

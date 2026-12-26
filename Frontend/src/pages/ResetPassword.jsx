@@ -1,14 +1,28 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { authApi } from "@/lib/api";
 import { validatePassword } from "@/lib/validators";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { KeyRound } from "lucide-react";
+import { friendlyError } from '../lib/errors';
+
+const ROLE_LOGIN_PATHS = {
+  patient: "/patient-login",
+  doctor: "/doctor-login",
+  laboratory: "/lab-login",
+  lab: "/lab-login",
+  pharmacy: "/pharmacy-login",
+  admin: "/admin-login",
+  super_admin: "/admin-login",
+  vendor_owner: "/vendor-login",
+  vendor_staff: "/vendor-login",
+};
 
 export default function ResetPassword() {
   const params = new URLSearchParams(window.location.search);
   const token = params.get("token") || "";
   const email = params.get("email") || "";
+  const loginPath = ROLE_LOGIN_PATHS[params.get("role") || ""] || "/patient-login";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [done, setDone] = useState(false);
@@ -26,7 +40,7 @@ export default function ResetPassword() {
     if (password !== confirm) return setError("Passwords do not match.");
     setBusy(true);
     try { await authApi.resetPassword({ email, token, newPassword: password }); setDone(true); }
-    catch (err) { setError(err.message); }
+    catch (err) { setError(friendlyError(err)); }
     finally { setBusy(false); }
   };
 
@@ -40,16 +54,16 @@ export default function ResetPassword() {
         {!token || !email ? (
           <p className="text-sm">This reset link is incomplete. <a href="/forgot-password" className="text-primary font-semibold">Request a new one</a>.</p>
         ) : done ? (
-          <p className="text-sm">Password updated. <a href="/patient-login" className="text-primary font-semibold">Sign in</a> with your new password.</p>
+          <p className="text-sm">Password updated. <a href={loginPath} className="text-primary font-semibold">Sign in</a> with your new password.</p>
         ) : (
           <form onSubmit={submit} className="space-y-4">
             <div>
-              <Input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" className="rounded-xl" />
+              <PasswordInput required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="New password" className="rounded-xl pr-10" />
               {passwordError && <p className="text-xs text-red-600 mt-1">{passwordError}</p>}
               <p className="text-xs text-muted-foreground mt-1">At least 8 characters with uppercase, lowercase, a number and a special character.</p>
             </div>
             <div>
-              <Input type="password" required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm new password" className="rounded-xl" />
+              <PasswordInput required value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="Confirm new password" className="rounded-xl pr-10" />
               {mismatch && <p className="text-xs text-red-600 mt-1">Passwords do not match.</p>}
             </div>
             {error && <p className="text-sm text-red-600">{error}</p>}

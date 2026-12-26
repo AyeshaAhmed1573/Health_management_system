@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { API_BASE } from '@/lib/session';
 import { ShieldCheck } from 'lucide-react';
+import { friendlyError } from '../../lib/errors';
 
 /** Second step of login when the account has two-factor authentication enabled. */
 export default function TwoFactorDialog({ email, twoFactorToken, onSuccess, onCancel }) {
@@ -22,7 +23,7 @@ export default function TwoFactorDialog({ email, twoFactorToken, onSuccess, onCa
       if (!res.ok) throw new Error(data.error || data.message || 'Verification failed');
       onSuccess(data);
     } catch (err) {
-      setError(err.message);
+      setError(friendlyError(err));
     } finally {
       setBusy(false);
     }

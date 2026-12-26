@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { API_BASE, getStoredSession, saveSession, clearSession } from './session';
+import { friendlyError } from './errors';
 import { disconnectSocket } from './socket';
 import TwoFactorDialog from '@/components/auth/TwoFactorDialog';
 
@@ -8,6 +9,17 @@ const AuthContext = createContext(null);
 // roles that appear in "roleX" login pages -> must match the backend's User.role values
 const ROLE_ALIASES = { lab: 'laboratory' };
 const normalizeRole = (r) => ROLE_ALIASES[r] || r;
+
+// where each role lands after logout
+const ROLE_LOGIN_PATHS = {
+  patient: '/patient-login',
+  doctor: '/doctor-login',
+  laboratory: '/lab-login',
+  pharmacy: '/pharmacy-login',
+  admin: '/admin-login',
+  vendor_owner: '/vendor-login',
+  vendor_staff: '/vendor-login',
+};
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -64,7 +76,29 @@ export function AuthProvider({ children }) {
       }
       return startSession(data, role);
     } catch (error) {
-      return { success: false, error: error.message };
+      return { success: false, error: friendlyError(error) };
+    }
+  };
+
+  // Vendor owner/staff login goes through the vendor API, which returns a
+  // different payload shape ({ data: { user, vendor, accessToken } }).
+  const marketplaceVendorLogin = async (email, password) => {
+    try {
+      const response = await fetch(`${API_BASE}/vendors/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || data.error || 'Login failed');
+      const sessionUser = { ...data.data.user, vendor: data.data.vendor };
+      clearSession();
+      saveSession(data.data.accessToken, sessionUser);
+      setToken(data.data.accessToken);
+      setUser(sessionUser);
+      return { success: true, user: sessionUser };
+    } catch (error) {
+      return { success: false, error: friendlyError(error) };
     }
   };
 
@@ -112,14 +146,15 @@ export function AuthProvider({ children }) {
       }
       return startSession(data);
     } catch (error) {
-      return { success: false, error: error.message };
+      return { success: false, error: friendlyError(error) };
     }
   };
 
   const logout = () => {
+    const destination = ROLE_LOGIN_PATHS[user?.role] || '/';
     disconnectSocket();
     clearSession();
-    window.location.href = '/';
+    window.location.href = destination;
   };
 
   const value = {
@@ -127,6 +162,7 @@ export function AuthProvider({ children }) {
     token,
     loading,
     login,
+    marketplaceVendorLogin,
     register,
     logout,
     isAuthenticated: () => !!token && !!user,

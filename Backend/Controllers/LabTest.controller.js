@@ -11,6 +11,7 @@ import {
   deleteLabPackage,
   getTestCategories,
 } from '../Services/labTestService.js';
+import { clientError } from '../utils/httpError.js';
 
 // Lab Test Controllers
 export async function createLabTestController(req, res) {
@@ -23,10 +24,7 @@ export async function createLabTestController(req, res) {
       message: 'Lab test created successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -46,10 +44,7 @@ export async function getLabTestsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -63,10 +58,7 @@ export async function getLabTestByIdController(req, res) {
       data: test,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -81,10 +73,7 @@ export async function updateLabTestController(req, res) {
       message: 'Lab test updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -99,10 +88,7 @@ export async function deleteLabTestController(req, res) {
       message: 'Lab test deleted successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -117,10 +103,7 @@ export async function createLabPackageController(req, res) {
       message: 'Lab package created successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -140,10 +123,7 @@ export async function getLabPackagesController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -157,10 +137,7 @@ export async function getLabPackageByIdController(req, res) {
       data: pkg,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -175,10 +152,7 @@ export async function updateLabPackageController(req, res) {
       message: 'Lab package updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -193,10 +167,7 @@ export async function deleteLabPackageController(req, res) {
       message: 'Lab package deleted successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -209,9 +180,6 @@ export async function getTestCategoriesController(req, res) {
       data: categories,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }

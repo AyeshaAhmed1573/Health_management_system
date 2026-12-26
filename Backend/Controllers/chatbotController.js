@@ -72,7 +72,7 @@ const sendMessage = async (req, res) => {
     });
   } catch (err) {
     console.error('Send message error:', err);
-    res.status(502).json({ success: false, error: err.message || 'AI service unavailable. Try again shortly.' });
+    res.status(502).json({ success: false, error: 'The AI assistant is unavailable right now. Please try again shortly.' });
   }
 };
 

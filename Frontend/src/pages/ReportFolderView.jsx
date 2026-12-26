@@ -16,6 +16,7 @@ import {
 import { useAuth } from '@/lib/authContext';
 import { reportsApi, patientProfilesApi } from '@/lib/api';
 import ReportValueEditor from '@/components/reports/ReportValueEditor';
+import { friendlyError } from '../lib/errors';
 
 const COLORS = {
   primary: '#6FB3B5',
@@ -96,11 +97,11 @@ export default function ReportFolderView() {
       if (result.success) {
         loadReports();
       } else {
-        alert('Failed to reanalyze: ' + (result.error || result.message));
+        alert('Failed to reanalyze: ' + friendlyError(result.error || result.message, 'Please try again.'));
       }
     } catch (error) {
       console.error('Failed to reanalyze:', error);
-      alert('Failed to reanalyze: ' + error.message);
+      alert('Failed to reanalyze: ' + friendlyError(error));
     } finally {
       setReanalyzingReport(null);
     }
@@ -114,7 +115,7 @@ export default function ReportFolderView() {
       window.open(fileUrl, '_blank');
       return;
     }
-    openProtectedFile(`/api/reports/${report._id || report.id}/file`).catch((err) => alert(err.message));
+    openProtectedFile(`/api/reports/${report._id || report.id}/file`).catch((err) => alert(friendlyError(err)));
   };
 
   const handleCompare = () => {

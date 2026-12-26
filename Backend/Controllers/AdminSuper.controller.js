@@ -15,6 +15,7 @@ import {
   flagLabPackage,
   getAllUsers,
 } from '../Services/adminService.js';
+import { clientError } from '../utils/httpError.js';
 
 // Platform overview
 export async function getPlatformOverviewController(req, res) {
@@ -26,10 +27,7 @@ export async function getPlatformOverviewController(req, res) {
       data: overview,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -43,10 +41,7 @@ export async function getPlatformSalesChartController(req, res) {
       data,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -60,10 +55,7 @@ export async function getVendorPerformanceController(req, res) {
       data: performance,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -77,10 +69,7 @@ export async function getCommissionSettingsController(req, res) {
       data: settings,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -94,10 +83,7 @@ export async function createCommissionSettingController(req, res) {
       message: 'Commission setting created',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -112,10 +98,7 @@ export async function updateCommissionSettingController(req, res) {
       message: 'Commission setting updated',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -130,10 +113,7 @@ export async function deleteCommissionSettingController(req, res) {
       message: 'Commission setting deleted',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -148,10 +128,7 @@ export async function calculatePayoutsController(req, res) {
       data: calculation,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -165,10 +142,7 @@ export async function createPayoutController(req, res) {
       message: 'Payout created',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -187,10 +161,7 @@ export async function getPayoutsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -207,10 +178,7 @@ export async function updatePayoutStatusController(req, res) {
       message: 'Payout status updated',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -228,10 +196,7 @@ export async function flagProductController(req, res) {
       message: 'Product flagged and deactivated',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -248,10 +213,7 @@ export async function flagLabTestController(req, res) {
       message: 'Lab test flagged and deactivated',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -268,10 +230,7 @@ export async function flagLabPackageController(req, res) {
       message: 'Lab package flagged and deactivated',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -291,9 +250,6 @@ export async function getAllUsersController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }

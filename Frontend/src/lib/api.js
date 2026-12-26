@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { API_BASE as API_BASE_URL, getStoredToken, openProtectedFile } from "./session";
+import { friendlyError } from "./errors";
 
 export { openProtectedFile };
 
@@ -363,14 +364,22 @@ export const chatApi = {
 // Shared request helper for the newer modules (parses errors consistently)
 // ---------------------------------------------------------------------------
 async function request(method, path, body) {
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers: getAuthHeaders(),
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers: getAuthHeaders(),
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (e) {
+    // fetch() itself failed - no connection, DNS, CORS, etc.
+    const err = new Error(friendlyError(e));
+    err.status = 0;
+    throw err;
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || data.message || `Request failed (${res.status})`);
+    const err = new Error(friendlyError({ status: res.status, message: data.error || data.message }));
     err.status = res.status;
     err.code = data.code;
     throw err;

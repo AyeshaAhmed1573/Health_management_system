@@ -119,7 +119,7 @@ export function handleUploadError(err, req, res, next) {
   } else if (err) {
     return res.status(400).json({
       success: false,
-      error: err.message,
+      error: 'The file could not be uploaded. Please try a smaller file or a different format.',
     });
   }
   next();

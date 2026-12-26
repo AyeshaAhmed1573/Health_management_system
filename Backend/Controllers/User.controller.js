@@ -1,4 +1,5 @@
 import User from '../Models/User.model.js';
+import { serverError } from '../utils/httpError.js';
 
 // GET ALL USERS (admin only)
 export async function getAllUsers(req, res) {
@@ -6,7 +7,7 @@ export async function getAllUsers(req, res) {
     const users = await User.find().select('-passwordHash');
     res.status(200).json({ users });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -17,7 +18,7 @@ export async function getUserById(req, res) {
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.status(200).json({ user });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -33,7 +34,7 @@ export async function updateUser(req, res) {
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.status(200).json({ message: 'User updated', user });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -44,6 +45,6 @@ export async function deleteUser(req, res) {
     if (!user) return res.status(404).json({ message: 'User not found' });
     res.status(200).json({ message: 'User deleted' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

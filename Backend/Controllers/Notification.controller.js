@@ -1,4 +1,5 @@
 import Notification from '../Models/Notification.model.js';
+import { serverError } from '../utils/httpError.js';
 
 // CREATE NOTIFICATION
 export async function createNotification(req, res) {
@@ -24,7 +25,7 @@ export async function createNotification(req, res) {
       notification,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -47,7 +48,7 @@ export async function getNotificationsByUser(req, res) {
 
     res.status(200).json({ notifications, unreadCount });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -67,7 +68,7 @@ export async function markAsRead(req, res) {
       notification,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -86,7 +87,7 @@ export async function markAllAsRead(req, res) {
       modifiedCount: result.modifiedCount,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -98,7 +99,7 @@ export async function deleteNotification(req, res) {
 
     res.status(200).json({ message: 'Notification deleted successfully' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -111,6 +112,6 @@ export async function getUnreadCount(req, res) {
 
     res.status(200).json({ unreadCount });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

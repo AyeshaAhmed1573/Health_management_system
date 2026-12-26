@@ -1,5 +1,6 @@
 import Laboratory from '../Models/Laboratory.model.js';
 import User from '../Models/User.model.js';
+import { serverError } from '../utils/httpError.js';
 
 // CREATE LABORATORY PROFILE
 export async function createLaboratoryProfile(req, res) {
@@ -51,7 +52,7 @@ export async function createLaboratoryProfile(req, res) {
       laboratory,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -70,7 +71,7 @@ export async function getAllLaboratories(req, res) {
 
     res.status(200).json({ laboratories });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -84,7 +85,7 @@ export async function getLaboratoryById(req, res) {
     
     res.status(200).json({ laboratory });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -98,7 +99,7 @@ export async function getLaboratoryByUserId(req, res) {
     
     res.status(200).json({ laboratory });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -136,7 +137,7 @@ export async function updateLaboratoryProfile(req, res) {
       laboratory,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -167,7 +168,7 @@ export async function addLabTest(req, res) {
       laboratory: updatedLab,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -205,7 +206,7 @@ export async function updateLabTest(req, res) {
       laboratory: updatedLab,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -228,7 +229,7 @@ export async function deleteLabTest(req, res) {
       laboratory: updatedLab,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -254,7 +255,7 @@ export async function verifyLaboratory(req, res) {
       laboratory,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -284,7 +285,7 @@ export async function updateLaboratoryRating(req, res) {
       laboratory,
     });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }
 
@@ -296,6 +297,6 @@ export async function deleteLaboratory(req, res) {
 
     res.status(200).json({ message: 'Laboratory profile deleted successfully' });
   } catch (err) {
-    res.status(500).json({ message: 'Server error', error: err.message });
+    serverError(res, err);
   }
 }

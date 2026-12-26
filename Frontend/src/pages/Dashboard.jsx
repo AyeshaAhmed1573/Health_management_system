@@ -22,7 +22,7 @@ import {
 
   UserCog, ClipboardList, Beaker, Menu, X, HeartPulse, Syringe, ChevronRight,
 
-  Settings, ShieldCheck, LogOut, UserPlus, Upload, Activity as ActivityIcon,
+  Settings, ShieldCheck, UserPlus, Upload, Activity as ActivityIcon,
   Droplet, Scale, Eye, CheckCircle, XCircle, RefreshCw,
 } from "lucide-react";
 
@@ -37,8 +37,10 @@ import AddHealthReadingModal from "@/components/health/AddHealthReadingModal";
 import ProductManagement from "@/pages/ProductManagement";
 import LabTestManagement from "@/pages/LabTestManagement";
 import AIInsightsPanel from "@/components/health/AIInsightsPanel";
+import LogoutButton from "@/components/ui/LogoutButton";
 import { openProtectedFile } from "@/lib/session";
 import { getSocket } from "@/lib/socket";
+import { friendlyError } from '../lib/errors';
 
 
 
@@ -2010,7 +2012,7 @@ function AdminDashboard() {
                     {selectedEntity.documents.licenseDocument && (
                       <a
                         href="#"
-                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.licenseDocument).catch((err) => alert(err.message)); }}
+                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.licenseDocument).catch((err) => alert(friendlyError(err))); }}
                         style={{
                           padding: '8px 12px',
                           borderRadius: 6,
@@ -2031,7 +2033,7 @@ function AdminDashboard() {
                     {selectedEntity.documents.medicalDegreeDocument && (
                       <a
                         href="#"
-                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.medicalDegreeDocument).catch((err) => alert(err.message)); }}
+                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.medicalDegreeDocument).catch((err) => alert(friendlyError(err))); }}
                         style={{
                           padding: '8px 12px',
                           borderRadius: 6,
@@ -2052,7 +2054,7 @@ function AdminDashboard() {
                     {selectedEntity.documents.hospitalProofDocument && (
                       <a
                         href="#"
-                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.hospitalProofDocument).catch((err) => alert(err.message)); }}
+                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.hospitalProofDocument).catch((err) => alert(friendlyError(err))); }}
                         style={{
                           padding: '8px 12px',
                           borderRadius: 6,
@@ -2073,7 +2075,7 @@ function AdminDashboard() {
                     {selectedEntity.documents.clinicProofDocument && (
                       <a
                         href="#"
-                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.clinicProofDocument).catch((err) => alert(err.message)); }}
+                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.clinicProofDocument).catch((err) => alert(friendlyError(err))); }}
                         style={{
                           padding: '8px 12px',
                           borderRadius: 6,
@@ -2094,7 +2096,7 @@ function AdminDashboard() {
                     {selectedEntity.documents.registrationDocument && (
                       <a
                         href="#"
-                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.registrationDocument).catch((err) => alert(err.message)); }}
+                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.registrationDocument).catch((err) => alert(friendlyError(err))); }}
                         style={{
                           padding: '8px 12px',
                           borderRadius: 6,
@@ -2115,7 +2117,7 @@ function AdminDashboard() {
                     {selectedEntity.documents.addressProofDocument && (
                       <a
                         href="#"
-                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.addressProofDocument).catch((err) => alert(err.message)); }}
+                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.addressProofDocument).catch((err) => alert(friendlyError(err))); }}
                         style={{
                           padding: '8px 12px',
                           borderRadius: 6,
@@ -2136,7 +2138,7 @@ function AdminDashboard() {
                     {selectedEntity.documents.idProofDocument && (
                       <a
                         href="#"
-                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.idProofDocument).catch((err) => alert(err.message)); }}
+                        onClick={(e) => { e.preventDefault(); openProtectedFile(selectedEntity.documents.idProofDocument).catch((err) => alert(friendlyError(err))); }}
                         style={{
                           padding: '8px 12px',
                           borderRadius: 6,
@@ -2348,7 +2350,7 @@ function DoctorDashboard({ currentUser }) {
 
     } catch (err) {
 
-      setError(err.message || "Could not load dashboard data");
+      setError(friendlyError(err, 'Could not load dashboard data'));
 
     } finally {
 
@@ -2714,7 +2716,7 @@ function PatientDashboard({ currentUser }) {
 
   console.log('PatientDashboard component mounted');
 
-  const { user, logout, token } = useAuth();
+  const { user, token } = useAuth();
 
   console.log('Auth user:', user);
 
@@ -3157,7 +3159,7 @@ function PatientDashboard({ currentUser }) {
 
       } else {
 
-        alert('Failed to upload report: ' + (result.message || 'Unknown error'));
+        alert('Failed to upload report: ' + friendlyError(result.message, 'Please try again.'));
 
       }
 
@@ -3165,7 +3167,7 @@ function PatientDashboard({ currentUser }) {
 
       console.error('Failed to upload report:', error);
 
-      alert('Failed to upload report: ' + error.message);
+      alert('Failed to upload report: ' + friendlyError(error));
 
     } finally {
 
@@ -3238,7 +3240,7 @@ function PatientDashboard({ currentUser }) {
 
       } else {
 
-        alert('Failed to add family member: ' + (result.message || 'Unknown error'));
+        alert('Failed to add family member: ' + friendlyError(result.message, 'Please try again.'));
 
       }
 
@@ -3246,7 +3248,7 @@ function PatientDashboard({ currentUser }) {
 
       console.error('Failed to add family member:', error);
 
-      alert('Failed to add family member: ' + error.message);
+      alert('Failed to add family member: ' + friendlyError(error));
 
     }
 
@@ -3601,31 +3603,6 @@ function PatientDashboard({ currentUser }) {
 
       </div>
 
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button
-          onClick={() => logout()}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 8,
-            padding: "10px 16px",
-            borderRadius: 10,
-            border: `1.5px solid ${C.secondary}`,
-            background: C.card,
-            color: C.down,
-            fontFamily: font,
-            fontSize: 13,
-            fontWeight: 700,
-            cursor: "pointer",
-          }}
-        >
-          <LogOut size={15} />
-          Log out
-        </button>
-      </div>
-
-
-
       {/* Statistics Cards */}
 
       <div style={grid(3)} className="responsive-grid-6">
@@ -3673,8 +3650,6 @@ function PatientDashboard({ currentUser }) {
             { icon: ActivityIcon, label: "Add Reading", onClick: () => setShowAddReadingModal(true) },
 
             { icon: UserPlus, label: "Add Family Member", onClick: () => setShowAddFamilyModal(true) },
-
-            { icon: LogOut, label: "Log out", onClick: () => logout() },
 
           ]}
 
@@ -5292,7 +5267,7 @@ function LabDashboard() {
 
 function PharmacyDashboard() {
   const [, navigate] = useLocation();
-  const { token, logout } = useAuth();
+  const { token } = useAuth();
   const [showProductManagement, setShowProductManagement] = useState(false);
   const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
   const [d, setD] = useState({
@@ -5442,7 +5417,6 @@ function PharmacyDashboard() {
               { icon: Package, label: "Manage Products", onClick: () => setShowProductManagement(true) },
               { icon: ClipboardList, label: "View orders", onClick: () => navigate("/pharmacy/orders") },
               { icon: FileText, label: "View Prescriptions", onClick: () => navigate("/prescriptions") },
-              { icon: LogOut, label: "Log out", onClick: () => logout() },
             ]}
           />
 
@@ -5569,7 +5543,7 @@ function subtitleFor(user) {
 
 export default function HealthcarePlatform({ currentUser }) {
 
-  const { logout, token } = useAuth();
+  const { token } = useAuth();
 
   const [navOpen, setNavOpen] = useState(false);
 
@@ -5939,33 +5913,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
 
 
-          <button
-
-            onClick={logout}
-
-            style={{
-
-              marginTop: "auto", display: "flex", alignItems: "center", gap: 8,
-
-              padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.secondary}`,
-
-              background: "transparent", fontFamily: font, fontSize: 13, fontWeight: 700,
-
-              color: C.muted, cursor: "pointer", width: "100%", marginBottom: 0,
-
-            }}
-
-            onMouseEnter={(e) => { e.currentTarget.style.background = C.secondary; e.currentTarget.style.color = C.text; }}
-
-            onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}
-
-          >
-
-            <LogOut size={15} />
-
-            Sign out
-
-          </button>
+          <LogoutButton variant="sidebar" />
 
         </aside>
 

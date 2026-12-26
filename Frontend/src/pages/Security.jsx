@@ -6,6 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { authApi } from "@/lib/api";
 import { validatePassword } from "@/lib/validators";
 import { ShieldCheck } from "lucide-react";
+import { friendlyError } from '../lib/errors';
 
 export default function Security() {
   const { toast } = useToast();
@@ -18,7 +19,7 @@ export default function Security() {
   const [busy, setBusy] = useState(false);
   const nextError = next ? validatePassword(next) : "";
 
-  const fail = (err) => toast({ title: "Something went wrong", description: err.message, variant: "destructive" });
+  const fail = (err) => toast({ title: "Something went wrong", description: friendlyError(err), variant: "destructive" });
   const wrap = async (fn) => { setBusy(true); try { await fn(); } catch (e) { fail(e); } finally { setBusy(false); } };
 
   useEffect(() => { authApi.me().then((d) => setEnabled(!!d.user?.twoFactorEnabled)).catch(() => setEnabled(false)); }, []);

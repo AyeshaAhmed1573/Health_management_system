@@ -14,6 +14,7 @@ import {
   searchApprovedVendors,
 } from '../Services/vendorService.js';
 import { validateVendorRegistration, formatValidationErrors } from '../utils/validators.js';
+import { clientError } from '../utils/httpError.js';
 
 // Register new vendor
 export async function registerVendorController(req, res) {
@@ -75,10 +76,7 @@ export async function registerVendorController(req, res) {
       message: 'Vendor registration submitted. Pending admin approval.',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -118,10 +116,7 @@ export async function loginVendorController(req, res) {
       message: 'Login successful',
     });
   } catch (error) {
-    res.status(401).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 401);
   }
 }
 
@@ -135,10 +130,7 @@ export async function getVendorProfileController(req, res) {
       data: vendor,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -153,10 +145,7 @@ export async function updateVendorProfileController(req, res) {
       message: 'Vendor profile updated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -174,10 +163,7 @@ export async function approveVendorController(req, res) {
       message: 'Vendor approved successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -202,10 +188,7 @@ export async function rejectVendorController(req, res) {
       message: 'Vendor rejected successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -230,10 +213,7 @@ export async function suspendVendorController(req, res) {
       message: 'Vendor suspended successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -251,10 +231,7 @@ export async function reactivateVendorController(req, res) {
       message: 'Vendor reactivated successfully',
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -274,10 +251,7 @@ export async function listVendorsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
 
@@ -292,10 +266,7 @@ export async function getPublicVendorProfileController(req, res) {
       data: vendor,
     });
   } catch (error) {
-    res.status(404).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 404);
   }
 }
 
@@ -315,9 +286,6 @@ export async function searchApprovedVendorsController(req, res) {
       data: result,
     });
   } catch (error) {
-    res.status(400).json({
-      success: false,
-      error: error.message,
-    });
+    clientError(res, error, 400);
   }
 }
