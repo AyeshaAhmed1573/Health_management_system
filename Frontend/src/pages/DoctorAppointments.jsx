@@ -15,6 +15,16 @@ import { Stethoscope, Video, MessageCircle, Clock } from "lucide-react";
 const FILTERS = ["all", "pending", "confirmed", "completed"];
 const fmt = (iso) => new Date(iso).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
 
+// Chat and video calls only open from the appointment's scheduled time until end of that day
+const apptWindowOpen = (a) => {
+  const t = new Date(a.slotTime).getTime();
+  if (Number.isNaN(t)) return false;
+  const end = new Date(t);
+  end.setHours(23, 59, 59, 999);
+  const n = Date.now();
+  return n >= t && n <= end.getTime();
+};
+
 export default function DoctorAppointments() {
   const { toast } = useToast();
   const [items, setItems] = useState([]);
@@ -129,7 +139,7 @@ export default function DoctorAppointments() {
                       <p className="text-sm text-muted-foreground">{fmt(a.slotTime)} · {a.type === "online" ? "Online" : "In person"}{a.reason ? ` · ${a.reason}` : ""}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      {a.chat && (
+                      {a.chat && apptWindowOpen(a) && (
                         <button
                           type="button"
                           onClick={() => setChatFor(a)}
@@ -155,8 +165,8 @@ export default function DoctorAppointments() {
                       <Button size="sm" variant="outline" className="rounded-xl" onClick={() => { const r = window.prompt("Reason for declining (optional)") ; if (r !== null) act(() => appointmentsApi.setStatus(a._id, "cancelled", r), "Appointment declined"); }}>Decline</Button>
                     </>)}
                     {a.status === "confirmed" && (<>
-                      {a.type === "online" && a.meetingLink && <a href={a.meetingLink} target="_blank" rel="noopener noreferrer"><Button size="sm" className="rounded-xl gap-1.5"><Video className="w-4 h-4" /> Start call (old)</Button></a>}
-                      {a.type === "online" && (
+                      {a.type === "online" && a.meetingLink && apptWindowOpen(a) && <a href={a.meetingLink} target="_blank" rel="noopener noreferrer"><Button size="sm" className="rounded-xl gap-1.5"><Video className="w-4 h-4" /> Start call (old)</Button></a>}
+                      {a.type === "online" && apptWindowOpen(a) && (
                         (() => {
                           const status = callStatuses[a._id];
                           const canStart = status?.canStartCall;

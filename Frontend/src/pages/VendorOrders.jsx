@@ -154,7 +154,7 @@ export default function VendorOrders({ kind }) {
                 const status = so[cfg.statusField];
                 const busy = busyKey?.startsWith(`${order._id}:${so._id}`);
                 const addr = so.deliveryAddress?.street ? so.deliveryAddress : (so.collectionAddress || so.deliveryAddress || {});
-                const addrText = [addr.street, addr.city, addr.province, addr.postalCode].filter(Boolean).join(", ");
+                const addrText = [addr.recipientName, addr.street, addr.city, addr.province, addr.postalCode].filter(Boolean).join(", ");
                 return (
                   <div key={so._id} className="rounded-2xl border bg-card p-5 flex flex-col gap-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">

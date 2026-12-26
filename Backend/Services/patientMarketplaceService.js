@@ -227,6 +227,9 @@ export async function updateCartItem(userId, itemId, updateData) {
     item.quantity = updateData.quantity;
     item.totalPrice = item.quantity * item.unitPrice;
   }
+  if (updateData.prescriptionId !== undefined) {
+    item.prescriptionId = updateData.prescriptionId || undefined;
+  }
 
   // Remove if quantity is 0
   if (item.quantity <= 0) {

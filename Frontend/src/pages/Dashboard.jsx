@@ -4251,9 +4251,25 @@ function PatientDashboard({ currentUser }) {
 
             <>
 
-              <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>{n.title}</p>
+              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+
+                <p style={{ margin: 0, fontSize: 13, fontWeight: 700, color: C.text }}>{n.title}</p>
+
+                {n.isRead === false && (
+
+                  <span style={{ fontSize: 9, fontWeight: 700, color: "#fff", background: C.down, borderRadius: 8, padding: "1px 6px", textTransform: "uppercase" }}>New</span>
+
+                )}
+
+              </div>
 
               <p style={{ margin: "2px 0 0", fontSize: 11.5, color: C.muted }}>{n.message}</p>
+
+              {n.createdAt && (
+
+                <p style={{ margin: "2px 0 0", fontSize: 10.5, color: C.muted }}>{new Date(n.createdAt).toLocaleString()}</p>
+
+              )}
 
             </>
 
@@ -6139,7 +6155,7 @@ export default function HealthcarePlatform({ currentUser }) {
 
                       ) : (
 
-                        notifications.map((notification) => (
+                        notifications.slice(0, 5).map((notification) => (
 
                           <div
 

@@ -121,9 +121,29 @@ export default function Marketplace() {
     }
   };
 
+  const cartPayloadFor = (item) => {
+    const isLab = item.sampleType !== undefined || item.turnaroundHours !== undefined || item.fastingRequired !== undefined;
+    return {
+      type: isLab ? 'lab_test' : 'product',
+      vendorId: item.vendorId?._id || item.vendorId,
+      productId: !isLab ? item._id : undefined,
+      labTestId: isLab ? item._id : undefined,
+      name: item.name,
+      quantity: 1,
+      unitPrice: item.price,
+      totalPrice: item.price,
+      prescriptionRequired: item.requiresPrescription || false,
+      homeCollection: item.homeCollectionAvailable || false,
+    };
+  };
+
   const products = productsData?.data?.products || [];
   const labTests = labTestsData?.data?.tests || [];
-  const allItems = activeCategory === 'lab-tests' ? labTests : products;
+  const allItems = activeCategory === 'lab-tests'
+    ? labTests
+    : activeCategory === 'all'
+      ? [...products, ...labTests]
+      : products;
 
   const filteredItems = allItems.filter(item => {
     if (!searchQuery) return true;
@@ -489,17 +509,7 @@ export default function Marketplace() {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              addToCart({
-                                type: activeCategory === 'lab-tests' ? 'lab_test' : 'product',
-                                vendorId: item.vendorId._id,
-                                productId: activeCategory !== 'lab-tests' ? item._id : undefined,
-                                labTestId: activeCategory === 'lab-tests' ? item._id : undefined,
-                                name: item.name,
-                                quantity: 1,
-                                unitPrice: item.price,
-                                totalPrice: item.price,
-                                prescriptionRequired: item.requiresPrescription || false,
-                              });
+                              addToCart(cartPayloadFor(item));
                             }}
                             className="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition"
                           >
@@ -550,17 +560,7 @@ export default function Marketplace() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          addToCart({
-                            type: activeCategory === 'lab-tests' ? 'lab_test' : 'product',
-                            vendorId: item.vendorId._id,
-                            productId: activeCategory !== 'lab-tests' ? item._id : undefined,
-                            labTestId: activeCategory === 'lab-tests' ? item._id : undefined,
-                            name: item.name,
-                            quantity: 1,
-                            unitPrice: item.price,
-                            totalPrice: item.price,
-                            prescriptionRequired: item.requiresPrescription || false,
-                          });
+                          addToCart(cartPayloadFor(item));
                         }}
                         className="p-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition ml-4"
                       >

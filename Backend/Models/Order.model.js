@@ -145,6 +145,7 @@ const subOrderSchema = new mongoose.Schema(
     },
     // Delivery/Collection details
     deliveryAddress: {
+      recipientName: { type: String, trim: true },
       street: String,
       city: String,
       province: String,

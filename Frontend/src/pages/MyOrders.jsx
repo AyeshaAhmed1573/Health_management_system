@@ -38,7 +38,13 @@ export default function MyOrders() {
         </Card>
       ) : (
         <div className="space-y-4">
-          {orders.map((order) => (
+          {orders.map((order) => {
+            const payable = (order.subOrders || []).some((so) =>
+              so.vendorType === "laboratory"
+                ? so.bookingStatus && so.bookingStatus !== "cancelled"
+                : ["verified", "packed", "shipped", "delivered"].includes(so.orderStatus)
+            );
+            return (
             <Card key={order._id}>
               <CardContent className="p-6">
                 <div className="flex justify-between items-center mb-4">
@@ -47,7 +53,7 @@ export default function MyOrders() {
                     <Badge variant={order.status === 'completed' ? 'default' : 'secondary'}>
                       {order.status}
                     </Badge>
-                    {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && (
+                    {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && payable && (
                       <PayButton
                         kind="marketplace_order"
                         refId={order._id}
@@ -56,6 +62,9 @@ export default function MyOrders() {
                         label="Pay order"
                         onPaid={refetch}
                       />
+                    )}
+                    {order.paymentStatus !== 'paid' && order.status !== 'cancelled' && !payable && (
+                      <span className="text-xs text-gray-500">Pay after vendor accepts</span>
                     )}
                   </div>
                 </div>
@@ -96,7 +105,8 @@ export default function MyOrders() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
