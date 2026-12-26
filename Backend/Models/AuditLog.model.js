@@ -57,6 +57,7 @@ const auditLogSchema = new mongoose.Schema(
         'payment_succeeded',
         'payment_failed',
         'payment_refunded',
+        'review_submitted',
       ],
     },
     entityType: {

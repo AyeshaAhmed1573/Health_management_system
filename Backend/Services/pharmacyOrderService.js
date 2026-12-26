@@ -116,6 +116,10 @@ export async function updateOrderStatus(orderId, subOrderId, vendorId, newStatus
   // Update delivery timestamps
   if (newStatus === 'delivered') {
     subOrder.deliveredAt = new Date();
+    // COD is collected on delivery - mark the sub-order paid so it counts as earned revenue
+    if (subOrder.paymentMethod === 'cod' && subOrder.paymentStatus !== 'paid') {
+      subOrder.paymentStatus = 'paid';
+    }
   }
   if (newStatus === 'cancelled') {
     subOrder.cancelledAt = new Date();
@@ -133,6 +137,10 @@ export async function updateOrderStatus(orderId, subOrderId, vendorId, newStatus
     order.status = 'completed';
   } else {
     order.status = 'processing';
+  }
+
+  if (order.subOrders.every((so) => so.paymentStatus === 'paid')) {
+    order.paymentStatus = 'paid';
   }
 
   await order.save();
@@ -249,8 +257,12 @@ export async function getOrderStatistics(vendorId, startDate, endDate) {
     Order.aggregate([
       { $match: matchQuery },
       { $unwind: '$subOrders' },
-      { $match: { 'subOrders.vendorId': vendorId } },
-      { $group: { _id: null, total: { $sum: '$subOrders.totalAmount' } } },
+      { $match: {
+        'subOrders.vendorId': vendorId,
+        'subOrders.paymentStatus': 'paid',
+        'subOrders.orderStatus': { $ne: 'cancelled' },
+      } },
+      { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Order.aggregate([
       { $match: matchQuery },
@@ -270,6 +282,6 @@ export async function getOrderStatistics(vendorId, startDate, endDate) {
     cancelledOrders,
     totalRevenue: totalRevenue[0]?.total || 0,
     totalCommission: totalCommission[0]?.total || 0,
-    netEarnings: (totalRevenue[0]?.total || 0) - (totalCommission[0]?.total || 0),
+    netEarnings: totalRevenue[0]?.total || 0,
   };
 }

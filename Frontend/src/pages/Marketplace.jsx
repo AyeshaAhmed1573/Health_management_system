@@ -426,7 +426,7 @@ export default function Marketplace() {
                     <p className="text-xs text-muted-foreground capitalize">
                       {group.vendor?.type || 'store'}
                       {group.vendor?.city ? ` · ${group.vendor.city}` : ''}
-                      {group.vendor?.rating ? ` · ★ ${Number(group.vendor.rating).toFixed(1)}` : ''}
+                      {group.vendor?.rating?.average ? ` · ★ ${Number(group.vendor.rating.average).toFixed(1)}` : ''}
                     </p>
                   </div>
                   {group.vendor?._id && (
@@ -755,7 +755,7 @@ function ProductDetail({ product, onBack, onAddToCart }) {
             </div>
             <div className="flex items-center space-x-1 text-yellow-500">
               <Star className="w-4 h-4 fill-current" />
-              <span className="text-sm font-medium">{product.vendorId?.rating || 'New'}</span>
+              <span className="text-sm font-medium">{product.vendorId?.rating?.average ? Number(product.vendorId.rating.average).toFixed(1) : 'New'}</span>
             </div>
             {product.vendorId?._id && (
               <button

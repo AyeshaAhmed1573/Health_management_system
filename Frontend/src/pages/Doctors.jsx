@@ -1,9 +1,11 @@
 import { PageHeader } from "@/components/ui/PageHeader";
-import { UserCircle, Star, Calendar, X, Phone, Mail, Clock, Stethoscope, GraduationCap, Building2 } from "lucide-react";
+import { UserCircle, Calendar, X, Phone, Mail, Clock, Stethoscope, GraduationCap, Building2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { doctorService } from "@/services/apiService";
 import BookAppointmentDialog from "@/components/appointments/BookAppointmentDialog";
+import ReviewsSection from "@/components/reviews/ReviewsSection";
+import StarRating from "@/components/reviews/StarRating";
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:3000/api").replace(/\/api\/?$/, "");
 const FALLBACK_PHOTO = "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80";
@@ -94,8 +96,8 @@ export default function Doctors() {
                     className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-3 right-3 bg-card/90 backdrop-blur text-sm font-semibold px-2 py-1 rounded-lg flex items-center gap-1">
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    {doc.rating?.average || "N/A"}
+                    <StarRating value={doc.rating?.average || 0} size={13} />
+                    <span>{doc.rating?.average ? Number(doc.rating.average).toFixed(1) : 'New'}</span>
                   </div>
                 </div>
                 <div className="p-5 flex flex-col flex-grow">
@@ -150,9 +152,9 @@ export default function Doctors() {
                   <h2 className="text-2xl font-bold mb-1">{selectedDoctor.userId?.name || "Unknown Doctor"}</h2>
                   <p className="text-primary font-medium">{selectedDoctor.specialization || "General Practice"}</p>
                 </div>
-                <div className="flex items-center gap-1 bg-yellow-50 px-3 py-1.5 rounded-lg">
-                  <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                  <span className="font-semibold">{selectedDoctor.rating?.average || "N/A"}</span>
+                <div className="flex items-center gap-1.5 bg-yellow-50 px-3 py-1.5 rounded-lg">
+                  <StarRating value={selectedDoctor.rating?.average || 0} size={14} />
+                  <span className="font-semibold">{selectedDoctor.rating?.average ? Number(selectedDoctor.rating.average).toFixed(1) : 'New'}</span>
                 </div>
               </div>
 
@@ -265,6 +267,8 @@ export default function Doctors() {
                   high-quality healthcare services to patients.
                 </p>
               </div>
+
+              <ReviewsSection targetType="doctor" targetId={selectedDoctor._id} />
 
               <div className="flex gap-3 mt-6">
                 <Button onClick={() => { setBookingDoctor(selectedDoctor); setSelectedDoctor(null); }} className="flex-1 bg-primary text-white hover:bg-primary/90 rounded-xl">

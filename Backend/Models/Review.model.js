@@ -5,7 +5,17 @@ const reviewSchema = new mongoose.Schema(
     vendorId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Vendor',
-      required: true,
+      index: true,
+    },
+    doctorId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Doctor',
+      index: true,
+    },
+    targetType: {
+      type: String,
+      enum: ['vendor', 'doctor'],
+      default: 'vendor',
       index: true,
     },
     userId: {

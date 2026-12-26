@@ -1,10 +1,11 @@
 import { formatAddress, formatHours } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Pill, RefreshCcw, CheckCircle2, MapPin, Clock, Star, Truck } from "lucide-react";
+import { Pill, RefreshCcw, CheckCircle2, MapPin, Clock, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { pharmacyService } from "@/services/apiService";
 import { useLocation } from "wouter";
+import StarRating from "@/components/reviews/StarRating";
 
 export default function Pharmacy() {
   const [, setLocation] = useLocation();
@@ -83,9 +84,9 @@ export default function Pharmacy() {
                   <div className="bg-secondary p-3 rounded-xl">
                     <Pill className="w-6 h-6 text-primary" />
                   </div>
-                  <div className="flex items-center gap-1 text-sm font-semibold">
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    {pharmacy.rating?.average || "N/A"}
+                  <div className="flex items-center gap-1.5 text-sm font-semibold">
+                    <StarRating value={pharmacy.rating?.average || 0} size={14} />
+                    <span>{pharmacy.rating?.average ? Number(pharmacy.rating.average).toFixed(1) : 'New'}</span>
                   </div>
                 </div>
 

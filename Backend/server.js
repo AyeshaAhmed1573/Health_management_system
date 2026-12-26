@@ -36,6 +36,7 @@ import patientMarketplaceRoutes from './Routes/PatientMarketplace.routes.js';
 import appointmentRoutes from './Routes/Appointment.routes.js';
 import prescriptionRoutes from './Routes/Prescription.routes.js';
 import paymentRoutes from './Routes/Payment.routes.js';
+import reviewRoutes from './Routes/Review.routes.js';
 import videoCallRoutes from './Routes/VideoCall.routes.js';
 
 const app = express();
@@ -112,6 +113,7 @@ app.use('/api/marketplace', patientMarketplaceRoutes);
 app.use('/api/appointments', appointmentRoutes);
 app.use('/api/prescriptions', prescriptionRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/reviews', reviewRoutes);
 app.use('/api/video-calls', videoCallRoutes);
 
 // 404 + central error handler (multer / JSON parse errors no longer leak stack traces)

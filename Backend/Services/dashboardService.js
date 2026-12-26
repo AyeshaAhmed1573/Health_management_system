@@ -3,6 +3,16 @@ import Product from '../Models/Product.model.js';
 import Review from '../Models/Review.model.js';
 import Vendor from '../Models/Vendor.model.js';
 
+// Money a vendor has actually earned: payment settled (online = paid via gateway,
+// COD = marked paid on delivery/report) and the sub-order not cancelled.
+// Summed as vendorEarnings (subtotal minus commission) - what the role keeps.
+const earnedSubOrderMatch = (vendorId) => ({
+  'subOrders.vendorId': vendorId,
+  'subOrders.paymentStatus': 'paid',
+  'subOrders.orderStatus': { $ne: 'cancelled' },
+  'subOrders.bookingStatus': { $ne: 'cancelled' },
+});
+
 // Get vendor dashboard overview
 export async function getVendorDashboard(vendorId, vendorType) {
   const now = new Date();
@@ -25,6 +35,7 @@ export async function getVendorDashboard(vendorId, vendorType) {
     totalRevenue,
     monthRevenue,
     weekRevenue,
+    revenueByMethod,
     totalReviews,
     averageRating,
     lowStockCount,
@@ -55,20 +66,26 @@ export async function getVendorDashboard(vendorId, vendorType) {
     Order.aggregate([
       { $match: matchQuery },
       { $unwind: '$subOrders' },
-      { $match: { 'subOrders.vendorId': vendorId } },
-      { $group: { _id: null, total: { $sum: '$subOrders.totalAmount' } } },
+      { $match: earnedSubOrderMatch(vendorId) },
+      { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Order.aggregate([
       { $match: { ...matchQuery, createdAt: { $gte: startOfMonth } } },
       { $unwind: '$subOrders' },
-      { $match: { 'subOrders.vendorId': vendorId } },
-      { $group: { _id: null, total: { $sum: '$subOrders.totalAmount' } } },
+      { $match: earnedSubOrderMatch(vendorId) },
+      { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Order.aggregate([
       { $match: { ...matchQuery, createdAt: { $gte: startOfWeek } } },
       { $unwind: '$subOrders' },
-      { $match: { 'subOrders.vendorId': vendorId } },
-      { $group: { _id: null, total: { $sum: '$subOrders.totalAmount' } } },
+      { $match: earnedSubOrderMatch(vendorId) },
+      { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
+    ]),
+    Order.aggregate([
+      { $match: matchQuery },
+      { $unwind: '$subOrders' },
+      { $match: earnedSubOrderMatch(vendorId) },
+      { $group: { _id: '$subOrders.paymentMethod', total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Review.countDocuments({ vendorId }),
     Review.aggregate([
@@ -99,6 +116,8 @@ export async function getVendorDashboard(vendorId, vendorType) {
       total: totalRevenue[0]?.total || 0,
       thisMonth: monthRevenue[0]?.total || 0,
       thisWeek: weekRevenue[0]?.total || 0,
+      cod: revenueByMethod.find((r) => r._id === 'cod')?.total || 0,
+      online: revenueByMethod.find((r) => r._id === 'online')?.total || 0,
     },
     reviews: {
       total: totalReviews,
@@ -126,13 +145,13 @@ export async function getSalesChartData(vendorId, vendorType, period = '30d') {
   const data = await Order.aggregate([
     { $match: matchQuery },
     { $unwind: '$subOrders' },
-    { $match: { 'subOrders.vendorId': vendorId } },
+    { $match: earnedSubOrderMatch(vendorId) },
     {
       $group: {
         _id: {
           $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
         },
-        revenue: { $sum: '$subOrders.totalAmount' },
+        revenue: { $sum: '$subOrders.vendorEarnings' },
         orders: { $sum: 1 },
       },
     },

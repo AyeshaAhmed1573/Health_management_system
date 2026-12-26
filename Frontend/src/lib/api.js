@@ -448,6 +448,13 @@ export const paymentsApi = {
   get: (id) => request('GET', `/payments/${id}`),
 };
 
+// Patient reviews for doctors and shops (pharmacy / laboratory)
+export const reviewsApi = {
+  list: (targetType, targetId) => request('GET', `/reviews?targetType=${targetType}&targetId=${targetId}`),
+  create: (payload) => request('POST', '/reviews', payload),
+  remove: (id) => request('DELETE', `/reviews/${id}`),
+};
+
 export const pharmaciesApi = {
   listVerified: async () => {
     const data = await request('GET', '/pharmacies?verificationStatus=verified');

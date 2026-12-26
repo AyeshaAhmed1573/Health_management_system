@@ -1,10 +1,11 @@
 import { formatAddress, formatHours } from "@/lib/format";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { Activity, Download, FileText, AlertCircle, MapPin, Clock, Star } from "lucide-react";
+import { Activity, Download, FileText, AlertCircle, MapPin, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { laboratoryService } from "@/services/apiService";
 import { useLocation } from "wouter";
+import StarRating from "@/components/reviews/StarRating";
 
 export default function Lab() {
   const [, setLocation] = useLocation();
@@ -83,9 +84,9 @@ export default function Lab() {
                   <div className="bg-secondary p-3 rounded-xl">
                     <Activity className="w-6 h-6 text-primary" />
                   </div>
-                  <div className="flex items-center gap-1 text-sm font-semibold">
-                    <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                    {lab.rating?.average || "N/A"}
+                  <div className="flex items-center gap-1.5 text-sm font-semibold">
+                    <StarRating value={lab.rating?.average || 0} size={14} />
+                    <span>{lab.rating?.average ? Number(lab.rating.average).toFixed(1) : 'New'}</span>
                   </div>
                 </div>
 

@@ -113,6 +113,10 @@ export async function updateBookingStatus(orderId, subOrderId, vendorId, newStat
     subOrder.cancelledBy = updaterId;
     subOrder.cancellationReason = note;
   }
+  // COD is collected when the report is ready - mark the booking paid so it counts as earned revenue
+  if (newStatus === 'report_ready' && subOrder.paymentMethod === 'cod' && subOrder.paymentStatus !== 'paid') {
+    subOrder.paymentStatus = 'paid';
+  }
 
   const allSubOrdersCancelled = order.subOrders.every(so => so.bookingStatus === 'cancelled');
   const allSubOrdersCompleted = order.subOrders.every(so => so.bookingStatus === 'report_ready');
@@ -123,6 +127,10 @@ export async function updateBookingStatus(orderId, subOrderId, vendorId, newStat
     order.status = 'completed';
   } else {
     order.status = 'processing';
+  }
+
+  if (order.subOrders.every((so) => so.paymentStatus === 'paid')) {
+    order.paymentStatus = 'paid';
   }
 
   await order.save();
@@ -160,6 +168,9 @@ export async function uploadReport(orderId, subOrderId, vendorId, reportData, up
   subOrder.reportUploadedAt = new Date();
   subOrder.reportUploadedBy = uploaderId;
   subOrder.bookingStatus = 'report_ready';
+  if (subOrder.paymentMethod === 'cod' && subOrder.paymentStatus !== 'paid') {
+    subOrder.paymentStatus = 'paid';
+  }
   subOrder.statusHistory.push({
     status: 'report_ready',
     timestamp: new Date(),
@@ -170,6 +181,10 @@ export async function uploadReport(orderId, subOrderId, vendorId, reportData, up
   const allSubOrdersCompleted = order.subOrders.every(so => so.bookingStatus === 'report_ready');
   if (allSubOrdersCompleted) {
     order.status = 'completed';
+  }
+
+  if (order.subOrders.every((so) => so.paymentStatus === 'paid')) {
+    order.paymentStatus = 'paid';
   }
 
   await order.save();
@@ -219,8 +234,12 @@ export async function getBookingStatistics(vendorId, startDate, endDate) {
     Order.aggregate([
       { $match: matchQuery },
       { $unwind: '$subOrders' },
-      { $match: { 'subOrders.vendorId': vendorId } },
-      { $group: { _id: null, total: { $sum: '$subOrders.totalAmount' } } },
+      { $match: {
+        'subOrders.vendorId': vendorId,
+        'subOrders.paymentStatus': 'paid',
+        'subOrders.bookingStatus': { $ne: 'cancelled' },
+      } },
+      { $group: { _id: null, total: { $sum: '$subOrders.vendorEarnings' } } },
     ]),
     Order.aggregate([
       { $match: matchQuery },
@@ -239,6 +258,6 @@ export async function getBookingStatistics(vendorId, startDate, endDate) {
     cancelledCount,
     totalRevenue: totalRevenue[0]?.total || 0,
     totalCommission: totalCommission[0]?.total || 0,
-    netEarnings: (totalRevenue[0]?.total || 0) - (totalCommission[0]?.total || 0),
+    netEarnings: totalRevenue[0]?.total || 0,
   };
 }

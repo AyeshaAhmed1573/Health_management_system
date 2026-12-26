@@ -104,9 +104,16 @@ export async function getVendorPerformance(limit = 20) {
     { $match: { 'subOrders.vendorId': { $in: vendorIds } } },
     { $unwind: '$subOrders' },
     {
+      $match: {
+        'subOrders.paymentStatus': 'paid',
+        'subOrders.orderStatus': { $ne: 'cancelled' },
+        'subOrders.bookingStatus': { $ne: 'cancelled' },
+      },
+    },
+    {
       $group: {
         _id: '$subOrders.vendorId',
-        totalRevenue: { $sum: '$subOrders.totalAmount' },
+        totalRevenue: { $sum: '$subOrders.vendorEarnings' },
         totalOrders: { $sum: 1 },
         totalCommission: { $sum: '$subOrders.commissionAmount' },
       },

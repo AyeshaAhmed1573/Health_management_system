@@ -4,6 +4,7 @@ import { useAuth } from '@/lib/authContext';
 import { useLocation, useParams } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
 import { confirmVendorSwitch } from '@/lib/cartGuard';
+import ReviewsSection from '@/components/reviews/ReviewsSection';
 import {
   Search, Bell, ShoppingCart, User, Heart, Tag, Star,
   Clock, Truck, ShieldCheck, Percent, ChevronRight,
@@ -152,7 +153,7 @@ export default function VendorMarketplace() {
 
   const vendorName = isPharmacy ? vendor.pharmacyName : vendor.labName;
   const vendorAddress = vendor.address;
-  const vendorRating = vendor.rating?.average || 4.5;
+  const vendorRating = vendor.rating?.average || 0;
   const vendorPhone = vendor.contactInfo?.phone;
   const vendorEmail = vendor.contactInfo?.email;
 
@@ -535,6 +536,10 @@ export default function VendorMarketplace() {
             })}
           </div>
         )}
+
+        <div className="max-w-7xl mx-auto mt-8 bg-card rounded-2xl border p-6">
+          <ReviewsSection targetType="vendor" targetId={vendorId} />
+        </div>
       </main>
 
       {/* Bottom Navigation */}
@@ -713,7 +718,7 @@ function ProductDetail({ product, vendor, onBack, onAddToCart }) {
             </div>
             <div className="flex items-center space-x-1 text-yellow-500">
               <Star className="w-4 h-4 fill-current" />
-              <span className="text-sm font-medium">{vendor.rating?.average || 4.5}</span>
+              <span className="text-sm font-medium">{vendor.rating?.average ? Number(vendor.rating.average).toFixed(1) : 'New'}</span>
             </div>
           </div>
 
