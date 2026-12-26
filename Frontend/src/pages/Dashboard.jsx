@@ -38,6 +38,7 @@ import ProductManagement from "@/pages/ProductManagement";
 import LabTestManagement from "@/pages/LabTestManagement";
 import AIInsightsPanel from "@/components/health/AIInsightsPanel";
 import LogoutButton from "@/components/ui/LogoutButton";
+import AddFamilyMemberModal from "@/components/profiles/AddFamilyMemberModal";
 import { openProtectedFile } from "@/lib/session";
 import { getSocket } from "@/lib/socket";
 import { friendlyError } from '../lib/errors';

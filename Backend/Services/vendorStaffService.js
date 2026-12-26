@@ -3,6 +3,7 @@ import User from '../Models/User.model.js';
 import AuditLog from '../Models/AuditLog.model.js';
 import bcrypt from 'bcryptjs';
 import { generateAccessToken, generateRefreshToken } from '../utils/auth.js';
+import { normalizePkPhone } from '../utils/validators.js';
 
 // Invite staff member
 export async function inviteStaff(vendorId, staffData, inviterId) {
@@ -25,7 +26,7 @@ export async function inviteStaff(vendorId, staffData, inviterId) {
       name: staffData.name,
       email: staffData.email,
       passwordHash,
-      phone: staffData.phone,
+      phone: normalizePkPhone(staffData.phone),
       role: 'vendor_staff',
       vendorId,
       isVerified: true,
@@ -37,7 +38,7 @@ export async function inviteStaff(vendorId, staffData, inviterId) {
       userId: user[0]._id,
       name: staffData.name,
       email: staffData.email,
-      phone: staffData.phone,
+      phone: normalizePkPhone(staffData.phone),
       role: staffData.role,
       permissions: staffData.permissions || [],
       status: 'active',

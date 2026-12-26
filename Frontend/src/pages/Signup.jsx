@@ -59,7 +59,7 @@ export default function Signup() {
   const handleInputChange = (field, value) => {
     const next = { ...formData, [field]: value };
     setFormData(next);
-    validateField(field, value, next);
+    if (field !== "phone") validateField(field, value, next);
     if (field === "password") {
       validateField("confirmPassword", next.confirmPassword, next);
     }
@@ -231,7 +231,6 @@ export default function Signup() {
                       id="phone"
                       type="tel"
                       placeholder="0300xxxxxxx"
-                      maxLength={11}
                       value={formData.phone}
                       onChange={(e) => handleInputChange("phone", e.target.value)}
                       onBlur={() => validateField("phone", formData.phone, formData)}

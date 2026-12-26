@@ -158,3 +158,18 @@ function isValidEmail(email) {
 export function formatValidationErrors(errors) {
   return errors.join(', ');
 }
+
+// Pakistani phone normalization shared by every role.
+// Accepts 03XXXXXXXXX, +92XXXXXXXXXXX, 92XXXXXXXXXXX, +92 XXX XXXXXXX and
+// landlines like 02134940737; stores everything as +92XXXXXXXXXXX.
+// Unrecognized values are returned trimmed (backend stays permissive -
+// the frontend validators are the strict gate).
+export function normalizePkPhone(phone) {
+  if (!phone || typeof phone !== 'string') return phone;
+  const cleaned = phone.replace(/[\s\-()]/g, '');
+  if (!cleaned) return phone;
+  if (/^0\d{10}$/.test(cleaned)) return '+92' + cleaned.slice(1);
+  if (/^92\d{10}$/.test(cleaned)) return '+' + cleaned;
+  if (/^\+92\d{10}$/.test(cleaned)) return cleaned;
+  return phone.trim();
+}

@@ -1,6 +1,7 @@
 import Pharmacy from '../Models/Pharmacy.model.js';
 import User from '../Models/User.model.js';
 import { serverError } from '../utils/httpError.js';
+import { normalizePkPhone } from '../utils/validators.js';
 
 // CREATE PHARMACY PROFILE
 export async function createPharmacyProfile(req, res) {
@@ -39,7 +40,7 @@ export async function createPharmacyProfile(req, res) {
       pharmacyName,
       licenseNumber,
       address,
-      phone,
+      phone: normalizePkPhone(phone),
       email,
       deliveryAvailable,
       deliveryAreas: deliveryAreas || [],
@@ -122,7 +123,7 @@ export async function updatePharmacyProfile(req, res) {
       {
         pharmacyName,
         address,
-        phone,
+        phone: normalizePkPhone(phone),
         email,
         deliveryAvailable,
         deliveryAreas,

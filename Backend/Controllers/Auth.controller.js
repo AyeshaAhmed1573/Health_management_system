@@ -7,7 +7,7 @@ import jwt from 'jsonwebtoken';
 import { issueTwoFactorCode } from './AccountSecurity.controller.js';
 import { createAuditLog } from '../Services/auditLogService.js';
 import { DEFAULT_SLOTS } from '../utils/availability.js';
-import { isStrongPassword } from '../utils/validators.js';
+import { isStrongPassword, normalizePkPhone } from '../utils/validators.js';
 import { serverError } from '../utils/httpError.js';
 
 // Roles that need admin approval -> their profile model.
@@ -100,7 +100,7 @@ export async function register(req, res) {
     const requiresApproval = Boolean(ProfileModel);
 
     const user = await User.create({
-      name, email, passwordHash, phone, role,
+      name, email, passwordHash, phone: normalizePkPhone(phone), role,
       isVerified: !requiresApproval,
     });
 

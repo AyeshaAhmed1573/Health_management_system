@@ -29,7 +29,7 @@ export function PersonalInfoForm({
     const next = { ...formData, ...data };
     updateFormData(data);
     Object.keys(data).forEach((field) => {
-      if (PERSONAL_RULES[field]) validateField(field, next[field], next);
+      if (field !== 'phone' && PERSONAL_RULES[field]) validateField(field, next[field], next);
     });
   };
 
@@ -106,7 +106,6 @@ export function PersonalInfoForm({
             id="phone"
             type="tel"
                         placeholder="0300xxxxxxx"
-            maxLength={11}
             value={formData.phone}
             onChange={(e) => handleUpdate({ phone: e.target.value })}
             onBlur={() => validateField('phone', formData.phone, formData)}

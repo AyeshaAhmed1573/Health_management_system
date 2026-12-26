@@ -1,6 +1,7 @@
 import Laboratory from '../Models/Laboratory.model.js';
 import User from '../Models/User.model.js';
 import { serverError } from '../utils/httpError.js';
+import { normalizePkPhone } from '../utils/validators.js';
 
 // CREATE LABORATORY PROFILE
 export async function createLaboratoryProfile(req, res) {
@@ -39,7 +40,7 @@ export async function createLaboratoryProfile(req, res) {
       labName,
       licenseNumber,
       address,
-      phone,
+      phone: normalizePkPhone(phone),
       email,
       homeCollection,
       homeCollectionFee,
@@ -121,7 +122,7 @@ export async function updateLaboratoryProfile(req, res) {
       {
         labName,
         address,
-        phone,
+        phone: normalizePkPhone(phone),
         email,
         homeCollection,
         homeCollectionFee,

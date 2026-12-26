@@ -3,6 +3,7 @@ import User from '../Models/User.model.js';
 import VendorStaff from '../Models/VendorStaff.model.js';
 import { generateAccessToken, generateRefreshToken } from '../utils/auth.js';
 import { createAuditLog } from './auditLogService.js';
+import { normalizePkPhone } from '../utils/validators.js';
 import bcrypt from 'bcryptjs';
 
 // Register a new vendor
@@ -28,7 +29,7 @@ export async function registerVendor(vendorData, ownerData) {
       name: ownerData.name,
       email: ownerData.email,
       passwordHash: ownerData.passwordHash,
-      phone: ownerData.phone,
+      phone: normalizePkPhone(ownerData.phone),
       role: 'vendor_owner',
       isVerified: false,
     }], { session });
@@ -45,7 +46,9 @@ export async function registerVendor(vendorData, ownerData) {
       address: vendorData.address,
       city: vendorData.city,
       serviceArea: vendorData.serviceArea,
-      contactInfo: vendorData.contactInfo,
+      contactInfo: vendorData.contactInfo
+        ? { ...vendorData.contactInfo, phone: normalizePkPhone(vendorData.contactInfo.phone) }
+        : vendorData.contactInfo,
       operatingHours: vendorData.operatingHours,
       status: 'pending',
       deliveryAvailable: vendorData.deliveryAvailable,
@@ -121,6 +124,12 @@ export async function getVendorByOwnerId(ownerUserId) {
 
 // Update vendor profile
 export async function updateVendorProfile(vendorId, updateData) {
+  if (updateData.contactInfo && updateData.contactInfo.phone !== undefined) {
+    updateData.contactInfo = {
+      ...updateData.contactInfo,
+      phone: normalizePkPhone(updateData.contactInfo.phone),
+    };
+  }
   const vendor = await Vendor.findByIdAndUpdate(
     vendorId,
     { $set: updateData },

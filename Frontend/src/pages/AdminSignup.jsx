@@ -44,7 +44,7 @@ export default function AdminSignup() {
     const { name, value } = e.target;
     const next = { ...formData, [name]: value };
     setFormData(next);
-    validateField(name, value, next);
+    if (name !== 'phone') validateField(name, value, next);
     if (name === 'password') {
       validateField('confirmPassword', next.confirmPassword, next);
     }
@@ -220,7 +220,6 @@ export default function AdminSignup() {
                 onChange={handleChange}
                 onBlur={handleBlur}
                 placeholder="0300xxxxxxx"
-                maxLength={11}
                 style={{
                   width: '100%',
                   padding: '11px 14px',
