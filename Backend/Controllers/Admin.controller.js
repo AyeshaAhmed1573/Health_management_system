@@ -5,11 +5,8 @@ import User from '../Models/User.model.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { isStrongPassword } from '../utils/validators.js';
-<<<<<<< HEAD
 import { notify } from '../Services/notificationService.js';
-=======
 import { serverError } from '../utils/httpError.js';
->>>>>>> a158277dd80a49322f73dd20e0a6ce0534f346ff
 
 const generateToken = (user) => {
   return jwt.sign(
