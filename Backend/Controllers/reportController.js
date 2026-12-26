@@ -63,15 +63,9 @@ export async function uploadReport(req, res) {
         });
       }
 
-      // Auto categorize based on file name
+      // Auto categorize based on file name; a standard testType picked by the
+      // user is also a valid category (folders group by testType).
       const fileName = req.file.originalname;
-      const category = categorizeReport(fileName);
-      const autoCategorized = category !== 'Other';
-
-      // Handle test type (custom or standard)
-      let finalTestType = testType || category;
-      let isCustomTestType = false;
-
       const standardTestTypes = [
         'CBC', 'HbA1c', 'Lipid Profile', 'Liver Function Test', 'Kidney Function Test',
         'X-Ray', 'CT Scan', 'MRI', 'Ultrasound', 'Thyroid Profile', 'Urine Test',
@@ -79,6 +73,16 @@ export async function uploadReport(req, res) {
         'Cardiac Markers', 'Inflammation & Autoimmune', 'Infection & Microbiology',
         'Tumor Markers', 'Coagulation Test', 'Nuclear Medicine', 'Biopsy & Pathology'
       ];
+      const detectedCategory = categorizeReport(fileName);
+      const requestedCategory = req.body.category;
+      const category = requestedCategory === 'Other' || (requestedCategory && standardTestTypes.includes(requestedCategory))
+        ? requestedCategory
+        : (testType && standardTestTypes.includes(testType) ? testType : detectedCategory);
+      const autoCategorized = detectedCategory !== 'Other';
+
+      // Handle test type (custom or standard)
+      let finalTestType = testType || category;
+      let isCustomTestType = false;
 
       if (testType && !standardTestTypes.includes(testType)) {
         finalTestType = normalizeTestType(testType);
@@ -171,6 +175,7 @@ export async function uploadReport(req, res) {
         extractedText,
         testType,
         testDate,
+        category: requestedCategory,
       } = req.body;
 
       if (!title || !profileId || !fileUrl || !fileName || !fileType) {
@@ -180,13 +185,7 @@ export async function uploadReport(req, res) {
         });
       }
 
-      const category = categorizeReport(fileName);
-      const autoCategorized = category !== 'Other';
-      const folderPath = `reports/${userId}/${profileId}/${category.replace(/\s+/g, '_')}`;
-
-      let finalTestType = testType || category;
-      let isCustomTestType = false;
-
+      const detectedCategory = categorizeReport(fileName);
       const standardTestTypes = [
         'CBC', 'HbA1c', 'Lipid Profile', 'Liver Function Test', 'Kidney Function Test',
         'X-Ray', 'CT Scan', 'MRI', 'Ultrasound', 'Thyroid Profile', 'Urine Test',
@@ -194,6 +193,14 @@ export async function uploadReport(req, res) {
         'Cardiac Markers', 'Inflammation & Autoimmune', 'Infection & Microbiology',
         'Tumor Markers', 'Coagulation Test', 'Nuclear Medicine', 'Biopsy & Pathology'
       ];
+      const category = requestedCategory === 'Other' || (requestedCategory && standardTestTypes.includes(requestedCategory))
+        ? requestedCategory
+        : (testType && standardTestTypes.includes(testType) ? testType : detectedCategory);
+      const autoCategorized = detectedCategory !== 'Other';
+      const folderPath = `reports/${userId}/${profileId}/${category.replace(/\s+/g, '_')}`;
+
+      let finalTestType = testType || category;
+      let isCustomTestType = false;
 
       if (testType && !standardTestTypes.includes(testType)) {
         finalTestType = normalizeTestType(testType);
@@ -318,7 +325,10 @@ export async function getReportsByCategory(req, res) {
   try {
     const { profileId, category } = req.params;
 
-    const reports = await MedicalReport.find({ profileId, category }).sort({ createdAt: -1 });
+    const reports = await MedicalReport.find({
+      profileId,
+      $or: [{ category }, { testType: category }],
+    }).sort({ createdAt: -1 });
 
     res.status(200).json(reports);
   } catch (error) {

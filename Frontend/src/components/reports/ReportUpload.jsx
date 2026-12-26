@@ -248,6 +248,8 @@ export default function ReportUpload({ open, onOpenChange, profiles, activeProfi
         fileType: ext,
         fileSize: file.size,
         extractedText,
+        category: selectedCategory,
+        testType: selectedCategory !== 'Other' ? selectedCategory : undefined,
       };
 
       const token = getStoredToken();

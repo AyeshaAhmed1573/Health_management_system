@@ -78,6 +78,7 @@ export default function QuickActionUploadReport({ isOpen, onClose, profileId, on
       formData.append('title', file.name.split('.')[0]);
       formData.append('profileId', profileId);
       formData.append('testType', finalTestType);
+      formData.append('category', testType === 'Other' ? 'Other' : testType);
       formData.append('testDate', testDate);
       formData.append('notes', notes.trim());
 

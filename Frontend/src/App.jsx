@@ -44,8 +44,6 @@ import Reports from "@/pages/Reports";
 
 import MedicalReportsPage from "@/pages/MedicalReportsPage";
 
-import ReportFolderView from "@/pages/ReportFolderView";
-
 import CompareAnalyzeView from "@/pages/CompareAnalyzeView";
 
 import DoctorSignupPage from "@/pages/DoctorSignupPage";
@@ -148,7 +146,7 @@ function Router() {
 
         <Route path="/medical-reports" component={MedicalReportsPage} />
 
-        <Route path="/reports/folder/:testType" component={ReportFolderView} />
+        <Route path="/reports/folder/:testType" component={Reports} />
 
         <Route path="/reports/compare/:testType" component={CompareAnalyzeView} />
 
