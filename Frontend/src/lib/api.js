@@ -468,3 +468,28 @@ export const videoCallApi = {
   end: (appointmentId) => request('POST', `/video-calls/${appointmentId}/end`),
   getStatus: (appointmentId) => request('GET', `/video-calls/${appointmentId}/status`),
 };
+
+// Doctors API
+export const doctorsApi = {
+  getAll: async (filters = {}) => {
+    const queryParams = new URLSearchParams(filters).toString();
+    const response = await fetch(`${API_BASE_URL}/doctors?${queryParams}`, {
+      headers: getAuthHeaders(),
+    });
+    return response.json();
+  },
+
+  getById: async (id) => {
+    const response = await fetch(`${API_BASE_URL}/doctors/${id}`, {
+      headers: getAuthHeaders(),
+    });
+    return response.json();
+  },
+
+  getBySpecialization: async (specialization) => {
+    const response = await fetch(`${API_BASE_URL}/doctors/specialization/${encodeURIComponent(specialization)}`, {
+      headers: getAuthHeaders(),
+    });
+    return response.json();
+  },
+};

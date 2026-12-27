@@ -7,13 +7,18 @@ export default function ChatCenterPage() {
   const [, navigate] = useLocation();
   const { isAuthenticated, user } = useAuth();
 
+  console.log('ChatCenterPage - isAuthenticated:', isAuthenticated);
+  console.log('ChatCenterPage - user:', user);
+
   useEffect(() => {
     if (!isAuthenticated) {
+      console.log('Not authenticated, redirecting to patient-login');
       navigate("/patient-login");
     }
   }, [isAuthenticated, navigate]);
 
   if (!isAuthenticated) {
+    console.log('Returning null due to not authenticated');
     return null;
   }
 
@@ -39,5 +44,9 @@ export default function ChatCenterPage() {
     }
   };
 
-  return <ChatCenter onNavigate={handleNavigate} userId={user?._id} />;
+  const userId = user?._id || user?.id;
+  console.log('ChatCenterPage - user object:', user);
+  console.log('ChatCenterPage - userId:', userId);
+
+  return <ChatCenter onNavigate={handleNavigate} userId={userId} />;
 }

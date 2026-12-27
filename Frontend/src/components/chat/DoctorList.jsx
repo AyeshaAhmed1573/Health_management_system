@@ -3,15 +3,11 @@ import {
   Search, Star, Filter, MessageSquare, Video, Clock, ChevronRight, X,
   CheckCircle, Send, Mic, Paperclip, FileText, Bot
 } from "lucide-react";
+import { doctorsApi } from "@/lib/api";
 
-export const DOCTORS = [
-  { id: "1", name: "Sarah Mitchell", specialty: "Cardiologist", photo: "https://images.unsplash.com/photo-1594824476967-48c8b964273f", online: true, rating: 4.9, reviews: 128, experience: "14 yrs", consultFee: "$45", languages: ["English", "Spanish"], education: "Harvard Medical School", about: "Specialist in cardiac diseases, hypertension, and preventive cardiology. Evidence-based treatment with a focus on long-term wellness.", nextAvailable: "Now" },
-  { id: "2", name: "James Chen", specialty: "General Physician", photo: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d", online: true, rating: 4.8, reviews: 95, experience: "10 yrs", consultFee: "$35", languages: ["English", "Mandarin"], education: "Johns Hopkins University", about: "Primary care physician specializing in preventive medicine, chronic disease management, and holistic health wellness.", nextAvailable: "Now" },
-  { id: "3", name: "Priya Sharma", specialty: "Endocrinologist", photo: "https://images.unsplash.com/photo-1582750433449-648ed127bb54", online: true, rating: 4.7, reviews: 82, experience: "12 yrs", consultFee: "$50", languages: ["English", "Hindi"], education: "AIIMS New Delhi", about: "Diabetes, thyroid disorders, hormonal imbalances, and metabolic syndrome specialist with extensive research background.", nextAvailable: "Today 3 PM" },
-  { id: "4", name: "Michael Torres", specialty: "Neurologist", photo: "https://images.unsplash.com/photo-1622253692010-333f2da6031d", online: true, rating: 4.9, reviews: 156, experience: "18 yrs", consultFee: "$60", languages: ["English", "Portuguese"], education: "Stanford University", about: "Expert in headaches, migraines, epilepsy, and neurological disorders with 18 years of clinical and research experience.", nextAvailable: "Now" },
-  { id: "5", name: "Aisha Rahman", specialty: "Dermatologist", photo: "https://images.unsplash.com/photo-1594824476967-48c8b964273f", online: false, rating: 4.6, reviews: 73, experience: "9 yrs", consultFee: "$40", languages: ["English", "French"], education: "University of London", about: "Treats skin conditions including acne, eczema, and psoriasis. Also offers cosmetic dermatology consultations.", nextAvailable: "Tomorrow 10 AM" },
-  { id: "6", name: "David Park", specialty: "Psychiatrist", photo: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d", online: true, rating: 4.8, reviews: 91, experience: "11 yrs", consultFee: "$55", languages: ["English", "Korean"], education: "Yale School of Medicine", about: "Mental health specialist focused on anxiety, depression, ADHD, and stress management through evidence-based therapy.", nextAvailable: "Now" },
-];
+const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:3000/api").replace(/\/api\/?$/, "");
+const FALLBACK_PHOTO = "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&q=80";
+const photoUrl = (u) => (u ? (u.startsWith("data:") || u.startsWith("http") ? u : `${API_ORIGIN}${u}`) : FALLBACK_PHOTO);
 
 const SPECIALTIES = ["All", "Cardiologist", "General Physician", "Endocrinologist", "Neurologist", "Dermatologist", "Psychiatrist"];
 
@@ -19,8 +15,46 @@ export function DoctorList({ onSelectDoctor, selectedDoctorId }) {
   const [search, setSearch] = useState("");
   const [activeSpec, setActiveSpec] = useState("All");
   const [onlineOnly, setOnlineOnly] = useState(false);
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const filtered = DOCTORS.filter(d => {
+  useEffect(() => {
+    loadDoctors();
+  }, []);
+
+  const loadDoctors = async () => {
+    try {
+      const data = await doctorsApi.getAll({ verificationStatus: 'verified' });
+      if (data.doctors) {
+        const mappedDoctors = data.doctors.map(mapDoctorFromBackend);
+        setDoctors(mappedDoctors);
+      }
+    } catch (error) {
+      console.error('Failed to load doctors:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const mapDoctorFromBackend = (doctor) => {
+    return {
+      id: doctor._id,
+      name: doctor.userId?.name || 'Unknown',
+      specialty: doctor.specialization,
+      photo: photoUrl(doctor.profileImageUrl),
+      online: true,
+      rating: doctor.rating?.average || 4.5,
+      reviews: doctor.rating?.count || 0,
+      experience: `${doctor.experienceYears || 0} yrs`,
+      consultFee: `$${doctor.consultationFee || 0}`,
+      languages: ['English'],
+      education: doctor.qualification || '',
+      about: doctor.bio || '',
+      nextAvailable: 'Now',
+    };
+  };
+
+  const filtered = doctors.filter(d => {
     const matchSearch = d.name.toLowerCase().includes(search.toLowerCase()) || d.specialty.toLowerCase().includes(search.toLowerCase());
     const matchSpec = activeSpec === "All" || d.specialty === activeSpec;
     return matchSearch && matchSpec && (!onlineOnly || d.online);
@@ -67,8 +101,12 @@ export function DoctorList({ onSelectDoctor, selectedDoctorId }) {
 
       {/* List */}
       <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2" style={{ scrollbarWidth: "none" }}>
-        <p className="text-xs px-1 mb-2" style={{ color: "var(--muted-foreground)" }}>{filtered.length} available</p>
-        {filtered.map(doctor => {
+        {loading ? (
+          <p className="text-xs text-muted-foreground">Loading doctors...</p>
+        ) : (
+          <>
+            <p className="text-xs px-1 mb-2" style={{ color: "var(--muted-foreground)" }}>{filtered.length} available</p>
+            {filtered.map(doctor => {
           const selected = selectedDoctorId === doctor.id;
           return (
             <button
@@ -82,7 +120,7 @@ export function DoctorList({ onSelectDoctor, selectedDoctorId }) {
               }}
             >
               <div className="relative flex-shrink-0">
-                <img src={`${doctor.photo}?w=80&h=80&fit=crop&auto=format`} alt={doctor.name} className="w-11 h-11 rounded-xl object-cover" />
+                <img src={doctor.photo} alt={doctor.name} className="w-11 h-11 rounded-xl object-cover" />
                 {doctor.online && <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white" style={{ background: "#2F8F8F" }} />}
               </div>
               <div className="flex-1 min-w-0">
@@ -106,6 +144,8 @@ export function DoctorList({ onSelectDoctor, selectedDoctorId }) {
             </button>
           );
         })}
+          </>
+        )}
       </div>
     </div>
   );
@@ -164,7 +204,7 @@ export function DoctorChat({ doctor }) {
       <div className="px-5 py-3.5 border-b bg-white flex-shrink-0 space-y-2.5" style={{ borderColor: "var(--border)" }}>
         <div className="flex items-center gap-3">
           <div className="relative">
-            <img src={`${doctor.photo}?w=80&h=80&fit=crop&auto=format`} alt={doctor.name} className="w-11 h-11 rounded-xl object-cover" />
+            <img src={doctor.photo} alt={doctor.name} className="w-11 h-11 rounded-xl object-cover" />
             {doctor.online && <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white" style={{ background: "#2F8F8F" }} />}
           </div>
           <div className="flex-1">
@@ -198,7 +238,7 @@ export function DoctorChat({ doctor }) {
         {messages.map(msg => (
           <div key={msg.id} className={`flex gap-3 ${msg.sender === "user" ? "flex-row-reverse" : ""}`}>
             {msg.sender === "doctor" && (
-              <img src={`${doctor.photo}?w=60&h=60&fit=crop&auto=format`} alt={doctor.name} className="w-8 h-8 rounded-xl object-cover flex-shrink-0 mt-0.5" />
+              <img src={doctor.photo} alt={doctor.name} className="w-8 h-8 rounded-xl object-cover flex-shrink-0 mt-0.5" />
             )}
             <div className={`max-w-[70%] space-y-1 flex flex-col ${msg.sender === "user" ? "items-end" : "items-start"}`}>
               {msg.type === "text" && (
@@ -238,7 +278,7 @@ export function DoctorChat({ doctor }) {
         ))}
         {isTyping && (
           <div className="flex gap-3 items-end">
-            <img src={`${doctor.photo}?w=60&h=60&fit=crop&auto=format`} alt={doctor.name} className="w-8 h-8 rounded-xl object-cover" />
+            <img src={doctor.photo} alt={doctor.name} className="w-8 h-8 rounded-xl object-cover" />
             <div className="px-4 py-3 rounded-2xl bg-white" style={{ borderBottomLeftRadius: "6px", boxShadow: "0 2px 6px rgba(0,0,0,0.06)" }}>
               <div className="flex gap-1.5">
                 {[0, 1, 2].map(i => <div key={i} className="w-2 h-2 rounded-full animate-bounce" style={{ background: "var(--primary)", animationDelay: `${i * 0.18}s` }} />)}

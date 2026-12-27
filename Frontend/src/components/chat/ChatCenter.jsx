@@ -4,8 +4,11 @@ import {
   MessageSquare, Search, Star, Clock, ChevronRight,
   Activity, Zap, Shield, TrendingUp, Plus
 } from "lucide-react";
-import { DOCTORS } from "./DoctorList";
-import { chatApi } from "@/lib/api";
+import { chatApi, doctorsApi } from "@/lib/api";
+
+const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:3000/api").replace(/\/api\/?$/, "");
+const FALLBACK_PHOTO = "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d";
+const photoUrl = (u) => (u ? (u.startsWith("data:") || u.startsWith("http") ? u : `${API_ORIGIN}${u}`) : FALLBACK_PHOTO);
 
 const SUGGESTED_PROMPTS = [
   { text: "I have a fever", emoji: "🌡️", color: "#ef4444" },
@@ -23,28 +26,37 @@ const QUICK_ACTIONS = [
   { id: "report", icon: <FileText size={24} />, label: "Medical Reports", desc: "AI report analysis", color: "#8FD0D3", bg: "linear-gradient(135deg, #EEF7F8, #BFD8E6)", border: "rgba(143,208,211,0.15)" },
 ];
 
-const STATS = [
-  { label: "AI Consultations", value: "1,247", icon: <Bot size={16} />, color: "#2F8F8F", change: "+12% this week" },
-  { label: "Doctors Online", value: "38", icon: <Activity size={16} />, color: "#5FAFB6", change: "Available now" },
-  { label: "Reports Analyzed", value: "89", icon: <FileText size={16} />, color: "#8FD0D3", change: "This month" },
-  { label: "Health Score", value: "92", icon: <TrendingUp size={16} />, color: "#2F8F8F", change: "+4 pts" },
-];
-
-
 export function ChatCenter({ onNavigate, userId }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [conversations, setConversations] = useState([]);
+  const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [doctorsLoading, setDoctorsLoading] = useState(true);
+
+  console.log('ChatCenter component mounted with userId:', userId);
+
+  const STATS = [
+    { label: "AI Consultations", value: conversations.length, icon: <Bot size={16} />, color: "#2F8F8F", change: "Total chats" },
+    { label: "Doctors Online", value: doctors.length, icon: <Activity size={16} />, color: "#5FAFB6", change: "Verified doctors" },
+    { label: "Reports Analyzed", value: "0", icon: <FileText size={16} />, color: "#8FD0D3", change: "This month" },
+    { label: "Health Score", value: "92", icon: <TrendingUp size={16} />, color: "#2F8F8F", change: "+4 pts" },
+  ];
 
   useEffect(() => {
+    console.log('ChatCenter useEffect triggered, userId:', userId);
     if (userId) {
       loadConversations();
+      loadDoctors();
+    } else {
+      console.log('No userId, skipping data load');
     }
   }, [userId]);
 
   const loadConversations = async () => {
     try {
+      console.log('Loading conversations...');
       const data = await chatApi.getUserConversations();
+      console.log('Conversations data:', data);
       if (data.conversations) {
         setConversations(data.conversations);
       }
@@ -53,6 +65,41 @@ export function ChatCenter({ onNavigate, userId }) {
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadDoctors = async () => {
+    try {
+      console.log('Loading doctors...');
+      const data = await doctorsApi.getAll({ verificationStatus: 'verified' });
+      console.log('Doctors data:', data);
+      if (data.doctors) {
+        const mappedDoctors = data.doctors.map(mapDoctorFromBackend);
+        console.log('Mapped doctors:', mappedDoctors);
+        setDoctors(mappedDoctors);
+      }
+    } catch (error) {
+      console.error('Failed to load doctors:', error);
+    } finally {
+      setDoctorsLoading(false);
+    }
+  };
+
+  const mapDoctorFromBackend = (doctor) => {
+    return {
+      id: doctor._id,
+      name: doctor.userId?.name || 'Unknown',
+      specialty: doctor.specialization,
+      photo: photoUrl(doctor.profileImageUrl),
+      online: true,
+      rating: doctor.rating?.average || 4.5,
+      reviews: doctor.rating?.count || 0,
+      experience: `${doctor.experienceYears || 0} yrs`,
+      consultFee: `$${doctor.consultationFee || 0}`,
+      languages: ['English'],
+      education: doctor.qualification || '',
+      about: doctor.bio || '',
+      nextAvailable: 'Now',
+    };
   };
 
   const createNewConversation = async () => {
@@ -67,7 +114,7 @@ export function ChatCenter({ onNavigate, userId }) {
     }
   };
 
-  const filteredDoctors = DOCTORS.filter(
+  const filteredDoctors = doctors.filter(
     d => !searchQuery || d.name.toLowerCase().includes(searchQuery.toLowerCase()) || d.specialty.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -222,9 +269,15 @@ export function ChatCenter({ onNavigate, userId }) {
 
             {/* Doctor grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              {filteredDoctors.slice(0, 3).map(doctor => (
-                <DoctorCard key={doctor.id} doctor={doctor} onNavigate={onNavigate} />
-              ))}
+              {doctorsLoading ? (
+                <p className="text-xs text-muted-foreground col-span-3">Loading doctors...</p>
+              ) : filteredDoctors.length === 0 ? (
+                <p className="text-xs text-muted-foreground col-span-3">No verified doctors available yet.</p>
+              ) : (
+                filteredDoctors.slice(0, 3).map(doctor => (
+                  <DoctorCard key={doctor.id} doctor={doctor} onNavigate={onNavigate} />
+                ))
+              )}
             </div>
           </div>
 
@@ -283,7 +336,7 @@ function DoctorCard({ doctor, onNavigate }) {
     <div className="p-4 rounded-2xl bg-white border border-border transition-all hover:shadow-lg" style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.04)" }}>
       <div className="flex items-start gap-3 mb-3">
         <div className="relative">
-          <img src={`${doctor.photo}?w=80&h=80&fit=crop&auto=format`} alt={doctor.name} className="w-12 h-12 rounded-xl object-cover" />
+          <img src={doctor.photo} alt={doctor.name} className="w-12 h-12 rounded-xl object-cover" />
           {doctor.online && <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white" style={{ background: "#2F8F8F" }} />}
         </div>
         <div className="flex-1 min-w-0">
