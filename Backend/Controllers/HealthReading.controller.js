@@ -1,6 +1,7 @@
 import HealthReading from '../Models/HealthReading.model.js';
 import PatientProfile from '../Models/PatientProfile.model.js';
 import { serverError } from '../utils/httpError.js';
+import { calculateHbA1cFromReadings } from '../utils/validators.js';
 
 // ADD HEALTH READING
 export async function addHealthReading(req, res) {
@@ -127,7 +128,7 @@ export async function getHealthReadingsByUser(req, res) {
 export async function getLatestReadings(req, res) {
   try {
     const { profileId } = req.params;
-    const types = ['blood_pressure', 'blood_sugar', 'weight', 'heart_rate'];
+    const types = ['blood_pressure', 'blood_sugar', 'hba1c', 'weight', 'heart_rate'];
 
     const latestReadings = {};
     for (const type of types) {
@@ -147,59 +148,56 @@ export async function getLatestReadings(req, res) {
 export async function calculateEstimatedHbA1c(req, res) {
   try {
     const { profileId } = req.params;
+    const { days = 90 } = req.query; // Default to 90 days (3 months)
 
-    // Get blood sugar readings from last 3 months
-    const threeMonthsAgo = new Date();
-    threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
+    // Get blood sugar readings from specified period
+    const startDate = new Date();
+    startDate.setDate(startDate.getDate() - parseInt(days));
 
     const readings = await HealthReading.find({
       profileId,
       type: 'blood_sugar',
-      measuredAt: { $gte: threeMonthsAgo },
+      measuredAt: { $gte: startDate },
     }).sort({ measuredAt: -1 });
 
     if (readings.length === 0) {
-      return res.status(404).json({ message: 'Insufficient blood sugar data for HbA1c estimation' });
+      return res.status(404).json({
+        message: 'Insufficient blood sugar data for HbA1c estimation',
+        estimatedHbA1c: null,
+        readingsCount: 0
+      });
     }
 
-    // Calculate average blood sugar
-    let totalSugar = 0;
-    let count = 0;
+    // Use the utility function to calculate HbA1c
+    const result = calculateHbA1cFromReadings(readings);
 
-    readings.forEach(reading => {
-      if (reading.value) {
-        // Convert mmol/L to mg/dL if needed (assuming mg/dL for calculation)
-        const sugarInMgDl = reading.unit === 'mmol/L' ? reading.value * 18 : reading.value;
-        totalSugar += sugarInMgDl;
-        count++;
-      }
-    });
-
-    if (count === 0) {
-      return res.status(404).json({ message: 'No valid blood sugar readings found' });
+    if (!result.estimatedHbA1c) {
+      return res.status(404).json(result);
     }
 
-    const averageSugar = totalSugar / count;
-
-    // Estimated HbA1c formula: (Average Glucose + 46.7) / 28.6
-    const estimatedHbA1c = ((averageSugar + 46.7) / 28.6).toFixed(1);
-
-    // Interpretation
+    // Interpretation based on ADA guidelines
     let interpretation = '';
-    if (estimatedHbA1c < 5.7) {
+    let category = '';
+    if (result.estimatedHbA1c < 5.7) {
       interpretation = 'Normal';
-    } else if (estimatedHbA1c >= 5.7 && estimatedHbA1c < 6.5) {
+      category = 'normal';
+    } else if (result.estimatedHbA1c >= 5.7 && result.estimatedHbA1c < 6.5) {
       interpretation = 'Prediabetes';
+      category = 'prediabetes';
     } else {
       interpretation = 'Diabetes';
+      category = 'diabetes';
     }
 
     res.status(200).json({
-      estimatedHbA1c: parseFloat(estimatedHbA1c),
+      estimatedHbA1c: result.estimatedHbA1c,
       interpretation,
-      averageGlucose: averageSugar.toFixed(0),
-      readingsCount: count,
-      disclaimer: 'This is an estimated HbA1c based on blood sugar readings. Consult a healthcare provider for accurate diagnosis.',
+      category,
+      averageGlucose: result.averageGlucose,
+      readingsCount: result.readingCount,
+      daysUsed: parseInt(days),
+      message: result.message,
+      disclaimer: 'This is an estimated HbA1c based on blood sugar readings using the ADAG formula. Consult a healthcare provider for accurate diagnosis through laboratory testing.',
     });
   } catch (err) {
     serverError(res, err);
@@ -285,6 +283,7 @@ function getDefaultUnit(type) {
   const units = {
     blood_pressure: 'mmHg',
     blood_sugar: 'mg/dL',
+    hba1c: '%',
     weight: 'kg',
     heart_rate: 'bpm',
     bmi: 'kg/m²',

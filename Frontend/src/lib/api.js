@@ -131,8 +131,8 @@ export const healthReadingsApi = {
     return response.json();
   },
   
-  getHbA1c: async (profileId) => {
-    const response = await fetch(`${API_BASE_URL}/health-readings/profile/${profileId}/hba1c`, {
+  getHbA1c: async (profileId, days = 90) => {
+    const response = await fetch(`${API_BASE_URL}/health-readings/profile/${profileId}/hba1c?days=${days}`, {
       headers: getAuthHeaders(),
     });
     return response.json();

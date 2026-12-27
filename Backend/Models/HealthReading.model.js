@@ -16,7 +16,7 @@ const healthReadingSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['blood_pressure', 'blood_sugar', 'weight', 'heart_rate', 'bmi'],
+      enum: ['blood_pressure', 'blood_sugar', 'hba1c', 'weight', 'heart_rate', 'bmi'],
       required: true,
     },
     // For blood_pressure: store systolic + diastolic separately

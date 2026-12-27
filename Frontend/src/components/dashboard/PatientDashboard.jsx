@@ -61,6 +61,8 @@ function PatientDashboard({ currentUser }) {
 
   const [healthReadings, setHealthReadings] = useState([]);
 
+  const [estimatedHbA1c, setEstimatedHbA1c] = useState(null);
+
   const [notifications, setNotifications] = useState([]);
 
   const [unreadCount, setUnreadCount] = useState(0);
@@ -137,6 +139,8 @@ function PatientDashboard({ currentUser }) {
     if (activeProfile?._id) {
 
       loadHealthReadings(activeProfile._id);
+
+      loadEstimatedHbA1c(activeProfile._id);
 
       loadReports(activeProfile._id);
 
@@ -247,6 +251,30 @@ function PatientDashboard({ currentUser }) {
     } catch (error) {
 
       console.error('Failed to load health readings:', error);
+
+    }
+
+  };
+
+
+
+  const loadEstimatedHbA1c = async (profileId) => {
+
+    try {
+
+      const data = await healthReadingsApi.getHbA1c(profileId, 90); // Use 90 days for better accuracy
+
+      console.log('Estimated HbA1c:', data);
+
+      if (data.estimatedHbA1c !== null) {
+
+        setEstimatedHbA1c(data);
+
+      }
+
+    } catch (error) {
+
+      console.error('Failed to load estimated HbA1c:', error);
 
     }
 
@@ -662,6 +690,8 @@ function PatientDashboard({ currentUser }) {
 
           sugar: null,
 
+          hba1c: null,
+
           bmi: null,
 
         };
@@ -681,6 +711,10 @@ function PatientDashboard({ currentUser }) {
       } else if (reading.type === 'blood_sugar' && reading.value) {
 
         readingsByDate[dateKey].sugar = reading.value;
+
+      } else if (reading.type === 'hba1c' && reading.value) {
+
+        readingsByDate[dateKey].hba1c = reading.value;
 
       } else if (reading.type === 'bmi' && reading.value) {
 
@@ -1170,6 +1204,8 @@ function PatientDashboard({ currentUser }) {
 
               <Line type="monotone" dataKey="sugar" name="Sugar" stroke="#C9A24E" strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
 
+              <Line type="monotone" dataKey="hba1c" name="HbA1c" stroke="#E57373" strokeWidth={2.5} dot={{ r: 3 }} connectNulls />
+
             </LineChart>
 
           </ResponsiveContainer>
@@ -1189,6 +1225,8 @@ function PatientDashboard({ currentUser }) {
               const bpReading = getLatestReadingByType('blood_pressure');
 
               const sugarReading = getLatestReadingByType('blood_sugar');
+
+              const hba1cReading = getLatestReadingByType('hba1c');
 
               const weightReading = getLatestReadingByType('weight');
 
@@ -1318,6 +1356,66 @@ function PatientDashboard({ currentUser }) {
 
 
 
+                  {/* HbA1c */}
+
+                  <div style={{ padding: 12, borderRadius: 8, background: C.secondary, border: `1px solid ${C.secondary}` }}>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+
+                      <FlaskConical size={16} color="#E57373" />
+
+                      <span style={{ fontSize: 12, fontWeight: 600, color: C.muted }}>HbA1c (Estimated)</span>
+
+                    </div>
+
+                    {estimatedHbA1c && estimatedHbA1c.estimatedHbA1c ? (
+
+                      <div>
+
+                        <span style={{ fontSize: 20, fontWeight: 700, color: C.text }}>
+
+                          {estimatedHbA1c.estimatedHbA1c}%
+
+                        </span>
+
+                        <span style={{ fontSize: 11, color: C.muted, marginLeft: 4 }}>({estimatedHbA1c.interpretation})</span>
+
+                        <div style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>
+
+                          From {estimatedHbA1c.readingsCount} readings
+                        </div>
+
+                      </div>
+
+                    ) : hba1cReading ? (
+
+                      <div>
+
+                        <span style={{ fontSize: 20, fontWeight: 700, color: C.text }}>
+
+                          {hba1cReading.value}
+
+                        </span>
+
+                        <span style={{ fontSize: 12, color: C.muted, marginLeft: 4 }}>{hba1cReading.unit}</span>
+
+                        <div style={{ fontSize: 10, color: C.muted, marginTop: 4 }}>
+
+                          Manual entry
+                        </div>
+
+                      </div>
+
+                    ) : (
+
+                      <span style={{ fontSize: 12, color: C.muted }}>No readings available</span>
+
+                    )}
+
+                  </div>
+
+
+
                   {/* BMI */}
 
                   <div style={{ padding: 12, borderRadius: 8, background: C.secondary, border: `1px solid ${C.secondary}` }}>
@@ -1399,6 +1497,20 @@ function PatientDashboard({ currentUser }) {
                 <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
                 <Tooltip {...tooltipStyle} />
                 <Line type="monotone" dataKey="value" name="Blood Sugar" stroke="#C9A24E" strokeWidth={2} dot={{ r: 3 }} connectNulls />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+
+          {/* HbA1c Chart */}
+          <div style={{ background: C.card, borderRadius: 12, padding: 16, border: `1px solid ${C.secondary}` }}>
+            <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.text, marginBottom: 12 }}>HbA1c</h4>
+            <ResponsiveContainer width="100%" height={200}>
+              <LineChart data={getChartDataByType('hba1c')} margin={{ top: 5, right: 10, left: -18, bottom: 0 }}>
+                <CartesianGrid stroke={C.secondary} vertical={false} />
+                <XAxis dataKey="date" tick={{ fontSize: 10, fill: C.muted }} axisLine={{ stroke: C.secondary }} tickLine={false} />
+                <YAxis tick={{ fontSize: 10, fill: C.muted }} axisLine={false} tickLine={false} />
+                <Tooltip {...tooltipStyle} />
+                <Line type="monotone" dataKey="value" name="HbA1c" stroke="#E57373" strokeWidth={2} dot={{ r: 3 }} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </div>

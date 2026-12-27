@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Activity, Heart, Scale, Droplet, Calculator } from 'lucide-react';
+import { X, Activity, Heart, Scale, Droplet, Calculator, FlaskConical } from 'lucide-react';
 import { healthReadingsApi } from '@/lib/api';
 import { friendlyError } from '../../lib/errors';
 
@@ -115,6 +115,7 @@ export default function AddHealthReadingModal({ isOpen, onClose, profileId, onAd
     const units = {
       blood_pressure: 'mmHg',
       blood_sugar: 'mg/dL',
+      hba1c: '%',
       weight: 'kg',
       bmi: 'kg/m²',
     };
@@ -186,6 +187,7 @@ export default function AddHealthReadingModal({ isOpen, onClose, profileId, onAd
               <option value="bmi">BMI Calculator</option>
               <option value="blood_pressure">Blood Pressure</option>
               <option value="blood_sugar">Blood Sugar</option>
+              <option value="hba1c">HbA1c</option>
               <option value="weight">Weight</option>
             </select>
           </div>
@@ -292,7 +294,7 @@ export default function AddHealthReadingModal({ isOpen, onClose, profileId, onAd
                   step="0.1"
                   value={formData.value}
                   onChange={(e) => setFormData({ ...formData, value: e.target.value })}
-                  placeholder={type === 'blood_sugar' ? '100' : type === 'weight' ? '70' : '72'}
+                  placeholder={type === 'blood_sugar' ? '100' : type === 'weight' ? '70' : type === 'hba1c' ? '6.5' : '72'}
                   required
                   style={{
                     width: '100%',
@@ -332,6 +334,11 @@ export default function AddHealthReadingModal({ isOpen, onClose, profileId, onAd
                     <>
                       <option value="kg">kg</option>
                       <option value="lbs">lbs</option>
+                    </>
+                  )}
+                  {type === 'hba1c' && (
+                    <>
+                      <option value="%">%</option>
                     </>
                   )}
                 </select>

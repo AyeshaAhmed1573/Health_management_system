@@ -2,6 +2,58 @@
  * Validation utilities for API requests
  */
 
+/**
+ * Calculate estimated HbA1c from average blood glucose readings
+ * Uses the ADAG (A1C-Derived Average Glucose) formula
+ * Formula: HbA1c (%) = (Average Glucose in mg/dL + 46.7) / 28.7
+ * 
+ * @param {Array} readings - Array of blood sugar readings with value and unit
+ * @returns {Object} - Object with estimated HbA1c and metadata
+ */
+export function calculateHbA1cFromReadings(readings) {
+  if (!Array.isArray(readings) || readings.length === 0) {
+    return {
+      estimatedHbA1c: null,
+      message: 'No readings provided',
+      readingCount: 0
+    };
+  }
+
+  // Filter for blood sugar readings only
+  const sugarReadings = readings.filter(r => r.type === 'blood_sugar' && r.value !== null && r.value !== undefined);
+
+  if (sugarReadings.length === 0) {
+    return {
+      estimatedHbA1c: null,
+      message: 'No blood sugar readings found',
+      readingCount: 0
+    };
+  }
+
+  // Convert all readings to mg/dL
+  const convertedReadings = sugarReadings.map(reading => {
+    let valueInMgDl = reading.value;
+    if (reading.unit === 'mmol/L') {
+      valueInMgDl = reading.value * 18;
+    }
+    return valueInMgDl;
+  });
+
+  // Calculate average
+  const sum = convertedReadings.reduce((acc, val) => acc + val, 0);
+  const averageGlucose = sum / convertedReadings.length;
+
+  // Calculate HbA1c using ADAG formula
+  const estimatedHbA1c = (averageGlucose + 46.7) / 28.7;
+
+  return {
+    estimatedHbA1c: Math.round(estimatedHbA1c * 10) / 10, // Round to 1 decimal place
+    averageGlucose: Math.round(averageGlucose),
+    readingCount: sugarReadings.length,
+    message: `Calculated from ${sugarReadings.length} blood sugar reading(s)`
+  };
+}
+
 // Chatbot validation functions (for existing chatbot system)
 export function validateMessage(message) {
   if (!message || typeof message !== 'string') {
